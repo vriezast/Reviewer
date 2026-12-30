@@ -208,6 +208,63 @@
         </div>
       </div>
 
+      <!-- Kartu Syarat Aktivasi Akun Tukar Review -->
+      <div id="activationCard" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200/90 rounded-3xl shadow-md p-5 sm:p-6 space-y-4">
+        <div class="space-y-1">
+          <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+            <span>★</span> Syarat Aktivasi Akun
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+            Aktifkan Fitur Tukar Review & Tampil di Pengguna Lain
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Pilih <b>salah satu</b> syarat di bawah ini, lalu kirim bukti screenshot melalui tombol <b>Konfirmasi WA</b>:
+          </p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3.5">
+          <!-- Opsi 1 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 shadow-xs">
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-slate-900">1. Review 5 Bintang & 2 Kalimat Positif</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Berikan <b>5 bintang</b> dan minimal <b>2 kalimat positif</b> tentang pelayanan pijat.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://g.page/r/CaVKt4yJq2cKEBM/review" target="_blank" rel="noopener"
+                class="flex-1 text-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">
+                Buka Link Review
+              </a>
+              <button type="button" onclick="confirmActivationWa('1. Review 5 bintang dan 2 kalimat positif tentang pelayanan pijat')"
+                class="flex-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">
+                Konfirmasi WA
+              </button>
+            </div>
+          </div>
+
+          <!-- Opsi 2 -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-col justify-between gap-3 shadow-xs">
+            <div class="space-y-1">
+              <div class="text-sm font-bold text-slate-900">2. Donasi Seikhlasnya</div>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Untuk <b>operasional pemeliharaan server</b> portal tukar review.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a href="https://drive.google.com/file/d/1zYy_27M47FNGQEbsOLK2rnZO9YlPnEpw/view?usp=sharing" target="_blank" rel="noopener"
+                class="flex-1 text-center px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
+                Lihat Info Donasi
+              </a>
+              <button type="button" onclick="confirmActivationWa('2. Donasi Seikhlasnya untuk operasional pemeliharaan server')"
+                class="flex-1 px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">
+                Konfirmasi WA
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div id="saranBox" class="hidden bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 text-sky-950 rounded-2xl p-4 text-sm font-medium shadow-sm"></div>
 
       <div class="flex flex-wrap gap-2">
@@ -865,6 +922,23 @@
         .replaceAll("{nama_pemberi_review}", namaPemberi || "")
         .replaceAll("{nama_pengguna_maps}", namaMapsPengguna || "");
       return `https://wa.me/${cleanWa}?text=${encodeURIComponent(text)}`;
+    }
+
+    function confirmActivationWa(pilihan) {
+      const adminWa = "6287800104850";
+      const username = (currentUser && currentUser.id_user) || "-";
+      const namaMaps = (currentUser && currentUser.nama_bisnis) || "-";
+
+      const pesan =
+        `bismillah, saya mau mengaktifkan akun berbagi review di akun :\n` +
+        `Username : ${username}\n` +
+        `Nama Maps : ${namaMaps}\n` +
+        `Pilihan Syarat : ${pilihan}\n\n` +
+        `berikut ini saya Lampirkan bukti screenshot,\n` +
+        `terimakasih salam sehat selalu`;
+
+      const waUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(pesan)}`;
+      window.open(waUrl, "_blank", "noopener");
     }
 
     function refreshActive(btn) {
