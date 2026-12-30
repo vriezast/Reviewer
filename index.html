@@ -17,6 +17,20 @@
         radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.12), transparent 45%),
         #f1f5f9;
     }
+    .btn-spinner {
+      width: 14px;
+      height: 14px;
+      border: 2px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 9999px;
+      display: inline-block;
+      animation: spin 0.7s linear infinite;
+      vertical-align: -2px;
+      margin-right: 6px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
   </style>
 </head>
 <body class="text-slate-800 min-h-screen">
@@ -34,10 +48,10 @@
         <span id="notifBadge" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-amber-300 text-amber-950 shadow-sm">
           0 Inbox Review
         </span>
-        <button id="btnRefresh" onclick="refreshActive()" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-sm transition">
+        <button id="btnRefresh" onclick="refreshActive(this)" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-sm transition">
           Refresh
         </button>
-        <button id="btnLogout" onclick="logout()" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">
+        <button id="btnLogout" onclick="logout(this)" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">
           Keluar
         </button>
         <!-- Lambang Kunci Admin: hanya muncul di layar depan -->
@@ -73,7 +87,7 @@
             class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
         </div>
         <div class="flex flex-wrap items-center gap-4">
-          <button onclick="loginUser()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
+          <button onclick="loginUser(this)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
             Masuk Akun
           </button>
           <button type="button" onclick="openForgotModal()" class="text-sm font-semibold text-amber-600 hover:text-amber-700 hover:underline">
@@ -96,7 +110,7 @@
           <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60 sm:col-span-2" />
         </div>
-        <button onclick="registerUser()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
+        <button onclick="registerUser(this)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
           Daftar Sekarang
         </button>
       </div>
@@ -107,7 +121,7 @@
         <div class="flex flex-wrap gap-3">
           <input id="verifyInput" type="text" placeholder="Masukkan No. WA / ID User / Nama"
             class="flex-1 min-w-[220px] border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <button onclick="verifyAccount()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
+          <button onclick="verifyAccount(this)" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
             Cek & Verifikasi
           </button>
         </div>
@@ -131,7 +145,7 @@
               class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
               Buka Link Maps
             </a>
-            <button type="button" onclick="copyMyMapsLink()"
+            <button type="button" onclick="copyMyMapsLink(this)"
               class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
               Salin Link
             </button>
@@ -153,11 +167,11 @@
           <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
 
           <div class="absolute bottom-2 inset-x-2 flex items-center justify-center gap-1.5">
-            <button type="button" onclick="document.getElementById('profilePhotoInput').click()"
+            <button id="btnUploadPhoto" type="button" onclick="document.getElementById('profilePhotoInput').click()"
               class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900/80 text-white hover:bg-slate-950 backdrop-blur-sm transition">
               Upload / Edit
             </button>
-            <button id="btnRemovePhoto" type="button" onclick="removeProfilePhoto()"
+            <button id="btnRemovePhoto" type="button" onclick="removeProfilePhoto(this)"
               class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600/90 text-white hover:bg-rose-700 transition">
               Hapus
             </button>
@@ -198,7 +212,7 @@
               <div id="chatActiveTitle" class="font-bold text-slate-900">Pilih partner tukar review</div>
               <div id="chatActiveSub" class="text-xs text-slate-500">Klik tombol Chat di Target Review atau Inbox Review.</div>
             </div>
-            <button type="button" onclick="loadChatThread()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            <button type="button" onclick="loadChatThread(false, this)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
               Muat Ulang
             </button>
           </div>
@@ -224,7 +238,7 @@
         <input id="oldPinInput" type="password" placeholder="PIN / Password Lama" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
         <input id="newPinInput" type="password" placeholder="PIN / Password Baru" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
         <input id="confirmPinInput" type="password" placeholder="Ulangi PIN / Password Baru" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-        <button onclick="changePin()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 shadow-sm">
+        <button onclick="changePin(this)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 shadow-sm">
           Simpan PIN Baru
         </button>
         <p id="changePinMsg" class="text-sm text-slate-700"></p>
@@ -235,7 +249,7 @@
     <section id="adminDashboard" class="hidden space-y-5">
       <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="text-sm font-medium">Maintenance Mode: <span id="maintenanceStatus" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">OFF</span></div>
-        <button onclick="toggleMaintenance()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">
+        <button onclick="toggleMaintenance(this)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">
           Toggle Maintenance
         </button>
       </div>
@@ -275,10 +289,10 @@
       <p id="fpMsg" class="text-sm text-rose-600"></p>
 
       <div class="flex gap-2">
-        <button onclick="checkForgotEligibility()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+        <button onclick="checkForgotEligibility(this)" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
           Verifikasi Akun
         </button>
-        <button id="btnSendResetToAdmin" onclick="sendResetToAdmin()" disabled
+        <button id="btnSendResetToAdmin" onclick="sendResetToAdmin(this)" disabled
           class="flex-1 py-2.5 rounded-xl bg-amber-500 text-white text-sm font-semibold disabled:opacity-40 hover:bg-amber-600">
           Kirim ke Admin
         </button>
@@ -295,7 +309,7 @@
       </div>
       <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
       <input id="adminPinInput" type="password" placeholder="PIN Admin" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-      <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-indigo-900 text-white text-sm font-semibold hover:opacity-95">
+      <button onclick="loginAdmin(this)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-indigo-900 text-white text-sm font-semibold hover:opacity-95">
         Masuk Admin
       </button>
       <p id="adminModalMsg" class="text-sm text-rose-600"></p>
@@ -319,6 +333,61 @@
     let activeTargets = [];
     let reviewedTargets = [];
     let targetFilterMode = "pending"; // "pending" | "reviewed"
+
+    // -------------------- LOADING HELPER TOMBOL --------------------
+    function setButtonLoading(btn, isLoading, loadingText = "Memproses...") {
+      if (!btn || !(btn instanceof HTMLElement)) return;
+      if (isLoading) {
+        if (!btn.dataset.origHtml) btn.dataset.origHtml = btn.innerHTML;
+        btn.disabled = true;
+        btn.classList.add("opacity-75", "cursor-wait");
+        btn.innerHTML = `<span class="btn-spinner"></span>${esc(loadingText)}`;
+      } else {
+        if (btn.dataset.origHtml !== undefined) {
+          btn.innerHTML = btn.dataset.origHtml;
+          delete btn.dataset.origHtml;
+        }
+        btn.disabled = false;
+        btn.classList.remove("opacity-75", "cursor-wait");
+      }
+    }
+
+    async function runButtonLoading(btn, fn, loadingText = "Memproses...") {
+      setButtonLoading(btn, true, loadingText);
+      try {
+        return await fn();
+      } finally {
+        setButtonLoading(btn, false);
+      }
+    }
+
+    // Tangkap klik tombol umum yang tidak memakai wrapper khusus
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn || btn.disabled) return;
+      const oc = btn.getAttribute("onclick") || "";
+      if (
+        oc.startsWith("switchAuthTab") ||
+        oc.startsWith("switchUserTab") ||
+        oc.startsWith("switchTargetFilter") ||
+        oc.startsWith("openAdminModal") ||
+        oc.startsWith("closeAdminModal") ||
+        oc.startsWith("openForgotModal") ||
+        oc.startsWith("closeForgotModal") ||
+        oc.includes("profilePhotoInput") ||
+        oc.includes("runButtonLoading")
+      ) {
+        return;
+      }
+      if (btn.dataset.autoLoading === "1") return;
+      btn.dataset.autoLoading = "1";
+      setTimeout(() => {
+        if (btn.dataset.origHtml) {
+          setButtonLoading(btn, false);
+        }
+        delete btn.dataset.autoLoading;
+      }, 1500);
+    }, true);
 
     // -------------------- SESI (TAHAN REFRESH) --------------------
     function saveSession(key, payload) {
@@ -345,12 +414,14 @@
       localStorage.removeItem(SESSION_ADMIN_KEY);
     }
 
-    function logout() {
-      stopChatPolling();
-      clearSessions();
-      currentUser = null;
-      currentAdmin = null;
-      location.reload();
+    function logout(btn) {
+      return runButtonLoading(btn, () => {
+        stopChatPolling();
+        clearSessions();
+        currentUser = null;
+        currentAdmin = null;
+        location.reload();
+      }, "Keluar...");
     }
 
     function enterUserDashboard(user) {
@@ -485,11 +556,13 @@
       }
     }
 
-    function copyMyMapsLink() {
+    function copyMyMapsLink(btn) {
       const link = String((currentUser && currentUser.link_review_maps) || "").trim();
       if (!link) return;
-      navigator.clipboard?.writeText(link);
-      alert("Link Maps berhasil disalin.");
+      return runButtonLoading(btn, async () => {
+        await navigator.clipboard?.writeText(link);
+        alert("Link Maps berhasil disalin.");
+      }, "Menyalin...");
     }
 
     // -------------------- UPLOAD & AUTO-KOMPRES FOTO PROFIL --------------------
@@ -539,8 +612,10 @@
     async function handlePhotoSelected(event) {
       const file = event.target.files && event.target.files[0];
       const statusEl = document.getElementById("photoStatusText");
+      const btnUpload = document.getElementById("btnUploadPhoto");
       if (!file || !currentUser) return;
 
+      setButtonLoading(btnUpload, true, "Mengompres...");
       try {
         if (statusEl) statusEl.textContent = "Mengompres foto...";
         const compressed = await compressImageToDataUrl(file, 256, 0.65);
@@ -554,6 +629,7 @@
         saveSession(SESSION_USER_KEY, currentUser);
         renderMyMapsCard(currentUser);
 
+        setButtonLoading(btnUpload, true, "Menyimpan...");
         await postAction({
           action: "updateProfilePhoto",
           id_user: currentUser.id_user,
@@ -566,24 +642,27 @@
         if (statusEl) statusEl.textContent = "";
         alert("Gagal memproses foto.");
       } finally {
+        setButtonLoading(btnUpload, false);
         event.target.value = "";
       }
     }
 
-    async function removeProfilePhoto() {
+    async function removeProfilePhoto(btn) {
       const statusEl = document.getElementById("photoStatusText");
       if (!currentUser) return;
 
-      currentUser.foto_profil = "";
-      saveSession(SESSION_USER_KEY, currentUser);
-      renderMyMapsCard(currentUser);
+      return runButtonLoading(btn, async () => {
+        currentUser.foto_profil = "";
+        saveSession(SESSION_USER_KEY, currentUser);
+        renderMyMapsCard(currentUser);
 
-      await postAction({
-        action: "updateProfilePhoto",
-        id_user: currentUser.id_user,
-        foto_profil: ""
-      });
-      if (statusEl) statusEl.textContent = "Foto dihapus";
+        await postAction({
+          action: "updateProfilePhoto",
+          id_user: currentUser.id_user,
+          foto_profil: ""
+        });
+        if (statusEl) statusEl.textContent = "Foto dihapus";
+      }, "Menghapus...");
     }
 
     // -------------------- CHAT ANTAR PENGGUNA --------------------
@@ -615,30 +694,33 @@
       loadChatThread();
     }
 
-    async function loadChatThread(silent = false) {
+    async function loadChatThread(silent = false, btn = null) {
       if (!currentUser) return;
-      const partnerId = activeChatPartner ? activeChatPartner.partner_id : "";
-      const url = `${API_URL}?action=getMessages&id_user=${encodeURIComponent(currentUser.id_user)}&partner_id=${encodeURIComponent(partnerId)}`;
-      const res = await fetch(url);
-      const data = await res.json();
-      if (data.status !== "success") return;
+      const exec = async () => {
+        const partnerId = activeChatPartner ? activeChatPartner.partner_id : "";
+        const url = `${API_URL}?action=getMessages&id_user=${encodeURIComponent(currentUser.id_user)}&partner_id=${encodeURIComponent(partnerId)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.status !== "success") return;
 
-      chatConversations = data.conversations || [];
-      const unread = Number(data.total_unread || 0);
-      document.getElementById("chatUnreadCount").textContent = unread;
+        chatConversations = data.conversations || [];
+        const unread = Number(data.total_unread || 0);
+        document.getElementById("chatUnreadCount").textContent = unread;
 
-      renderChatPartners();
+        renderChatPartners();
 
-      if (activeChatPartner) {
-        const found = chatConversations.find(c => String(c.partner_id).toUpperCase() === String(activeChatPartner.partner_id).toUpperCase());
-        const title = found ? found.partner_nama : activeChatPartner.partner_nama;
-        const bisnis = (found && found.partner_bisnis) || activeChatPartner.partner_bisnis;
-        document.getElementById("chatActiveTitle").textContent = title;
-        document.getElementById("chatActiveSub").textContent = bisnis ? `Maps: ${bisnis}` : `ID: ${activeChatPartner.partner_id}`;
-        document.getElementById("chatInput").disabled = false;
-        document.getElementById("btnSendChat").disabled = false;
-        renderChatMessages(data.messages || [], silent);
-      }
+        if (activeChatPartner) {
+          const found = chatConversations.find(c => String(c.partner_id).toUpperCase() === String(activeChatPartner.partner_id).toUpperCase());
+          const title = found ? found.partner_nama : activeChatPartner.partner_nama;
+          const bisnis = (found && found.partner_bisnis) || activeChatPartner.partner_bisnis;
+          document.getElementById("chatActiveTitle").textContent = title;
+          document.getElementById("chatActiveSub").textContent = bisnis ? `Maps: ${bisnis}` : `ID: ${activeChatPartner.partner_id}`;
+          document.getElementById("chatInput").disabled = false;
+          document.getElementById("btnSendChat").disabled = false;
+          renderChatMessages(data.messages || [], silent);
+        }
+      };
+      return btn ? runButtonLoading(btn, exec, "Memuat...") : exec();
     }
 
     function renderChatPartners() {
@@ -699,19 +781,22 @@
       event.preventDefault();
       if (!currentUser || !activeChatPartner) return;
       const input = document.getElementById("chatInput");
+      const btn = document.getElementById("btnSendChat");
       const pesan = input.value.trim();
       if (!pesan) return;
 
-      input.value = "";
-      await postAction({
-        action: "sendMessage",
-        id_pengirim: currentUser.id_user,
-        id_penerima: activeChatPartner.partner_id,
-        id_review: activeChatPartner.id_review || "",
-        pesan: pesan
-      });
-
-      setTimeout(() => loadChatThread(), 900);
+      await runButtonLoading(btn, async () => {
+        input.value = "";
+        await postAction({
+          action: "sendMessage",
+          id_pengirim: currentUser.id_user,
+          id_penerima: activeChatPartner.partner_id,
+          id_review: activeChatPartner.id_review || "",
+          pesan: pesan
+        });
+        await new Promise(r => setTimeout(r, 900));
+        await loadChatThread();
+      }, "Mengirim...");
     }
 
     // -------------------- API HELPER --------------------
@@ -719,6 +804,7 @@
       await fetch(API_URL, {
         method: "POST",
         mode: "no-cors",
+        keepalive: true,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
       });
@@ -733,46 +819,52 @@
       return `https://wa.me/${cleanWa}?text=${encodeURIComponent(text)}`;
     }
 
-    function refreshActive() {
-      if (currentUser) loadUserData();
-      if (currentAdmin) loadAdminData();
+    function refreshActive(btn) {
+      const exec = () => {
+        if (currentUser) return loadUserData();
+        if (currentAdmin) return loadAdminData();
+      };
+      return btn ? runButtonLoading(btn, exec, "Memuat...") : exec();
     }
 
     // -------------------- AUTH PENGGUNA --------------------
-    async function loginUser() {
-      const idOrWa = document.getElementById("loginIdOrWa").value.trim();
-      const pin = document.getElementById("loginPin").value.trim();
-      setAuthMessage("Memeriksa...", "text-slate-600");
+    async function loginUser(btn) {
+      return runButtonLoading(btn, async () => {
+        const idOrWa = document.getElementById("loginIdOrWa").value.trim();
+        const pin = document.getElementById("loginPin").value.trim();
+        setAuthMessage("Memeriksa...", "text-slate-600");
 
-      const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
-      const data = await res.json();
-      if (data.status !== "success") {
-        setAuthMessage(data.message || "Login gagal", "text-rose-600");
-        return;
-      }
+        const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
+        const data = await res.json();
+        if (data.status !== "success") {
+          setAuthMessage(data.message || "Login gagal", "text-rose-600");
+          return;
+        }
 
-      setAuthMessage("", "text-slate-700");
-      saveSession(SESSION_USER_KEY, data.user);
-      enterUserDashboard(data.user);
+        setAuthMessage("", "text-slate-700");
+        saveSession(SESSION_USER_KEY, data.user);
+        enterUserDashboard(data.user);
+      }, "Masuk...");
     }
 
-    async function registerUser() {
-      const payload = {
-        action: "registerUser",
-        nama: document.getElementById("regNama").value.trim(),
-        no_wa: document.getElementById("regWa").value.trim(),
-        nama_akun_google: document.getElementById("regGoogle").value.trim(),
-        link_review_maps: document.getElementById("regLink").value.trim(),
-        pin: document.getElementById("regPin").value.trim()
-      };
-      if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.pin) {
-        setAuthMessage("Lengkapi Nama, No. WA, Nama Akun Google, dan PIN.", "text-rose-600");
-        return;
-      }
+    async function registerUser(btn) {
+      return runButtonLoading(btn, async () => {
+        const payload = {
+          action: "registerUser",
+          nama: document.getElementById("regNama").value.trim(),
+          no_wa: document.getElementById("regWa").value.trim(),
+          nama_akun_google: document.getElementById("regGoogle").value.trim(),
+          link_review_maps: document.getElementById("regLink").value.trim(),
+          pin: document.getElementById("regPin").value.trim()
+        };
+        if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.pin) {
+          setAuthMessage("Lengkapi Nama, No. WA, Nama Akun Google, dan PIN.", "text-rose-600");
+          return;
+        }
 
-      setAuthMessage("Mendaftarkan akun...", "text-slate-600");
-      await postAction(payload);
-      setTimeout(async () => {
+        setAuthMessage("Mendaftarkan akun...", "text-slate-600");
+        await postAction(payload);
+        await new Promise(r => setTimeout(r, 1500));
         const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(payload.no_wa)}`);
         const data = await res.json();
         if (data.status === "success") {
@@ -780,89 +872,96 @@
         } else {
           setAuthMessage("Data dikirim. Silakan cek tab Verifikasi Akun beberapa detik lagi.", "text-amber-700");
         }
-      }, 1500);
+      }, "Mendaftar...");
     }
 
-    async function verifyAccount() {
+    async function verifyAccount(btn) {
       const q = document.getElementById("verifyInput").value.trim();
       if (!q) return;
-      setAuthMessage("Mengecek...", "text-slate-600");
+      return runButtonLoading(btn, async () => {
+        setAuthMessage("Mengecek...", "text-slate-600");
+        const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
+        const data = await res.json();
+        if (data.status === "success") {
+          setAuthMessage(
+            `Terdaftar: ${data.user.nama} (${data.user.id_user}) · Bisnis: ${data.user.nama_bisnis} · Status: ${data.user.status_aktif}`,
+            "text-emerald-700"
+          );
+        } else {
+          setAuthMessage(data.message || "Akun tidak ditemukan.", "text-rose-600");
+        }
+      }, "Mengecek...");
+    }
 
-      const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
-      const data = await res.json();
-      if (data.status === "success") {
-        setAuthMessage(
-          `Terdaftar: ${data.user.nama} (${data.user.id_user}) · Bisnis: ${data.user.nama_bisnis} · Status: ${data.user.status_aktif}`,
-          "text-emerald-700"
+    async function checkForgotEligibility(btn) {
+      return runButtonLoading(btn, async () => {
+        const username = document.getElementById("fpUsername").value.trim();
+        const noWa = document.getElementById("fpWa").value.trim();
+        const msg = document.getElementById("fpMsg");
+        const box = document.getElementById("fpVerifyBox");
+
+        forgotVerified = false;
+        document.getElementById("btnSendResetToAdmin").disabled = true;
+        msg.textContent = "Memeriksa kecocokan Username & No. WA...";
+
+        const res = await fetch(
+          `${API_URL}?action=checkResetEligibility&username=${encodeURIComponent(username)}&no_wa=${encodeURIComponent(noWa)}`
         );
-      } else {
-        setAuthMessage(data.message || "Akun tidak ditemukan.", "text-rose-600");
-      }
+        const data = await res.json();
+
+        if (data.status !== "success" || !data.matched) {
+          box.classList.add("hidden");
+          msg.textContent = data.message || "Username dan Nomor WhatsApp tidak sesuai.";
+          return;
+        }
+
+        forgotVerified = true;
+        msg.textContent = "";
+        box.innerHTML = `Akun cocok: <b>${esc(data.user.nama)}</b> (${esc(data.user.id_user)}) · <i>${esc(data.user.nama_bisnis)}</i>`;
+        box.classList.remove("hidden");
+        document.getElementById("btnSendResetToAdmin").disabled = false;
+      }, "Memeriksa...");
     }
 
-    async function checkForgotEligibility() {
-      const username = document.getElementById("fpUsername").value.trim();
-      const noWa = document.getElementById("fpWa").value.trim();
-      const msg = document.getElementById("fpMsg");
-      const box = document.getElementById("fpVerifyBox");
-
-      forgotVerified = false;
-      document.getElementById("btnSendResetToAdmin").disabled = true;
-      msg.textContent = "Memeriksa kecocokan Username & No. WA...";
-
-      const res = await fetch(
-        `${API_URL}?action=checkResetEligibility&username=${encodeURIComponent(username)}&no_wa=${encodeURIComponent(noWa)}`
-      );
-      const data = await res.json();
-
-      if (data.status !== "success" || !data.matched) {
-        box.classList.add("hidden");
-        msg.textContent = data.message || "Username dan Nomor WhatsApp tidak sesuai.";
-        return;
-      }
-
-      forgotVerified = true;
-      msg.textContent = "";
-      box.innerHTML = `Akun cocok: <b>${esc(data.user.nama)}</b> (${esc(data.user.id_user)}) · <i>${esc(data.user.nama_bisnis)}</i>`;
-      box.classList.remove("hidden");
-      document.getElementById("btnSendResetToAdmin").disabled = false;
-    }
-
-    async function sendResetToAdmin() {
+    async function sendResetToAdmin(btn) {
       if (!forgotVerified) return;
-      await postAction({
-        action: "requestPinReset",
-        username: document.getElementById("fpUsername").value.trim(),
-        no_wa: document.getElementById("fpWa").value.trim(),
-        catatan: document.getElementById("fpNote").value.trim()
-      });
-      alert("Permintaan reset password terkirim ke Admin. Silakan tunggu reset PIN dari Admin.");
-      closeForgotModal();
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "requestPinReset",
+          username: document.getElementById("fpUsername").value.trim(),
+          no_wa: document.getElementById("fpWa").value.trim(),
+          catatan: document.getElementById("fpNote").value.trim()
+        });
+        alert("Permintaan reset password terkirim ke Admin. Silakan tunggu reset PIN dari Admin.");
+        closeForgotModal();
+      }, "Mengirim...");
     }
 
-    async function changePin() {
-      const msg = document.getElementById("changePinMsg");
-      const oldPin = document.getElementById("oldPinInput").value.trim();
-      const newPin = document.getElementById("newPinInput").value.trim();
-      const confirmPin = document.getElementById("confirmPinInput").value.trim();
+    async function changePin(btn) {
+      return runButtonLoading(btn, async () => {
+        const msg = document.getElementById("changePinMsg");
+        const oldPin = document.getElementById("oldPinInput").value.trim();
+        const newPin = document.getElementById("newPinInput").value.trim();
+        const confirmPin = document.getElementById("confirmPinInput").value.trim();
 
-      if (!oldPin || !newPin) {
-        msg.className = "text-sm text-rose-600";
-        msg.textContent = "Isi PIN lama dan PIN baru.";
-        return;
-      }
-      if (newPin !== confirmPin) {
-        msg.className = "text-sm text-rose-600";
-        msg.textContent = "Konfirmasi PIN baru tidak sama.";
-        return;
-      }
+        if (!oldPin || !newPin) {
+          msg.className = "text-sm text-rose-600";
+          msg.textContent = "Isi PIN lama dan PIN baru.";
+          return;
+        }
+        if (newPin !== confirmPin) {
+          msg.className = "text-sm text-rose-600";
+          msg.textContent = "Konfirmasi PIN baru tidak sama.";
+          return;
+        }
 
-      await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
-      document.getElementById("oldPinInput").value = "";
-      document.getElementById("newPinInput").value = "";
-      document.getElementById("confirmPinInput").value = "";
-      msg.className = "text-sm text-emerald-700";
-      msg.textContent = "PIN/Password diperbarui (jika PIN lama sesuai).";
+        await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
+        document.getElementById("oldPinInput").value = "";
+        document.getElementById("newPinInput").value = "";
+        document.getElementById("confirmPinInput").value = "";
+        msg.className = "text-sm text-emerald-700";
+        msg.textContent = "PIN/Password diperbarui (jika PIN lama sesuai).";
+      }, "Menyimpan...");
     }
 
     // -------------------- USER DASHBOARD --------------------
@@ -971,9 +1070,9 @@
             </div>
             <div class="flex flex-wrap gap-2">
               ${!isReviewed ? `
-                <button onclick="openReview('${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
+                <button onclick="openReview(this,'${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">Review di Maps</button>
-                <button onclick="doneReview('${escJs(t.id_target)}')"
+                <button onclick="doneReview(this,'${escJs(t.id_target)}')"
                   class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sudah Selesai</button>
               ` : `
                 <span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Sudah Direview</span>
@@ -1011,11 +1110,11 @@
             <div class="text-xs mt-1">Balasan: <b class="${sudah ? "text-emerald-700" : "text-amber-700"}">${esc(item.status_balas)}</b></div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="replyMaps('${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
+            <button onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Balas Review Maps</button>
             <button onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}')"
               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
-            ${!sudah ? `<button onclick="confirmReply('${escJs(item.id_review)}')"
+            ${!sudah ? `<button onclick="confirmReply(this,'${escJs(item.id_review)}')"
               class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Tandai Dibalas</button>` : ""}
           </div>
         `;
@@ -1023,60 +1122,74 @@
       });
     }
 
-    async function openReview(idTarget, targetBisnis, link) {
-      await postAction({
-        action: "logClick",
-        id_reviewer: currentUser.id_user,
-        nama_reviewer: currentUser.nama,
-        nama_akun_google: currentUser.nama_akun_google,
-        id_target: idTarget,
-        target_bisnis: targetBisnis
-      });
-      if (link) window.open(link, "_blank", "noopener");
-      setTimeout(loadUserData, 1200);
+    async function openReview(btn, idTarget, targetBisnis, link) {
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "logClick",
+          id_reviewer: currentUser.id_user,
+          nama_reviewer: currentUser.nama,
+          nama_akun_google: currentUser.nama_akun_google,
+          id_target: idTarget,
+          target_bisnis: targetBisnis
+        });
+        if (link) window.open(link, "_blank", "noopener");
+        await new Promise(r => setTimeout(r, 1200));
+        await loadUserData();
+      }, "Membuka...");
     }
 
-    async function doneReview(idTarget) {
+    async function doneReview(btn, idTarget) {
       const bukti = prompt("Opsional: tempel link bukti screenshot review:") || "";
-      await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti.trim() });
-      setTimeout(loadUserData, 1000);
+      return runButtonLoading(btn, async () => {
+        await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti.trim() });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadUserData();
+      }, "Menyimpan...");
     }
 
-    async function replyMaps(idReviewAsal, idReviewer, linkReviewer) {
-      await postAction({
-        action: "logReplyClick",
-        id_review_asal: idReviewAsal,
-        id_owner: currentUser.id_user,
-        id_penerima_balas: idReviewer,
-        link_maps_digunakan: linkReviewer
-      });
-      if (linkReviewer) window.open(linkReviewer, "_blank", "noopener");
-      setTimeout(loadUserData, 1200);
+    async function replyMaps(btn, idReviewAsal, idReviewer, linkReviewer) {
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "logReplyClick",
+          id_review_asal: idReviewAsal,
+          id_owner: currentUser.id_user,
+          id_penerima_balas: idReviewer,
+          link_maps_digunakan: linkReviewer
+        });
+        if (linkReviewer) window.open(linkReviewer, "_blank", "noopener");
+        await new Promise(r => setTimeout(r, 1200));
+        await loadUserData();
+      }, "Membuka...");
     }
 
-    async function confirmReply(idReviewAsal) {
-      await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
-      setTimeout(loadUserData, 1000);
+    async function confirmReply(btn, idReviewAsal) {
+      return runButtonLoading(btn, async () => {
+        await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadUserData();
+      }, "Menandai...");
     }
 
     // -------------------- ADMIN DASHBOARD --------------------
-    async function loginAdmin() {
-      const id = document.getElementById("adminIdInput").value.trim();
-      const pin = document.getElementById("adminPinInput").value.trim();
-      const msg = document.getElementById("adminModalMsg");
-      msg.textContent = "Memeriksa...";
+    async function loginAdmin(btn) {
+      return runButtonLoading(btn, async () => {
+        const id = document.getElementById("adminIdInput").value.trim();
+        const pin = document.getElementById("adminPinInput").value.trim();
+        const msg = document.getElementById("adminModalMsg");
+        msg.textContent = "Memeriksa...";
 
-      const res = await fetch(`${API_URL}?action=adminLogin&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
-      const data = await res.json();
-      if (data.status !== "success") {
-        msg.textContent = data.message || "Login admin gagal";
-        return;
-      }
+        const res = await fetch(`${API_URL}?action=adminLogin&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
+        const data = await res.json();
+        if (data.status !== "success") {
+          msg.textContent = data.message || "Login admin gagal";
+          return;
+        }
 
-      const adminSession = { id_admin: id, pin_admin: pin, ...data.admin };
-      saveSession(SESSION_ADMIN_KEY, adminSession);
-      closeAdminModal();
-      enterAdminDashboard(adminSession);
+        const adminSession = { id_admin: id, pin_admin: pin, ...data.admin };
+        saveSession(SESSION_ADMIN_KEY, adminSession);
+        closeAdminModal();
+        enterAdminDashboard(adminSession);
+      }, "Masuk...");
     }
 
     async function loadAdminData() {
@@ -1103,8 +1216,8 @@
             ${r.catatan ? `<div class="text-xs text-slate-500">Catatan: ${esc(r.catatan)}</div>` : ""}
           </div>
           <div class="flex gap-2">
-            <button onclick="adminApproveReset('${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button>
-            <button onclick="adminRejectReset('${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
+            <button onclick="adminApproveReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button>
+            <button onclick="adminRejectReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
           </div>
         `;
         rstBox.appendChild(row);
@@ -1118,8 +1231,8 @@
         row.innerHTML = `
           <div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
           <div class="flex gap-2">
-            <button onclick="adminSetReview('${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
-            <button onclick="adminSetReview('${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
+            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
+            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
           </div>
         `;
         revBox.appendChild(row);
@@ -1133,51 +1246,66 @@
         row.innerHTML = `
           <div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} (${esc(u.nama_bisnis)}) · <b>${esc(u.status_aktif)}</b></div>
           <div class="flex gap-2">
-            <button onclick="adminToggleUser('${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
-            <button onclick="adminToggleUser('${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
           </div>
         `;
         usrBox.appendChild(row);
       });
     }
 
-    async function adminApproveReset(idRequest) {
+    async function adminApproveReset(btn, idRequest) {
       const newPin = prompt("Masukkan PIN / Password baru untuk pengguna ini:");
       if (!newPin || !newPin.trim()) return;
-      await postAction({
-        action: "adminApproveResetPin",
-        id_admin: currentAdmin.id_admin,
-        pin_admin: currentAdmin.pin_admin,
-        id_request: idRequest,
-        new_pin: newPin.trim()
-      });
-      setTimeout(loadAdminData, 1000);
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminApproveResetPin",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          id_request: idRequest,
+          new_pin: newPin.trim()
+        });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+      }, "Menyimpan...");
     }
 
-    async function adminRejectReset(idRequest) {
-      await postAction({
-        action: "adminRejectResetPin",
-        id_admin: currentAdmin.id_admin,
-        pin_admin: currentAdmin.pin_admin,
-        id_request: idRequest
-      });
-      setTimeout(loadAdminData, 1000);
+    async function adminRejectReset(btn, idRequest) {
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminRejectResetPin",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          id_request: idRequest
+        });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+      }, "Menolak...");
     }
 
-    async function adminSetReview(idReview, action) {
-      await postAction({ action, id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_review: idReview });
-      setTimeout(loadAdminData, 1000);
+    async function adminSetReview(btn, idReview, action) {
+      return runButtonLoading(btn, async () => {
+        await postAction({ action, id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_review: idReview });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+      }, "Memproses...");
     }
 
-    async function adminToggleUser(idUser, statusAktif) {
-      await postAction({ action: "adminToggleUser", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_user: idUser, status_aktif: statusAktif });
-      setTimeout(loadAdminData, 1000);
+    async function adminToggleUser(btn, idUser, statusAktif) {
+      return runButtonLoading(btn, async () => {
+        await postAction({ action: "adminToggleUser", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_user: idUser, status_aktif: statusAktif });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+      }, "Mengubah...");
     }
 
-    async function toggleMaintenance() {
-      const nextVal = document.getElementById("maintenanceStatus").textContent === "ON" ? "OFF" : "ON";
-      await postAction({ action: "adminUpdateSetting", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, parameter: "MODE_MAINTENANCE", nilai: nextVal });
-      setTimeout(loadAdminData, 1000);
+    async function toggleMaintenance(btn) {
+      return runButtonLoading(btn, async () => {
+        const nextVal = document.getElementById("maintenanceStatus").textContent === "ON" ? "OFF" : "ON";
+        await postAction({ action: "adminUpdateSetting", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, parameter: "MODE_MAINTENANCE", nilai: nextVal });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+      }, "Mengubah...");
     }
 
     function toggleSessionButtons(loggedIn) {
