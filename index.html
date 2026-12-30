@@ -12,6 +12,10 @@
     :root {
       --kb-offset: 0px;
     }
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
     body {
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       background:
@@ -36,12 +40,15 @@
       to { transform: rotate(360deg); }
     }
     #bottomNav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      width: 100%;
-      transform: translate3d(0, calc(var(--kb-offset) * -1), 0);
+      position: fixed !important;
+      top: auto !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      transform: translate3d(0, calc(var(--kb-offset) * -1), 0) !important;
       will-change: transform;
     }
     .android-nav {
@@ -430,7 +437,6 @@
 
     <!-- Admin Dashboard (Dengan Navigasi Tab) -->
     <section id="adminDashboard" class="hidden space-y-4">
-      <!-- Tab Navigasi Admin -->
       <div class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200/80 p-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
         <button id="adminTabSistem" type="button" onclick="switchAdminTab('sistem')"
           class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm transition">
@@ -451,7 +457,6 @@
         </button>
       </div>
 
-      <!-- TAB 1: SISTEM -->
       <div id="adminPageSistem" class="space-y-4">
         <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
           <div class="text-sm font-medium">Maintenance Mode: <span id="maintenanceStatus" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">OFF</span></div>
@@ -486,13 +491,11 @@
         </div>
       </div>
 
-      <!-- TAB 2: RESET PIN -->
       <div id="adminPageReset" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <h2 class="font-bold text-base text-slate-900">Permintaan Reset Password / PIN</h2>
         <div id="adminResetList" class="space-y-2"></div>
       </div>
 
-      <!-- TAB 3: REVIEW -->
       <div id="adminPageReview" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-base text-slate-900">Moderasi Log Review</h2>
@@ -506,7 +509,6 @@
         <div id="adminReviewsList" class="space-y-2"></div>
       </div>
 
-      <!-- TAB 4: PENGGUNA -->
       <div id="adminPageUsers" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-base text-slate-900">Status Pengguna</h2>
@@ -527,7 +529,7 @@
   </div>
 
   <!-- Bottom Navigation ala Aplikasi Android (Material 3 Pill Indicator) -->
-  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)] android-nav">
+  <nav id="bottomNav" class="hidden z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)] android-nav">
     <div id="androidNavTrack" class="relative max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-center gap-1">
       <div id="androidNavPill" class="android-nav-pill" aria-hidden="true"></div>
 
@@ -777,22 +779,10 @@
     let maintenanceScheduleObj = null;
     let scheduleCountdownTimer = null;
 
-    // -------------------- ADMIN TAB NAVIGASI --------------------
     function switchAdminTab(tab) {
       activeAdminTab = tab;
-      const pages = {
-        sistem: "adminPageSistem",
-        reset: "adminPageReset",
-        review: "adminPageReview",
-        users: "adminPageUsers"
-      };
-      const buttons = {
-        sistem: "adminTabSistem",
-        reset: "adminTabReset",
-        review: "adminTabReview",
-        users: "adminTabUsers"
-      };
-
+      const pages = { sistem: "adminPageSistem", reset: "adminPageReset", review: "adminPageReview", users: "adminPageUsers" };
+      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" };
       Object.keys(pages).forEach(k => {
         document.getElementById(pages[k])?.classList.toggle("hidden", k !== tab);
         const btn = document.getElementById(buttons[k]);
@@ -807,12 +797,10 @@
       });
     }
 
-    // -------------------- MAINTENANCE & SCHEDULE --------------------
     function applyMaintenanceGuard(mode, message = "Portal sedang dalam mode maintenance. Silakan coba lagi beberapa saat.") {
       maintenanceMode = String(mode || "OFF").trim().toUpperCase();
       const overlay = document.getElementById("maintenanceOverlay");
       const msgEl = document.getElementById("maintenanceOverlayMsg");
-
       if (maintenanceMode === "ON" && !currentAdmin) {
         stopChatPolling();
         if (msgEl) msgEl.textContent = message;
@@ -840,29 +828,16 @@
       if (!banner || !textEl || !cdEl) return;
 
       maintenanceScheduleObj = parseMaintenanceSchedule(raw);
-      if (scheduleCountdownTimer) {
-        clearInterval(scheduleCountdownTimer);
-        scheduleCountdownTimer = null;
-      }
-
-      if (!maintenanceScheduleObj || !maintenanceScheduleObj.start) {
-        banner.classList.add("hidden");
-        return;
-      }
+      if (scheduleCountdownTimer) { clearInterval(scheduleCountdownTimer); scheduleCountdownTimer = null; }
+      if (!maintenanceScheduleObj || !maintenanceScheduleObj.start) { banner.classList.add("hidden"); return; }
 
       const startDate = new Date(maintenanceScheduleObj.start);
       const endDate = maintenanceScheduleObj.end ? new Date(maintenanceScheduleObj.end) : null;
-      if (isNaN(startDate.getTime())) {
-        banner.classList.add("hidden");
-        return;
-      }
+      if (isNaN(startDate.getTime())) { banner.classList.add("hidden"); return; }
 
       const fmt = (d) => d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
-      const rangeStr = endDate && !isNaN(endDate.getTime())
-        ? `${fmt(startDate)} s/d ${fmt(endDate)}`
-        : fmt(startDate);
+      const rangeStr = endDate && !isNaN(endDate.getTime()) ? `${fmt(startDate)} s/d ${fmt(endDate)}` : fmt(startDate);
       const note = maintenanceScheduleObj.note ? ` · ${maintenanceScheduleObj.note}` : "";
-
       textEl.textContent = `${rangeStr}${note}`;
       banner.classList.remove("hidden");
 
@@ -888,19 +863,10 @@
       const start = document.getElementById("schedStartInput").value;
       const end = document.getElementById("schedEndInput").value;
       const note = document.getElementById("schedNoteInput").value.trim();
-      if (!start) {
-        alert("Waktu mulai maintenance wajib diisi.");
-        return;
-      }
+      if (!start) { alert("Waktu mulai maintenance wajib diisi."); return; }
       const payloadStr = JSON.stringify({ start, end, note });
       return runButtonLoading(btn, async () => {
-        await postAction({
-          action: "adminUpdateSetting",
-          id_admin: currentAdmin.id_admin,
-          pin_admin: currentAdmin.pin_admin,
-          parameter: "MAINTENANCE_SCHEDULE",
-          nilai: payloadStr
-        });
+        await postAction({ action: "adminUpdateSetting", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, parameter: "MAINTENANCE_SCHEDULE", nilai: payloadStr });
         await new Promise(r => setTimeout(r, 1000));
         await loadAdminData();
         alert("Jadwal maintenance berhasil disimpan.");
@@ -909,13 +875,7 @@
 
     async function clearMaintenanceSchedule(btn) {
       return runButtonLoading(btn, async () => {
-        await postAction({
-          action: "adminUpdateSetting",
-          id_admin: currentAdmin.id_admin,
-          pin_admin: currentAdmin.pin_admin,
-          parameter: "MAINTENANCE_SCHEDULE",
-          nilai: ""
-        });
+        await postAction({ action: "adminUpdateSetting", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, parameter: "MAINTENANCE_SCHEDULE", nilai: "" });
         document.getElementById("schedStartInput").value = "";
         document.getElementById("schedEndInput").value = "";
         document.getElementById("schedNoteInput").value = "";
@@ -925,38 +885,21 @@
       }, "Menghapus...");
     }
 
-    // -------------------- HEADER & STATS VISIBILITY --------------------
     function syncMainHeaderVisibility() {
       const header = document.getElementById("mainHeader");
-      if (!header) return;
-      if (currentUser) {
-        header.classList.toggle("hidden", activeBottomTab !== "home");
-      } else {
-        header.classList.remove("hidden");
-      }
+      if (header) header.classList.toggle("hidden", currentUser ? activeBottomTab !== "home" : false);
       const statsBar = document.getElementById("statsBar");
-      if (statsBar && currentUser) {
-        statsBar.classList.toggle("hidden", activeBottomTab !== "home" && activeBottomTab !== "profile");
-      }
+      if (statsBar && currentUser) statsBar.classList.toggle("hidden", activeBottomTab !== "home" && activeBottomTab !== "profile");
     }
 
     function updateStatsBar() {
-      const given = reviewedTargets.length;
-      const received = incomingList.length;
-      const pendingReply = incomingList.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
-      const elGiven = document.getElementById("statGiven");
-      const elRec = document.getElementById("statReceived");
-      const elPend = document.getElementById("statPendingReply");
-      if (elGiven) elGiven.textContent = given;
-      if (elRec) elRec.textContent = received;
-      if (elPend) elPend.textContent = pendingReply;
+      document.getElementById("statGiven").textContent = reviewedTargets.length;
+      document.getElementById("statReceived").textContent = incomingList.length;
+      document.getElementById("statPendingReply").textContent = incomingList.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
     }
 
-    // -------------------- NOTIF CHAT (SUARA & GETAR) --------------------
     function playChatAlert() {
-      try {
-        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
-      } catch (_) {}
+      try { if (navigator.vibrate) navigator.vibrate([120, 60, 120]); } catch (_) {}
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
@@ -979,7 +922,6 @@
       }
     }
 
-    // -------------------- AUTO REFRESH 15 DETIK --------------------
     function startAutoRefresh() {
       stopAutoRefresh();
       autoRefreshTimer = setInterval(() => {
@@ -987,22 +929,15 @@
         const activeEl = document.activeElement;
         const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT");
         if (isTyping) return;
-        if (currentUser) {
-          loadUserData(true);
-        } else if (currentAdmin) {
-          loadAdminData(true);
-        }
+        if (currentUser) loadUserData(true);
+        else if (currentAdmin) loadAdminData(true);
       }, AUTO_REFRESH_MS);
     }
 
     function stopAutoRefresh() {
-      if (autoRefreshTimer) {
-        clearInterval(autoRefreshTimer);
-        autoRefreshTimer = null;
-      }
+      if (autoRefreshTimer) { clearInterval(autoRefreshTimer); autoRefreshTimer = null; }
     }
 
-    // -------------------- KEYBOARD SAFE AREA (MOBILE) --------------------
     function setupViewportKeyboardGuard() {
       if (!window.visualViewport) return;
       const update = () => {
@@ -1015,15 +950,11 @@
     }
 
     function keepInputVisible(el) {
-      setTimeout(() => {
-        el?.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 250);
+      setTimeout(() => { el?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250);
     }
 
-    // -------------------- STATUS AKTIF & NOTIF SEKALI --------------------
     function isUserActive() {
-      const st = String((currentUser && currentUser.status_aktif) || "NONAKTIF").trim().toUpperCase();
-      return st === "AKTIF";
+      return String((currentUser && currentUser.status_aktif) || "NONAKTIF").trim().toUpperCase() === "AKTIF";
     }
 
     function triggerActivationToastOnce(userId) {
@@ -1045,7 +976,6 @@
     function applyUserActivationState() {
       const active = isUserActive();
       const rawStatus = String((currentUser && currentUser.status_aktif) || "NONAKTIF").trim().toUpperCase();
-
       const badge = document.getElementById("userStatusBadge");
       if (badge) {
         badge.textContent = `Status: ${rawStatus || "NONAKTIF"}`;
@@ -1053,29 +983,18 @@
           ? "inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800"
           : "inline-flex items-center text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800";
       }
-
-      const dot = document.getElementById("profileInactiveDot");
-      if (dot) dot.classList.toggle("hidden", active);
-
-      const activationCard = document.getElementById("activationCard");
-      if (activationCard) activationCard.classList.toggle("hidden", active);
-
-      if (active && currentUser && currentUser.id_user) {
-        triggerActivationToastOnce(currentUser.id_user);
-      }
+      document.getElementById("profileInactiveDot")?.classList.toggle("hidden", active);
+      document.getElementById("activationCard")?.classList.toggle("hidden", active);
+      if (active && currentUser && currentUser.id_user) triggerActivationToastOnce(currentUser.id_user);
     }
 
-    // -------------------- COOLDOWN KONFIRMASI WA + HITUNG MUNDUR --------------------
     function getConfirmCooldownKey(optKey) {
-      const uid = String((currentUser && currentUser.id_user) || "guest").toUpperCase();
-      return `${uid}::${optKey}`;
+      return `${String((currentUser && currentUser.id_user) || "guest").toUpperCase()}::${optKey}`;
     }
 
     function formatRemaining(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const m = Math.floor(totalSec / 60);
-      const s = totalSec % 60;
-      return `${m}m ${String(s).padStart(2, "0")}s`;
+      return `${Math.floor(totalSec / 60)}m ${String(totalSec % 60).padStart(2, "0")}s`;
     }
 
     function startConfirmCooldown(optKey) {
@@ -1090,14 +1009,10 @@
     function refreshConfirmButtonsState() {
       const now = Date.now();
       let map = {};
-      try {
-        map = JSON.parse(localStorage.getItem(CONFIRM_CD_KEY) || "{}");
-      } catch (_) {}
-
+      try { map = JSON.parse(localStorage.getItem(CONFIRM_CD_KEY) || "{}"); } catch (_) {}
       document.querySelectorAll("[data-confirm-key]").forEach(btn => {
         const optKey = btn.getAttribute("data-confirm-key");
-        const expiry = Number(map[getConfirmCooldownKey(optKey)] || 0);
-        const rem = expiry - now;
+        const rem = Number(map[getConfirmCooldownKey(optKey)] || 0) - now;
         if (rem > 0) {
           btn.disabled = true;
           btn.classList.add("opacity-65", "cursor-not-allowed");
@@ -1114,7 +1029,6 @@
       const adminWa = "6287800104850";
       const username = (currentUser && currentUser.id_user) || "-";
       const namaMaps = (currentUser && currentUser.nama_bisnis) || "-";
-
       const pesan =
         `bismillah, saya mau mengaktifkan akun berbagi review di akun :\n` +
         `Username : ${username}\n` +
@@ -1122,13 +1036,10 @@
         `Pilihan Syarat : ${pilihan}\n\n` +
         `berikut ini saya Lampirkan bukti screenshot,\n` +
         `terimakasih salam sehat selalu`;
-
-      const waUrl = `https://wa.me/${adminWa}?text=${encodeURIComponent(pesan)}`;
-      window.open(waUrl, "_blank", "noopener");
+      window.open(`https://wa.me/${adminWa}?text=${encodeURIComponent(pesan)}`, "_blank", "noopener");
       startConfirmCooldown(optKey);
     }
 
-    // -------------------- NORMALISASI & LOADING --------------------
     function normalizeWa(val) {
       let digits = String(val || "").replace(/\D/g, "");
       if (!digits) return "";
@@ -1160,31 +1071,22 @@
 
     async function runButtonLoading(btn, fn, loadingText = "Memproses...") {
       setButtonLoading(btn, true, loadingText);
-      try {
-        return await fn();
-      } finally {
-        setButtonLoading(btn, false);
-      }
+      try { return await fn(); } finally { setButtonLoading(btn, false); }
     }
 
-    // -------------------- SESI --------------------
     function saveSession(key, payload) {
       localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: payload }));
     }
 
     function loadSession(key) {
       try {
-        const raw = localStorage.getItem(key);
-        if (!raw) return null;
-        const parsed = JSON.parse(raw);
+        const parsed = JSON.parse(localStorage.getItem(key) || "null");
         if (!parsed || !parsed.savedAt || Date.now() - parsed.savedAt > SESSION_TTL_MS) {
           localStorage.removeItem(key);
           return null;
         }
         return parsed.data;
-      } catch (_) {
-        return null;
-      }
+      } catch (_) { return null; }
     }
 
     function clearSessions() {
@@ -1244,7 +1146,6 @@
       loadAdminData();
     }
 
-    // -------------------- BOTTOM NAV (ANDROID MATERIAL 3 PILL) --------------------
     function updateAndroidNavPill() {
       const track = document.getElementById("androidNavTrack");
       const pill = document.getElementById("androidNavPill");
@@ -1255,6 +1156,7 @@
 
       const trackRect = track.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
+      if (!trackRect.width || !btnRect.width) return;
       const pillWidth = Math.min(72, Math.max(56, btnRect.width * 0.68));
       const centerX = btnRect.left - trackRect.left + btnRect.width / 2 - pillWidth / 2;
 
@@ -1272,18 +1174,10 @@
       activeBottomTab = tab;
       syncMainHeaderVisibility();
 
-      const map = {
-        home: "pageHome",
-        inbox: "pageInbox",
-        chat: "pageChat",
-        profile: "pageProfile"
-      };
-      Object.keys(map).forEach(k => {
-        document.getElementById(map[k]).classList.toggle("hidden", k !== tab);
-      });
+      const map = { home: "pageHome", inbox: "pageInbox", chat: "pageChat", profile: "pageProfile" };
+      Object.keys(map).forEach(k => document.getElementById(map[k]).classList.toggle("hidden", k !== tab));
 
-      const tabs = ["home", "inbox", "chat", "profile"];
-      tabs.forEach(k => {
+      ["home", "inbox", "chat", "profile"].forEach(k => {
         const el = document.getElementById("nav" + k.charAt(0).toUpperCase() + k.slice(1));
         if (!el) return;
         const isActive = k === tab;
@@ -1294,21 +1188,13 @@
       });
 
       scheduleNavPillUpdate();
+      try { if (navigator.vibrate) navigator.vibrate(10); } catch (_) {}
 
-      try {
-        if (navigator.vibrate) navigator.vibrate(10);
-      } catch (_) {}
-
-      if (tab === "chat") {
-        loadChatThread();
-        startChatPolling();
-      } else {
-        stopChatPolling();
-      }
+      if (tab === "chat") { loadChatThread(); startChatPolling(); }
+      else { stopChatPolling(); }
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    // -------------------- MODAL & AUTH TAB --------------------
     function switchAuthTab(tab) {
       ["login", "register", "verify"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
@@ -1330,14 +1216,8 @@
       el.textContent = text;
     }
 
-    function setAdminKeyVisible(show) {
-      document.getElementById("btnAdminKey")?.classList.toggle("hidden", !show);
-    }
-
-    function openAdminModal() {
-      document.getElementById("adminModalMsg").textContent = "";
-      document.getElementById("adminModal").classList.remove("hidden");
-    }
+    function setAdminKeyVisible(show) { document.getElementById("btnAdminKey")?.classList.toggle("hidden", !show); }
+    function openAdminModal() { document.getElementById("adminModalMsg").textContent = ""; document.getElementById("adminModal").classList.remove("hidden"); }
     function closeAdminModal() { document.getElementById("adminModal").classList.add("hidden"); }
     function openForgotModal() {
       forgotVerified = false;
@@ -1347,10 +1227,7 @@
       document.getElementById("forgotModal").classList.remove("hidden");
     }
     function closeForgotModal() { document.getElementById("forgotModal").classList.add("hidden"); }
-    function openPasswordModal() {
-      document.getElementById("changePinMsg").textContent = "";
-      document.getElementById("passwordModal").classList.remove("hidden");
-    }
+    function openPasswordModal() { document.getElementById("changePinMsg").textContent = ""; document.getElementById("passwordModal").classList.remove("hidden"); }
     function closePasswordModal() { document.getElementById("passwordModal").classList.add("hidden"); }
     function openGuideModal() { document.getElementById("guideModal").classList.remove("hidden"); }
     function closeGuideModal() { document.getElementById("guideModal").classList.add("hidden"); }
@@ -1362,13 +1239,11 @@
       const status = document.getElementById("donationPhotoStatus");
       const driveLink = document.getElementById("donationDriveFallbackLink");
       if (!modal || !img) return;
-
       modal.classList.remove("hidden");
       img.classList.add("hidden");
       fallback.classList.remove("hidden");
       driveLink.classList.add("hidden");
       status.textContent = "Memuat foto donasi...";
-
       let idx = 0;
       const tryNext = () => {
         if (idx >= DONATION_IMAGE_CANDIDATES.length) {
@@ -1377,19 +1252,14 @@
           return;
         }
         const url = DONATION_IMAGE_CANDIDATES[idx++];
-        img.onload = () => {
-          img.classList.remove("hidden");
-          fallback.classList.add("hidden");
-        };
+        img.onload = () => { img.classList.remove("hidden"); fallback.classList.add("hidden"); };
         img.onerror = tryNext;
         img.src = url;
       };
       tryNext();
     }
 
-    function closeDonationModal() {
-      document.getElementById("donationModal")?.classList.add("hidden");
-    }
+    function closeDonationModal() { document.getElementById("donationModal")?.classList.add("hidden"); }
 
     function openEditMapsModal() {
       if (!currentUser) return;
@@ -1407,34 +1277,22 @@
       const google = document.getElementById("editGoogleInput").value.trim();
       const link = document.getElementById("editLinkInput").value.trim();
       const msg = document.getElementById("editMapsMsg");
-      if (!bisnis || !google || !link) {
-        msg.textContent = "Semua kolom wajib diisi.";
-        return;
-      }
+      if (!bisnis || !google || !link) { msg.textContent = "Semua kolom wajib diisi."; return; }
       return runButtonLoading(btn, async () => {
         currentUser.nama_bisnis = bisnis;
         currentUser.nama_akun_google = google;
         currentUser.link_review_maps = link;
         saveSession(SESSION_USER_KEY, currentUser);
         renderProfileCard(currentUser);
-        document.getElementById("userInfo").innerHTML =
-          `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)}`;
-        await postAction({
-          action: "updateProfileMaps",
-          id_user: currentUser.id_user,
-          nama_bisnis: bisnis,
-          nama_akun_google: google,
-          link_review_maps: link
-        });
+        document.getElementById("userInfo").innerHTML = `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)}`;
+        await postAction({ action: "updateProfileMaps", id_user: currentUser.id_user, nama_bisnis: bisnis, nama_akun_google: google, link_review_maps: link });
         closeEditMapsModal();
       }, "Menyimpan...");
     }
 
-    // -------------------- PROFIL & AVATAR --------------------
     function getInitials(name) {
       const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
-      if (!parts.length) return "U";
-      return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
+      return parts.length ? parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") : "U";
     }
 
     function renderAvatarHtml(photoUrl, name, sizeClass = "w-9 aspect-[3/4]") {
@@ -1460,19 +1318,11 @@
 
       const photoEl = document.getElementById("userProfilePhoto");
       const fallbackEl = document.getElementById("userProfileFallback");
-      const initialsEl = document.getElementById("userProfileInitials");
-
-      initialsEl.textContent = getInitials(user.nama || user.nama_akun_google || "U");
+      document.getElementById("userProfileInitials").textContent = getInitials(user.nama || user.nama_akun_google || "U");
       const photoUrl = String(user.foto_profil || user.avatar_url || "").trim();
       if (photoUrl) {
-        photoEl.onload = () => {
-          photoEl.classList.remove("hidden");
-          fallbackEl.classList.add("hidden");
-        };
-        photoEl.onerror = () => {
-          photoEl.classList.add("hidden");
-          fallbackEl.classList.remove("hidden");
-        };
+        photoEl.onload = () => { photoEl.classList.remove("hidden"); fallbackEl.classList.add("hidden"); };
+        photoEl.onerror = () => { photoEl.classList.add("hidden"); fallbackEl.classList.remove("hidden"); };
         photoEl.src = photoUrl;
       } else {
         photoEl.removeAttribute("src");
@@ -1484,13 +1334,9 @@
     function copyMyMapsLink(btn) {
       const link = String((currentUser && currentUser.link_review_maps) || "").trim();
       if (!link) return;
-      return runButtonLoading(btn, async () => {
-        await navigator.clipboard?.writeText(link);
-        alert("Link Maps berhasil disalin.");
-      }, "Menyalin...");
+      return runButtonLoading(btn, async () => { await navigator.clipboard?.writeText(link); alert("Link Maps berhasil disalin."); }, "Menyalin...");
     }
 
-    // -------------------- KOMPRESI FOTO --------------------
     function compressImageToDataUrl(file, maxWidth = 300, maxHeight = 400, quality = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1500,23 +1346,13 @@
             const targetRatio = 3 / 4;
             const srcRatio = img.width / img.height;
             let sx = 0, sy = 0, sw = img.width, sh = img.height;
-            if (srcRatio > targetRatio) {
-              sw = Math.round(img.height * targetRatio);
-              sx = Math.round((img.width - sw) / 2);
-            } else if (srcRatio < targetRatio) {
-              sh = Math.round(img.width / targetRatio);
-              sy = 0;
-            }
+            if (srcRatio > targetRatio) { sw = Math.round(img.height * targetRatio); sx = Math.round((img.width - sw) / 2); }
+            else if (srcRatio < targetRatio) { sh = Math.round(img.width / targetRatio); sy = 0; }
             const canvas = document.createElement("canvas");
-            canvas.width = maxWidth;
-            canvas.height = maxHeight;
+            canvas.width = maxWidth; canvas.height = maxHeight;
             canvas.getContext("2d").drawImage(img, sx, sy, sw, sh, 0, 0, maxWidth, maxHeight);
-            let q = quality;
-            let dataUrl = canvas.toDataURL("image/jpeg", q);
-            while (dataUrl.length > 45000 && q > 0.35) {
-              q -= 0.1;
-              dataUrl = canvas.toDataURL("image/jpeg", q);
-            }
+            let q = quality, dataUrl = canvas.toDataURL("image/jpeg", q);
+            while (dataUrl.length > 45000 && q > 0.35) { q -= 0.1; dataUrl = canvas.toDataURL("image/jpeg", q); }
             resolve(dataUrl);
           };
           img.onerror = reject;
@@ -1534,16 +1370,11 @@
         const compressed = await compressImageToDataUrl(file, 300, 400, 0.72);
         regPhotoDataUrl = compressed;
         const preview = document.getElementById("regPhotoPreview");
-        preview.src = compressed;
-        preview.classList.remove("hidden");
+        preview.src = compressed; preview.classList.remove("hidden");
         document.getElementById("regPhotoPlaceholder").classList.add("hidden");
         document.getElementById("btnClearRegPhoto").classList.remove("hidden");
         document.getElementById("regPhotoStatus").textContent = "Foto siap diunggah (3:4).";
-      } catch (_) {
-        regPhotoDataUrl = "";
-      } finally {
-        event.target.value = "";
-      }
+      } catch (_) { regPhotoDataUrl = ""; } finally { event.target.value = ""; }
     }
 
     function clearRegPhoto() {
@@ -1563,45 +1394,27 @@
       setButtonLoading(btnUpload, true, "Mengganti...");
       try {
         const compressed = await compressImageToDataUrl(file, 300, 400, 0.72);
-        currentUser.foto_profil = compressed;
-        currentUser.avatar_url = compressed;
+        currentUser.foto_profil = compressed; currentUser.avatar_url = compressed;
         userPhotoMap[String(currentUser.id_user).toUpperCase()] = compressed;
         saveSession(SESSION_USER_KEY, currentUser);
         renderProfileCard(currentUser);
         setButtonLoading(btnUpload, true, "Menyimpan...");
         await postAction({ action: "updateProfilePhoto", id_user: currentUser.id_user, foto_profil: compressed });
         if (statusEl) statusEl.textContent = "Foto lama diganti foto baru.";
-      } catch (_) {
-        alert("Gagal memproses foto.");
-      } finally {
-        setButtonLoading(btnUpload, false);
-        event.target.value = "";
-      }
+      } catch (_) { alert("Gagal memproses foto."); } finally { setButtonLoading(btnUpload, false); event.target.value = ""; }
     }
 
-    // -------------------- CHAT --------------------
     function startChatPolling() {
       stopChatPolling();
-      chatPollingTimer = setInterval(() => {
-        if (currentUser && activeBottomTab === "chat" && !document.hidden) loadChatThread(true);
-      }, 8000);
+      chatPollingTimer = setInterval(() => { if (currentUser && activeBottomTab === "chat" && !document.hidden) loadChatThread(true); }, 8000);
     }
-
-    function stopChatPolling() {
-      if (chatPollingTimer) { clearInterval(chatPollingTimer); chatPollingTimer = null; }
-    }
+    function stopChatPolling() { if (chatPollingTimer) { clearInterval(chatPollingTimer); chatPollingTimer = null; } }
 
     function openChatWith(partnerId, partnerNama, partnerBisnis, idReview = "", partnerPhoto = "") {
       if (!partnerId) return;
       const key = String(partnerId).toUpperCase();
       if (partnerPhoto) userPhotoMap[key] = partnerPhoto;
-      activeChatPartner = {
-        partner_id: partnerId,
-        partner_nama: partnerNama || partnerId,
-        partner_bisnis: partnerBisnis || "",
-        partner_foto: partnerPhoto || userPhotoMap[key] || "",
-        id_review: idReview || ""
-      };
+      activeChatPartner = { partner_id: partnerId, partner_nama: partnerNama || partnerId, partner_bisnis: partnerBisnis || "", partner_foto: partnerPhoto || userPhotoMap[key] || "", id_review: idReview || "" };
       switchBottomTab("chat");
       loadChatThread();
     }
@@ -1612,23 +1425,14 @@
         const partnerId = activeChatPartner ? activeChatPartner.partner_id : "";
         const res = await fetch(`${API_URL}?action=getMessages&id_user=${encodeURIComponent(currentUser.id_user)}&partner_id=${encodeURIComponent(partnerId)}`);
         const data = await res.json();
-        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
-          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
-          applyMaintenanceGuard("ON", data.message);
-          return;
-        }
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") { renderMaintenanceScheduleBanner(data.maintenance_schedule || ""); applyMaintenanceGuard("ON", data.message); return; }
         if (data.status !== "success") return;
 
         chatConversations = data.conversations || [];
-        chatConversations.forEach(c => {
-          const photo = c.partner_foto || c.foto_profil || c.avatar_url || "";
-          if (photo && c.partner_id) userPhotoMap[String(c.partner_id).toUpperCase()] = photo;
-        });
+        chatConversations.forEach(c => { const photo = c.partner_foto || c.foto_profil || c.avatar_url || ""; if (photo && c.partner_id) userPhotoMap[String(c.partner_id).toUpperCase()] = photo; });
 
         const unread = Number(data.total_unread || 0);
-        if (silent && unread > lastUnreadChatCount) {
-          playChatAlert();
-        }
+        if (silent && unread > lastUnreadChatCount) playChatAlert();
         lastUnreadChatCount = unread;
 
         const chatBadge = document.getElementById("chatUnreadCount");
@@ -1636,19 +1440,15 @@
         chatBadge.classList.toggle("hidden", unread === 0);
 
         renderChatPartners();
-
         if (activeChatPartner) {
           const key = String(activeChatPartner.partner_id).toUpperCase();
           const found = chatConversations.find(c => String(c.partner_id).toUpperCase() === key);
           const title = found ? found.partner_nama : activeChatPartner.partner_nama;
           const bisnis = (found && found.partner_bisnis) || activeChatPartner.partner_bisnis;
           const photo = (found && (found.partner_foto || found.foto_profil || found.avatar_url)) || activeChatPartner.partner_foto || userPhotoMap[key] || "";
-
           document.getElementById("chatActiveTitle").textContent = title;
           document.getElementById("chatActiveSub").textContent = bisnis ? `Maps: ${bisnis}` : `ID: ${activeChatPartner.partner_id}`;
-          document.getElementById("chatActiveAvatar").outerHTML =
-            `<div id="chatActiveAvatar" class="shrink-0">${renderAvatarHtml(photo, title, "w-10 aspect-[3/4]")}</div>`;
-
+          document.getElementById("chatActiveAvatar").outerHTML = `<div id="chatActiveAvatar" class="shrink-0">${renderAvatarHtml(photo, title, "w-10 aspect-[3/4]")}</div>`;
           document.getElementById("chatInput").disabled = false;
           document.getElementById("btnSendChat").disabled = false;
           renderChatMessages(data.messages || [], silent, photo, title);
@@ -1659,10 +1459,7 @@
 
     function renderChatPartners() {
       const box = document.getElementById("chatPartnerList");
-      if (!chatConversations.length) {
-        box.innerHTML = '<div class="text-xs text-slate-400 py-3">Belum ada riwayat chat.</div>';
-        return;
-      }
+      if (!chatConversations.length) { box.innerHTML = '<div class="text-xs text-slate-400 py-3">Belum ada riwayat chat.</div>'; return; }
       box.innerHTML = "";
       chatConversations.forEach(c => {
         const key = String(c.partner_id).toUpperCase();
@@ -1671,16 +1468,7 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-center gap-2.5 ${isActive ? "bg-indigo-50 border-indigo-300" : "bg-white hover:bg-slate-50 border-slate-200/70"}`;
-        btn.innerHTML = `
-          ${renderAvatarHtml(photo, c.partner_nama, "w-9 aspect-[3/4]")}
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-xs text-slate-900 truncate">${esc(c.partner_nama)}</span>
-              ${c.unread_count > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold shrink-0">${c.unread_count}</span>` : ""}
-            </div>
-            <div class="text-[11px] text-slate-500 truncate mt-0.5">${esc(c.last_message || "")}</div>
-          </div>
-        `;
+        btn.innerHTML = `${renderAvatarHtml(photo, c.partner_nama, "w-9 aspect-[3/4]")}<div class="min-w-0 flex-1"><div class="flex items-center justify-between gap-2"><span class="font-bold text-xs text-slate-900 truncate">${esc(c.partner_nama)}</span>${c.unread_count > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold shrink-0">${c.unread_count}</span>` : ""}</div><div class="text-[11px] text-slate-500 truncate mt-0.5">${esc(c.last_message || "")}</div></div>`;
         btn.onclick = () => openChatWith(c.partner_id, c.partner_nama, c.partner_bisnis, "", photo);
         box.appendChild(btn);
       });
@@ -1689,14 +1477,10 @@
     function renderChatMessages(messages, silent = false, partnerPhoto = "", partnerName = "") {
       const box = document.getElementById("chatMessagesBox");
       const wasNearBottom = box.scrollHeight - box.clientHeight - box.scrollTop < 40;
-      if (!messages.length) {
-        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">Belum ada pesan.</div>';
-        return;
-      }
+      if (!messages.length) { box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">Belum ada pesan.</div>'; return; }
       box.innerHTML = "";
       const myId = String(currentUser.id_user || "").toUpperCase();
       const myPhoto = currentUser.foto_profil || currentUser.avatar_url || "";
-
       messages.forEach(m => {
         const senderKey = String(m.id_pengirim || "").toUpperCase();
         const mine = senderKey === myId;
@@ -1704,14 +1488,7 @@
         const avatarName = mine ? (currentUser.nama || "Saya") : (partnerName || m.id_pengirim || "Partner");
         const wrap = document.createElement("div");
         wrap.className = `flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`;
-        wrap.innerHTML = `
-          ${!mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}
-          <div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}">
-            <div class="leading-relaxed whitespace-pre-wrap">${esc(m.pesan)}</div>
-            <div class="text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}">${esc(m.timestamp)}</div>
-          </div>
-          ${mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}
-        `;
+        wrap.innerHTML = `${!mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}<div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}"><div class="leading-relaxed whitespace-pre-wrap">${esc(m.pesan)}</div><div class="text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}">${esc(m.timestamp)}</div></div>${mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}`;
         box.appendChild(wrap);
       });
       if (!silent || wasNearBottom) box.scrollTop = box.scrollHeight;
@@ -1726,36 +1503,19 @@
       if (!pesan) return;
       await runButtonLoading(btn, async () => {
         input.value = "";
-        await postAction({
-          action: "sendMessage",
-          id_pengirim: currentUser.id_user,
-          id_penerima: activeChatPartner.partner_id,
-          id_review: activeChatPartner.id_review || "",
-          pesan
-        });
+        await postAction({ action: "sendMessage", id_pengirim: currentUser.id_user, id_penerima: activeChatPartner.partner_id, id_review: activeChatPartner.id_review || "", pesan });
         await new Promise(r => setTimeout(r, 900));
         await loadChatThread();
       }, "Mengirim...");
     }
 
-    // -------------------- API & ACTIONS --------------------
     async function postAction(payload) {
-      await fetch(API_URL, {
-        method: "POST",
-        mode: "no-cors",
-        keepalive: true,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+      await fetch(API_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     }
 
     function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
-      const cleanWa = normalizeWa(noWa);
-      const text = String(templateWa || "")
-        .replaceAll("{nama_maps_tujuan}", targetMaps || "")
-        .replaceAll("{nama_pemberi_review}", namaPemberi || "")
-        .replaceAll("{nama_pengguna_maps}", namaMapsPengguna || "");
-      return `https://wa.me/${cleanWa}?text=${encodeURIComponent(text)}`;
+      const text = String(templateWa || "").replaceAll("{nama_maps_tujuan}", targetMaps || "").replaceAll("{nama_pemberi_review}", namaPemberi || "").replaceAll("{nama_pengguna_maps}", namaMapsPengguna || "");
+      return `https://wa.me/${normalizeWa(noWa)}?text=${encodeURIComponent(text)}`;
     }
 
     function refreshActive(btn) {
@@ -1767,23 +1527,12 @@
       return runButtonLoading(btn, async () => {
         const rawIdOrWa = document.getElementById("loginIdOrWa").value.trim();
         const pin = document.getElementById("loginPin").value.trim();
-        if (!rawIdOrWa || !pin) {
-          setAuthMessage("Username / ID User atau No. WA dan Password/PIN wajib diisi.", "text-rose-600");
-          return;
-        }
-        const idOrWa = /^0\d+$/.test(rawIdOrWa.replace(/\D/g, "")) && !/[a-zA-Z._]/.test(rawIdOrWa)
-          ? normalizeWa(rawIdOrWa) : rawIdOrWa;
+        if (!rawIdOrWa || !pin) { setAuthMessage("Username / ID User atau No. WA dan Password/PIN wajib diisi.", "text-rose-600"); return; }
+        const idOrWa = /^0\d+$/.test(rawIdOrWa.replace(/\D/g, "")) && !/[a-zA-Z._]/.test(rawIdOrWa) ? normalizeWa(rawIdOrWa) : rawIdOrWa;
         const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
         const data = await res.json();
-        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
-          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
-          applyMaintenanceGuard("ON", data.message);
-          return;
-        }
-        if (data.status !== "success") {
-          setAuthMessage(data.message || "Login gagal", "text-rose-600");
-          return;
-        }
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") { renderMaintenanceScheduleBanner(data.maintenance_schedule || ""); applyMaintenanceGuard("ON", data.message); return; }
+        if (data.status !== "success") { setAuthMessage(data.message || "Login gagal", "text-rose-600"); return; }
         const userObj = { status_aktif: "NONAKTIF", ...(data.user || {}) };
         saveSession(SESSION_USER_KEY, userObj);
         enterUserDashboard(userObj);
@@ -1793,23 +1542,18 @@
     async function registerUser(btn) {
       return runButtonLoading(btn, async () => {
         const username = document.getElementById("regUsername").value.trim().toLowerCase();
-        const cleanWa = normalizeWa(document.getElementById("regWa").value);
         const payload = {
-          action: "registerUser",
-          username,
-          id_user: username,
+          action: "registerUser", username, id_user: username,
           nama: document.getElementById("regNama").value.trim(),
-          no_wa: cleanWa,
+          no_wa: normalizeWa(document.getElementById("regWa").value),
           nama_akun_google: document.getElementById("regGoogle").value.trim(),
           nama_bisnis: document.getElementById("regBisnis").value.trim(),
           link_review_maps: document.getElementById("regLink").value.trim(),
           pin: document.getElementById("regPin").value.trim(),
-          status_aktif: "NONAKTIF",
-          foto_profil: regPhotoDataUrl || ""
+          status_aktif: "NONAKTIF", foto_profil: regPhotoDataUrl || ""
         };
         if (!payload.username || !payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.nama_bisnis || !payload.link_review_maps || !payload.pin) {
-          setAuthMessage("Semua kolom wajib diisi kecuali foto profil.", "text-rose-600");
-          return;
+          setAuthMessage("Semua kolom wajib diisi kecuali foto profil.", "text-rose-600"); return;
         }
         await postAction(payload);
         await new Promise(r => setTimeout(r, 1500));
@@ -1825,16 +1569,8 @@
       return runButtonLoading(btn, async () => {
         const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
         const data = await res.json();
-        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
-          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
-          applyMaintenanceGuard("ON", data.message);
-          return;
-        }
-        if (data.status === "success") {
-          setAuthMessage(`Terdaftar: ${data.user.nama} (${data.user.id_user}) · Status: ${data.user.status_aktif || "NONAKTIF"}`, "text-emerald-700");
-        } else {
-          setAuthMessage(data.message || "Akun tidak ditemukan.", "text-rose-600");
-        }
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") { renderMaintenanceScheduleBanner(data.maintenance_schedule || ""); applyMaintenanceGuard("ON", data.message); return; }
+        setAuthMessage(data.status === "success" ? `Terdaftar: ${data.user.nama} (${data.user.id_user}) · Status: ${data.user.status_aktif || "NONAKTIF"}` : (data.message || "Akun tidak ditemukan."), data.status === "success" ? "text-emerald-700" : "text-rose-600");
       }, "Mengecek...");
     }
 
@@ -1848,14 +1584,9 @@
         if (!username || !noWa || !note) { msg.textContent = "Semua kolom wajib diisi."; return; }
         const res = await fetch(`${API_URL}?action=checkResetEligibility&username=${encodeURIComponent(username)}&no_wa=${encodeURIComponent(noWa)}`);
         const data = await res.json();
-        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
-          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
-          applyMaintenanceGuard("ON", data.message);
-          return;
-        }
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") { renderMaintenanceScheduleBanner(data.maintenance_schedule || ""); applyMaintenanceGuard("ON", data.message); return; }
         if (data.status !== "success" || !data.matched) { msg.textContent = data.message || "Tidak cocok."; return; }
-        forgotVerified = true;
-        msg.textContent = "";
+        forgotVerified = true; msg.textContent = "";
         box.innerHTML = `Akun cocok: <b>${esc(data.user.nama)}</b> (${esc(data.user.id_user)})`;
         box.classList.remove("hidden");
         document.getElementById("btnSendResetToAdmin").disabled = false;
@@ -1865,14 +1596,8 @@
     async function sendResetToAdmin(btn) {
       if (!forgotVerified) return;
       return runButtonLoading(btn, async () => {
-        await postAction({
-          action: "requestPinReset",
-          username: document.getElementById("fpUsername").value.trim(),
-          no_wa: normalizeWa(document.getElementById("fpWa").value),
-          catatan: document.getElementById("fpNote").value.trim()
-        });
-        alert("Permintaan reset terkirim ke Admin.");
-        closeForgotModal();
+        await postAction({ action: "requestPinReset", username: document.getElementById("fpUsername").value.trim(), no_wa: normalizeWa(document.getElementById("fpWa").value), catatan: document.getElementById("fpNote").value.trim() });
+        alert("Permintaan reset terkirim ke Admin."); closeForgotModal();
       }, "Mengirim...");
     }
 
@@ -1885,11 +1610,8 @@
         if (!oldPin || !newPin || !confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Semua kolom wajib diisi."; return; }
         if (newPin !== confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Konfirmasi PIN tidak sama."; return; }
         await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
-        document.getElementById("oldPinInput").value = "";
-        document.getElementById("newPinInput").value = "";
-        document.getElementById("confirmPinInput").value = "";
-        msg.className = "text-sm text-emerald-700 font-medium";
-        msg.textContent = "PIN diperbarui.";
+        document.getElementById("oldPinInput").value = ""; document.getElementById("newPinInput").value = ""; document.getElementById("confirmPinInput").value = "";
+        msg.className = "text-sm text-emerald-700 font-medium"; msg.textContent = "PIN diperbarui.";
         setTimeout(() => closePasswordModal(), 900);
       }, "Menyimpan...");
     }
@@ -1904,49 +1626,27 @@
         ]);
         const tData = await tRes.json();
         const iData = await iRes.json();
-
         renderMaintenanceScheduleBanner(tData.maintenance_schedule || "");
-        if (tData.status === "maintenance" || tData.mode_maintenance === "ON") {
-          applyMaintenanceGuard("ON", tData.message);
-          return;
-        }
+        if (tData.status === "maintenance" || tData.mode_maintenance === "ON") { applyMaintenanceGuard("ON", tData.message); return; }
         applyMaintenanceGuard(tData.mode_maintenance || "OFF");
-
-        if (tData.status !== "success") {
-          if (!silent) logout();
-          return;
-        }
-
+        if (tData.status !== "success") { if (!silent) logout(); return; }
         if (tData.status_aktif || (tData.user && tData.user.status_aktif)) {
           currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
           saveSession(SESSION_USER_KEY, currentUser);
         }
         applyUserActivationState();
-
         templateWa = tData.template_wa || "";
         const saranBox = document.getElementById("saranBox");
-        if (tData.template_saran) {
-          saranBox.textContent = "Panduan: " + tData.template_saran;
-          saranBox.classList.remove("hidden");
-        }
-
+        if (tData.template_saran) { saranBox.textContent = "Panduan: " + tData.template_saran; saranBox.classList.remove("hidden"); }
         const allTargets = tData.targets || [];
-        if (Array.isArray(tData.reviewed_targets)) {
-          activeTargets = allTargets;
-          reviewedTargets = tData.reviewed_targets;
-        } else {
+        if (Array.isArray(tData.reviewed_targets)) { activeTargets = allTargets; reviewedTargets = tData.reviewed_targets; }
+        else {
           activeTargets = allTargets.filter(t => ["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
           reviewedTargets = allTargets.filter(t => !["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
         }
         incomingList = iData.incoming || [];
-
-        updateStatsBar();
-        renderTargets();
-        renderInbox(incomingList);
-        loadChatThread(true);
-      } finally {
-        isRefreshingData = false;
-      }
+        updateStatsBar(); renderTargets(); renderInbox(incomingList); loadChatThread(true);
+      } finally { isRefreshingData = false; }
     }
 
     function switchTargetFilter(mode) { targetFilterMode = mode; renderTargets(); }
@@ -1955,33 +1655,9 @@
       const box = document.getElementById("pageHome");
       const list = targetFilterMode === "reviewed" ? reviewedTargets : activeTargets;
       const active = isUserActive();
-
-      const lockNotice = !active ? `
-        <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2">
-          <span>Akun Anda masih <b>NONAKTIF</b>. Tombol review dikunci.</span>
-          <button type="button" onclick="switchBottomTab('profile')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Aktivasi</button>
-        </div>
-      ` : "";
-
-      const filterBar = `
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-xs">
-          <div class="flex flex-wrap gap-2">
-            <button type="button" onclick="switchTargetFilter('pending')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${targetFilterMode === "pending" ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-slate-100 text-slate-700"}">
-              Belum Direview (${activeTargets.length})
-            </button>
-            <button type="button" onclick="switchTargetFilter('reviewed')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${targetFilterMode === "reviewed" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}">
-              Sudah Direview (${reviewedTargets.length})
-            </button>
-          </div>
-          <span class="text-[11px] text-slate-400">Auto-refresh 15d</span>
-        </div>
-      `;
-
-      if (!list.length) {
-        box.innerHTML = `${lockNotice}${filterBar}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Tidak ada target pada kategori ini.</div>`;
-        return;
-      }
-
+      const lockNotice = !active ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium flex items-center justify-between gap-2"><span>Akun Anda masih <b>NONAKTIF</b>. Tombol review dikunci.</span><button type="button" onclick="switchBottomTab('profile')" class="px-3 py-1.5 rounded-xl bg-amber-600 text-white text-xs font-bold shrink-0">Aktivasi</button></div>` : "";
+      const filterBar = `<div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-xs"><div class="flex flex-wrap gap-2"><button type="button" onclick="switchTargetFilter('pending')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${targetFilterMode === "pending" ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-slate-100 text-slate-700"}">Belum Direview (${activeTargets.length})</button><button type="button" onclick="switchTargetFilter('reviewed')" class="px-3.5 py-1.5 rounded-xl text-xs font-semibold ${targetFilterMode === "reviewed" ? "bg-emerald-600 text-white" : "bg-slate-100 text-slate-700"}">Sudah Direview (${reviewedTargets.length})</button></div><span class="text-[11px] text-slate-400">Auto-refresh 15d</span></div>`;
+      if (!list.length) { box.innerHTML = `${lockNotice}${filterBar}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Tidak ada target pada kategori ini.</div>`; return; }
       const cardsHtml = list.map(t => {
         const waUrl = buildWaUrl(t.no_wa, t.target_bisnis, currentUser.nama, currentUser.nama_bisnis);
         const statusUpper = String(t.status_review || "").toUpperCase();
@@ -1989,28 +1665,8 @@
         const partnerPhoto = t.foto_profil || t.avatar_url || "";
         const disabledAttr = !active ? "disabled" : "";
         const disabledCls = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
-
-        return `
-          <div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-3">
-              ${renderAvatarHtml(partnerPhoto, t.nama_pemilik || t.target_bisnis, "w-11 aspect-[3/4]")}
-              <div>
-                <div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div>
-                <div class="text-xs text-slate-500">Pemilik: <b>${esc(t.nama_pemilik)}</b> · <span class="font-semibold">${esc(statusUpper || "BELUM")}</span></div>
-              </div>
-            </div>
-            <div class="flex flex-wrap gap-2">
-              ${!isReviewed ? `
-                <button ${disabledAttr} onclick="openReview(this,'${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 ${disabledCls}">Review Maps</button>
-                <button ${disabledAttr} onclick="doneReview('${escJs(t.id_target)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 ${disabledCls}">Selesai</button>
-              ` : `<span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700">✓ Selesai</span>`}
-              <button ${disabledAttr} onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}','${escJs(partnerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 ${disabledCls}">Chat</button>
-              ${t.no_wa ? `<a ${active ? `href="${waUrl}" target="_blank" rel="noopener"` : `href="javascript:void(0)"`} class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 ${disabledCls}">WA</a>` : ""}
-            </div>
-          </div>
-        `;
+        return `<div class="bg-white/95 rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3"><div class="flex items-center gap-3">${renderAvatarHtml(partnerPhoto, t.nama_pemilik || t.target_bisnis, "w-11 aspect-[3/4]")}<div><div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div><div class="text-xs text-slate-500">Pemilik: <b>${esc(t.nama_pemilik)}</b> · <span class="font-semibold">${esc(statusUpper || "BELUM")}</span></div></div></div><div class="flex flex-wrap gap-2">${!isReviewed ? `<button ${disabledAttr} onclick="openReview(this,'${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 ${disabledCls}">Review Maps</button><button ${disabledAttr} onclick="doneReview('${escJs(t.id_target)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 ${disabledCls}">Selesai</button>` : `<span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700">✓ Selesai</span>`}<button ${disabledAttr} onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}','${escJs(partnerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 ${disabledCls}">Chat</button>${t.no_wa ? `<a ${active ? `href="${waUrl}" target="_blank" rel="noopener"` : `href="javascript:void(0)"`} class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 ${disabledCls}">WA</a>` : ""}</div></div>`;
       }).join("");
-
       box.innerHTML = lockNotice + filterBar + cardsHtml;
     }
 
@@ -2018,15 +1674,9 @@
       const active = isUserActive();
       const pending = list.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
       const inboxBadge = document.getElementById("inboxCount");
-      inboxBadge.textContent = pending;
-      inboxBadge.classList.toggle("hidden", pending === 0);
-
+      inboxBadge.textContent = pending; inboxBadge.classList.toggle("hidden", pending === 0);
       const box = document.getElementById("pageInbox");
-      const lockNotice = !active ? `
-        <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium">
-          Akun Anda masih <b>NONAKTIF</b>. Tombol balas review dikunci.
-        </div>
-      ` : "";
+      const lockNotice = !active ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium">Akun Anda masih <b>NONAKTIF</b>. Tombol balas review dikunci.</div>` : "";
       box.innerHTML = lockNotice + (list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Belum ada review masuk.</div>');
       list.forEach(item => {
         const sudah = item.status_balas === "SUDAH_DIBALAS";
@@ -2035,20 +1685,7 @@
         const disabledCls = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
         const card = document.createElement("div");
         card.className = "bg-white/95 rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3";
-        card.innerHTML = `
-          <div class="flex items-center gap-3">
-            ${renderAvatarHtml(reviewerPhoto, item.nama_reviewer, "w-11 aspect-[3/4]")}
-            <div>
-              <div class="font-bold text-slate-900">${esc(item.nama_reviewer)}</div>
-              <div class="text-xs text-slate-600">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Balas: <b>${esc(item.status_balas)}</b></div>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button ${disabledAttr} onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white ${disabledCls}">Balas Maps</button>
-            <button ${disabledAttr} onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}','${escJs(reviewerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white ${disabledCls}">Chat</button>
-            ${!sudah ? `<button ${disabledAttr} onclick="confirmReply(this,'${escJs(item.id_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 ${disabledCls}">Tandai Dibalas</button>` : ""}
-          </div>
-        `;
+        card.innerHTML = `<div class="flex items-center gap-3">${renderAvatarHtml(reviewerPhoto, item.nama_reviewer, "w-11 aspect-[3/4]")}<div><div class="font-bold text-slate-900">${esc(item.nama_reviewer)}</div><div class="text-xs text-slate-600">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Balas: <b>${esc(item.status_balas)}</b></div></div></div><div class="flex flex-wrap gap-2"><button ${disabledAttr} onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white ${disabledCls}">Balas Maps</button><button ${disabledAttr} onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}','${escJs(reviewerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white ${disabledCls}">Chat</button>${!sudah ? `<button ${disabledAttr} onclick="confirmReply(this,'${escJs(item.id_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 ${disabledCls}">Tandai Dibalas</button>` : ""}</div>`;
         box.appendChild(card);
       });
     }
@@ -2058,32 +1695,19 @@
       return runButtonLoading(btn, async () => {
         await postAction({ action: "logClick", id_reviewer: currentUser.id_user, nama_reviewer: currentUser.nama, nama_akun_google: currentUser.nama_akun_google, id_target: idTarget, target_bisnis: targetBisnis });
         if (link) window.open(link, "_blank", "noopener");
-        await new Promise(r => setTimeout(r, 1200));
-        await loadUserData();
+        await new Promise(r => setTimeout(r, 1200)); await loadUserData();
       }, "Membuka...");
     }
 
-    function doneReview(idTarget) {
-      if (!isUserActive()) return;
-      pendingDoneTargetId = idTarget;
-      document.getElementById("doneProofInput").value = "";
-      document.getElementById("doneReviewModal").classList.remove("hidden");
-    }
-
-    function closeDoneReviewModal() {
-      pendingDoneTargetId = "";
-      document.getElementById("doneReviewModal").classList.add("hidden");
-    }
+    function doneReview(idTarget) { if (!isUserActive()) return; pendingDoneTargetId = idTarget; document.getElementById("doneProofInput").value = ""; document.getElementById("doneReviewModal").classList.remove("hidden"); }
+    function closeDoneReviewModal() { pendingDoneTargetId = ""; document.getElementById("doneReviewModal").classList.add("hidden"); }
 
     async function submitDoneReview(btn) {
       if (!isUserActive() || !pendingDoneTargetId) return;
-      const bukti = document.getElementById("doneProofInput").value.trim();
-      const idTarget = pendingDoneTargetId;
+      const bukti = document.getElementById("doneProofInput").value.trim(), idTarget = pendingDoneTargetId;
       return runButtonLoading(btn, async () => {
         await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti });
-        closeDoneReviewModal();
-        await new Promise(r => setTimeout(r, 1000));
-        await loadUserData();
+        closeDoneReviewModal(); await new Promise(r => setTimeout(r, 1000)); await loadUserData();
       }, "Menyimpan...");
     }
 
@@ -2092,8 +1716,7 @@
       return runButtonLoading(btn, async () => {
         await postAction({ action: "logReplyClick", id_review_asal: idReviewAsal, id_owner: currentUser.id_user, id_penerima_balas: idReviewer, link_maps_digunakan: linkReviewer });
         if (linkReviewer) window.open(linkReviewer, "_blank", "noopener");
-        await new Promise(r => setTimeout(r, 1200));
-        await loadUserData();
+        await new Promise(r => setTimeout(r, 1200)); await loadUserData();
       }, "Membuka...");
     }
 
@@ -2101,23 +1724,18 @@
       if (!isUserActive()) return;
       return runButtonLoading(btn, async () => {
         await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
-        await new Promise(r => setTimeout(r, 1000));
-        await loadUserData();
+        await new Promise(r => setTimeout(r, 1000)); await loadUserData();
       }, "Menandai...");
     }
 
-    // -------------------- ADMIN --------------------
     async function loginAdmin(btn) {
       return runButtonLoading(btn, async () => {
-        const id = document.getElementById("adminIdInput").value.trim();
-        const pin = document.getElementById("adminPinInput").value.trim();
+        const id = document.getElementById("adminIdInput").value.trim(), pin = document.getElementById("adminPinInput").value.trim();
         const res = await fetch(`${API_URL}?action=adminLogin&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
         const data = await res.json();
         if (data.status !== "success") { document.getElementById("adminModalMsg").textContent = data.message || "Gagal"; return; }
         const adminSession = { id_admin: id, pin_admin: pin, ...data.admin };
-        saveSession(SESSION_ADMIN_KEY, adminSession);
-        closeAdminModal();
-        enterAdminDashboard(adminSession);
+        saveSession(SESSION_ADMIN_KEY, adminSession); closeAdminModal(); enterAdminDashboard(adminSession);
       }, "Masuk...");
     }
 
@@ -2127,13 +1745,9 @@
       try {
         const res = await fetch(`${API_URL}?action=getAdminData&id_user=${encodeURIComponent(currentAdmin.id_admin)}&pin=${encodeURIComponent(currentAdmin.pin_admin)}`);
         const data = await res.json();
-        if (data.status !== "success") {
-          if (!silent) logout();
-          return;
-        }
+        if (data.status !== "success") { if (!silent) logout(); return; }
         applyMaintenanceGuard("OFF");
         document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
-
         renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
         const parsedSched = parseMaintenanceSchedule(data.maintenance_schedule);
         if (parsedSched) {
@@ -2141,33 +1755,19 @@
           document.getElementById("schedEndInput").value = parsedSched.end || "";
           document.getElementById("schedNoteInput").value = parsedSched.note || "";
         }
-
-        const rstBox = document.getElementById("adminResetList");
-        const reqs = data.reset_requests || [];
+        const rstBox = document.getElementById("adminResetList"), reqs = data.reset_requests || [];
         const resetBadge = document.getElementById("adminResetBadge");
-        if (resetBadge) {
-          resetBadge.textContent = reqs.length;
-          resetBadge.classList.toggle("hidden", reqs.length === 0);
-        }
+        if (resetBadge) { resetBadge.textContent = reqs.length; resetBadge.classList.toggle("hidden", reqs.length === 0); }
         rstBox.innerHTML = reqs.length ? "" : '<div class="text-sm text-slate-500">Tidak ada permintaan reset PIN.</div>';
         reqs.forEach(r => {
           const row = document.createElement("div");
           row.className = "border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm bg-amber-50/70";
-          row.innerHTML = `<div><b>${esc(r.id_request)}</b> · ${esc(r.username_nama)} (${esc(r.id_user)}) · WA: <b>${esc(r.no_wa)}</b></div>
-            <div class="flex gap-2">
-              <button onclick="adminApproveReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button>
-              <button onclick="adminRejectReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
-            </div>`;
+          row.innerHTML = `<div><b>${esc(r.id_request)}</b> · ${esc(r.username_nama)} (${esc(r.id_user)}) · WA: <b>${esc(r.no_wa)}</b></div><div class="flex gap-2"><button onclick="adminApproveReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button><button onclick="adminRejectReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button></div>`;
           rstBox.appendChild(row);
         });
-
-        adminReviewsCache = data.reviews || [];
-        adminUsersCache = data.users || [];
-        renderAdminReviews();
-        renderAdminUsers();
-      } finally {
-        isRefreshingData = false;
-      }
+        adminReviewsCache = data.reviews || []; adminUsersCache = data.users || [];
+        renderAdminReviews(); renderAdminUsers();
+      } finally { isRefreshingData = false; }
     }
 
     function renderAdminReviews() {
@@ -2178,11 +1778,7 @@
       list.forEach(r => {
         const row = document.createElement("div");
         row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-        row.innerHTML = `<div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
-          <div class="flex gap-2">
-            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
-            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
-          </div>`;
+        row.innerHTML = `<div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div><div class="flex gap-2"><button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button><button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button></div>`;
         revBox.appendChild(row);
       });
     }
@@ -2193,21 +1789,14 @@
       const usrBox = document.getElementById("adminUsersList");
       const list = adminUsersCache.filter(u => {
         const status = String(u.status_aktif || "NONAKTIF").toUpperCase();
-        const matchStatus = filter === "ALL" || status === filter;
         const hay = `${u.id_user || ""} ${u.nama || ""} ${u.nama_bisnis || ""}`.toLowerCase();
-        const matchSearch = !q || hay.includes(q);
-        return matchStatus && matchSearch;
+        return (filter === "ALL" || status === filter) && (!q || hay.includes(q));
       });
       usrBox.innerHTML = list.length ? "" : '<div class="text-sm text-slate-500">Tidak ada pengguna sesuai pencarian/filter.</div>';
       list.forEach(u => {
         const row = document.createElement("div");
         row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-        row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div>
-          <div class="flex gap-2">
-            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
-            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
-            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
-          </div>`;
+        row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div><div class="flex gap-2"><button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button><button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button><button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button></div>`;
         usrBox.appendChild(row);
       });
     }
@@ -2215,43 +1804,26 @@
     async function adminApproveReset(btn, idRequest) {
       const newPin = prompt("Masukkan PIN baru:");
       if (!newPin || !newPin.trim()) return;
-      return runButtonLoading(btn, async () => {
-        await postAction({ action: "adminApproveResetPin", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_request: idRequest, new_pin: newPin.trim() });
-        await new Promise(r => setTimeout(r, 1000));
-        await loadAdminData();
-      }, "Menyimpan...");
+      return runButtonLoading(btn, async () => { await postAction({ action: "adminApproveResetPin", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_request: idRequest, new_pin: newPin.trim() }); await new Promise(r => setTimeout(r, 1000)); await loadAdminData(); }, "Menyimpan...");
     }
 
     async function adminRejectReset(btn, idRequest) {
-      return runButtonLoading(btn, async () => {
-        await postAction({ action: "adminRejectResetPin", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_request: idRequest });
-        await new Promise(r => setTimeout(r, 1000));
-        await loadAdminData();
-      }, "Menolak...");
+      return runButtonLoading(btn, async () => { await postAction({ action: "adminRejectResetPin", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_request: idRequest }); await new Promise(r => setTimeout(r, 1000)); await loadAdminData(); }, "Menolak...");
     }
 
     async function adminSetReview(btn, idReview, action) {
-      return runButtonLoading(btn, async () => {
-        await postAction({ action, id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_review: idReview });
-        await new Promise(r => setTimeout(r, 1000));
-        await loadAdminData();
-      }, "Memproses...");
+      return runButtonLoading(btn, async () => { await postAction({ action, id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_review: idReview }); await new Promise(r => setTimeout(r, 1000)); await loadAdminData(); }, "Memproses...");
     }
 
     async function adminToggleUser(btn, idUser, statusAktif) {
-      return runButtonLoading(btn, async () => {
-        await postAction({ action: "adminToggleUser", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_user: idUser, status_aktif: statusAktif });
-        await new Promise(r => setTimeout(r, 1000));
-        await loadAdminData();
-      }, "Mengubah...");
+      return runButtonLoading(btn, async () => { await postAction({ action: "adminToggleUser", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_user: idUser, status_aktif: statusAktif }); await new Promise(r => setTimeout(r, 1000)); await loadAdminData(); }, "Mengubah...");
     }
 
     async function toggleMaintenance(btn) {
       return runButtonLoading(btn, async () => {
         const nextVal = document.getElementById("maintenanceStatus").textContent === "ON" ? "OFF" : "ON";
         await postAction({ action: "adminUpdateSetting", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, parameter: "MODE_MAINTENANCE", nilai: nextVal });
-        await new Promise(r => setTimeout(r, 1000));
-        await loadAdminData();
+        await new Promise(r => setTimeout(r, 1000)); await loadAdminData();
       }, "Mengubah...");
     }
 
@@ -2264,24 +1836,22 @@
     function escJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
     window.addEventListener("resize", scheduleNavPillUpdate);
-    if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(scheduleNavPillUpdate);
-    }
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleNavPillUpdate);
 
     window.addEventListener("DOMContentLoaded", () => {
       setupViewportKeyboardGuard();
       syncMainHeaderVisibility();
       cooldownTimer = setInterval(refreshConfirmButtonsState, 1000);
 
+      const track = document.getElementById("androidNavTrack");
+      if (track && typeof ResizeObserver !== "undefined") {
+        new ResizeObserver(scheduleNavPillUpdate).observe(track);
+      }
+
       const savedAdmin = loadSession(SESSION_ADMIN_KEY);
-      if (savedAdmin && savedAdmin.id_admin && savedAdmin.pin_admin) {
-        enterAdminDashboard(savedAdmin);
-        return;
-      }
+      if (savedAdmin && savedAdmin.id_admin && savedAdmin.pin_admin) { enterAdminDashboard(savedAdmin); return; }
       const savedUser = loadSession(SESSION_USER_KEY);
-      if (savedUser && savedUser.id_user) {
-        enterUserDashboard(savedUser);
-      }
+      if (savedUser && savedUser.id_user) enterUserDashboard(savedUser);
     });
   </script>
 </body>
