@@ -54,7 +54,6 @@
         <button id="btnLogout" onclick="logout(this)" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">
           Keluar
         </button>
-        <!-- Lambang Kunci Admin: hanya muncul di layar depan -->
         <button id="btnAdminKey" onclick="openAdminModal()" title="Login Admin" aria-label="Login Admin"
           class="p-2.5 rounded-xl bg-white/15 border border-white/25 text-white hover:bg-slate-950/70 transition backdrop-blur-sm">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -81,9 +80,9 @@
       <!-- Masuk -->
       <div id="panelAuthLogin" class="space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="loginIdOrWa" type="text" placeholder="ID User (mis. U001) atau No. WA"
+          <input id="loginIdOrWa" type="text" required placeholder="ID User (mis. U001) atau No. WA *"
             class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <input id="loginPin" type="password" placeholder="Password / PIN"
+          <input id="loginPin" type="password" required placeholder="Password / PIN *"
             class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
         </div>
         <div class="flex flex-wrap items-center gap-4">
@@ -96,20 +95,48 @@
         </div>
       </div>
 
-      <!-- Daftar -->
+      <!-- Daftar (Semua textbox wajib kecuali Foto Profil) -->
       <div id="panelAuthRegister" class="hidden space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="regNama" type="text" placeholder="Nama Lengkap / Panggilan"
+          <input id="regNama" type="text" required placeholder="Nama Lengkap / Panggilan *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <input id="regWa" type="text" placeholder="No. WA (mis. 6281234567890)"
+          <input id="regWa" type="text" required placeholder="No. WA (mis. 6281234567890) *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <input id="regGoogle" type="text" placeholder="Nama Akun Google (di Maps)"
+          <input id="regGoogle" type="text" required placeholder="Nama Akun Google (di Maps) *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <input id="regLink" type="url" placeholder="Link Review Maps (https://g.page/.../review)"
+          <input id="regBisnis" type="text" required placeholder="Nama Bisnis / Maps *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)"
-            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60 sm:col-span-2" />
+          <input id="regLink" type="url" required placeholder="Link Review Maps (https://g.page/.../review) *"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <input id="regPin" type="password" required placeholder="Buat Password / PIN (min. 4 digit) *"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
         </div>
+
+        <!-- Upload Foto Profil (Opsional saat daftar) -->
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-16 rounded-2xl overflow-hidden border border-slate-300 bg-white flex items-center justify-center shrink-0">
+              <img id="regPhotoPreview" alt="Preview Foto Profil" class="hidden w-full h-full object-cover" />
+              <span id="regPhotoPlaceholder" class="text-[11px] font-semibold text-slate-400">Opsional</span>
+            </div>
+            <div class="space-y-0.5">
+              <div class="text-sm font-bold text-slate-800">Foto Profil (Opsional)</div>
+              <div id="regPhotoStatus" class="text-xs text-slate-500">Akan langsung tampil saat Anda masuk.</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="regPhotoInput" type="file" accept="image/*" class="hidden" onchange="handleRegPhotoSelected(event)" />
+            <button type="button" onclick="document.getElementById('regPhotoInput').click()"
+              class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">
+              Pilih Foto
+            </button>
+            <button id="btnClearRegPhoto" type="button" onclick="clearRegPhoto()"
+              class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
+              Hapus
+            </button>
+          </div>
+        </div>
+
         <button onclick="registerUser(this)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
           Daftar Sekarang
         </button>
@@ -119,7 +146,7 @@
       <div id="panelAuthVerify" class="hidden space-y-3">
         <p class="text-sm text-slate-600">Cek apakah nomor telepon / username / ID User sudah terdaftar dan aktif di database.</p>
         <div class="flex flex-wrap gap-3">
-          <input id="verifyInput" type="text" placeholder="Masukkan No. WA / ID User / Nama"
+          <input id="verifyInput" type="text" required placeholder="Masukkan No. WA / ID User / Nama *"
             class="flex-1 min-w-[220px] border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <button onclick="verifyAccount(this)" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
             Cek & Verifikasi
@@ -132,7 +159,6 @@
 
     <!-- User Dashboard -->
     <section id="userDashboard" class="hidden space-y-5">
-      <!-- Kartu Link Maps Terdaftar + Foto Profil Pengguna -->
       <div id="myMapsCard" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-6 grid sm:grid-cols-3 gap-5 items-center">
         <div class="sm:col-span-2 space-y-2.5">
           <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
@@ -153,7 +179,6 @@
           </div>
         </div>
 
-        <!-- Foto Profil Pengguna (Upload / Edit / Hapus Auto-Kompres) -->
         <div class="rounded-2xl overflow-hidden border-2 border-indigo-100 bg-slate-100 h-40 relative flex items-center justify-center group shadow-inner">
           <img id="userProfilePhoto" alt="Foto Profil Pengguna" class="hidden w-full h-full object-cover" />
           <div id="userProfileFallback" class="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-indigo-700 via-blue-600 to-emerald-500 text-white">
@@ -199,7 +224,6 @@
       <div id="panelTargets" class="space-y-3"></div>
       <div id="panelInbox" class="hidden space-y-3"></div>
 
-      <!-- Panel Chat Antar Pengguna -->
       <div id="panelChat" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 grid md:grid-cols-3 gap-4 min-h-[430px]">
         <div class="border-r border-slate-100 md:pr-4 space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Percakapan</div>
@@ -222,7 +246,7 @@
           </div>
 
           <form onsubmit="sendChatMessage(event)" class="flex gap-2">
-            <input id="chatInput" type="text" maxlength="1000" placeholder="Tulis pesan koordinasi review (mis. sudah bintang 5, an. Budi)..."
+            <input id="chatInput" type="text" required maxlength="1000" placeholder="Tulis pesan koordinasi review (mis. sudah bintang 5, an. Budi)..."
               class="flex-1 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-white" disabled />
             <button id="btnSendChat" type="submit" disabled
               class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:opacity-95 disabled:opacity-40 shadow-sm transition">
@@ -232,12 +256,11 @@
         </div>
       </div>
 
-      <!-- Ganti Password / PIN -->
       <div id="panelPassword" class="hidden bg-white/95 backdrop-blur rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-3 max-w-lg">
         <h2 class="font-bold text-base text-slate-900">Ganti Password / PIN Akun</h2>
-        <input id="oldPinInput" type="password" placeholder="PIN / Password Lama" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-        <input id="newPinInput" type="password" placeholder="PIN / Password Baru" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-        <input id="confirmPinInput" type="password" placeholder="Ulangi PIN / Password Baru" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="oldPinInput" type="password" required placeholder="PIN / Password Lama *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="newPinInput" type="password" required placeholder="PIN / Password Baru *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="confirmPinInput" type="password" required placeholder="Ulangi PIN / Password Baru *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
         <button onclick="changePin(this)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 shadow-sm">
           Simpan PIN Baru
         </button>
@@ -271,7 +294,7 @@
     </section>
   </div>
 
-  <!-- Modal Lupa Password (Verifikasi -> Kirim ke Admin) -->
+  <!-- Modal Lupa Password -->
   <div id="forgotModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
@@ -281,9 +304,9 @@
       <p class="text-xs text-slate-500">
         Pastikan Username/ID User dan Nomor WhatsApp sesuai agar permintaan reset dapat dikirim ke Admin.
       </p>
-      <input id="fpUsername" type="text" placeholder="Username / ID User (mis. U001 atau Mas Budi)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-      <input id="fpWa" type="text" placeholder="Nomor WhatsApp terdaftar (628...)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-      <input id="fpNote" type="text" placeholder="Catatan untuk admin (opsional)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpUsername" type="text" required placeholder="Username / ID User (mis. U001 atau Mas Budi) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpWa" type="text" required placeholder="Nomor WhatsApp terdaftar (628...) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpNote" type="text" required placeholder="Catatan untuk admin *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
 
       <div id="fpVerifyBox" class="hidden rounded-xl p-3 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
       <p id="fpMsg" class="text-sm text-rose-600"></p>
@@ -307,8 +330,8 @@
         <h2 class="font-bold text-base text-slate-900">Login Administrator</h2>
         <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
-      <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-      <input id="adminPinInput" type="password" placeholder="PIN Admin" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="adminIdInput" type="text" required placeholder="ID Admin (mis. ADM01) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="adminPinInput" type="password" required placeholder="PIN Admin *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
       <button onclick="loginAdmin(this)" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-indigo-900 text-white text-sm font-semibold hover:opacity-95">
         Masuk Admin
       </button>
@@ -321,6 +344,7 @@
 
     const SESSION_USER_KEY = "tukar_review_user_session";
     const SESSION_ADMIN_KEY = "tukar_review_admin_session";
+    const PENDING_PHOTO_KEY = "tukar_review_pending_photo_by_wa";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
     let currentUser = null;
@@ -332,7 +356,8 @@
     let chatPollingTimer = null;
     let activeTargets = [];
     let reviewedTargets = [];
-    let targetFilterMode = "pending"; // "pending" | "reviewed"
+    let targetFilterMode = "pending";
+    let regPhotoDataUrl = "";
 
     // -------------------- LOADING HELPER TOMBOL --------------------
     function setButtonLoading(btn, isLoading, loadingText = "Memproses...") {
@@ -361,35 +386,7 @@
       }
     }
 
-    // Tangkap klik tombol umum yang tidak memakai wrapper khusus
-    document.addEventListener("click", (e) => {
-      const btn = e.target.closest("button");
-      if (!btn || btn.disabled) return;
-      const oc = btn.getAttribute("onclick") || "";
-      if (
-        oc.startsWith("switchAuthTab") ||
-        oc.startsWith("switchUserTab") ||
-        oc.startsWith("switchTargetFilter") ||
-        oc.startsWith("openAdminModal") ||
-        oc.startsWith("closeAdminModal") ||
-        oc.startsWith("openForgotModal") ||
-        oc.startsWith("closeForgotModal") ||
-        oc.includes("profilePhotoInput") ||
-        oc.includes("runButtonLoading")
-      ) {
-        return;
-      }
-      if (btn.dataset.autoLoading === "1") return;
-      btn.dataset.autoLoading = "1";
-      setTimeout(() => {
-        if (btn.dataset.origHtml) {
-          setButtonLoading(btn, false);
-        }
-        delete btn.dataset.autoLoading;
-      }, 1500);
-    }, true);
-
-    // -------------------- SESI (TAHAN REFRESH) --------------------
+    // -------------------- SESI --------------------
     function saveSession(key, payload) {
       localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: payload }));
     }
@@ -565,7 +562,7 @@
       }, "Menyalin...");
     }
 
-    // -------------------- UPLOAD & AUTO-KOMPRES FOTO PROFIL --------------------
+    // -------------------- KOMPRESI FOTO --------------------
     function compressImageToDataUrl(file, maxSize = 256, quality = 0.65) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -609,6 +606,41 @@
       });
     }
 
+    async function handleRegPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      const statusEl = document.getElementById("regPhotoStatus");
+      const previewEl = document.getElementById("regPhotoPreview");
+      const placeholderEl = document.getElementById("regPhotoPlaceholder");
+      const btnClear = document.getElementById("btnClearRegPhoto");
+      if (!file) return;
+
+      try {
+        statusEl.textContent = "Mengompres foto...";
+        const compressed = await compressImageToDataUrl(file, 256, 0.65);
+        regPhotoDataUrl = compressed;
+        previewEl.src = compressed;
+        previewEl.classList.remove("hidden");
+        placeholderEl.classList.add("hidden");
+        btnClear.classList.remove("hidden");
+        const kb = Math.round((compressed.length * 3) / 4 / 1024);
+        statusEl.textContent = `Siap diunggah (~${kb} KB)`;
+      } catch (_) {
+        regPhotoDataUrl = "";
+        statusEl.textContent = "Gagal memproses foto.";
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function clearRegPhoto() {
+      regPhotoDataUrl = "";
+      document.getElementById("regPhotoPreview").removeAttribute("src");
+      document.getElementById("regPhotoPreview").classList.add("hidden");
+      document.getElementById("regPhotoPlaceholder").classList.remove("hidden");
+      document.getElementById("btnClearRegPhoto").classList.add("hidden");
+      document.getElementById("regPhotoStatus").textContent = "Akan langsung tampil saat Anda masuk.";
+    }
+
     async function handlePhotoSelected(event) {
       const file = event.target.files && event.target.files[0];
       const statusEl = document.getElementById("photoStatusText");
@@ -619,11 +651,6 @@
       try {
         if (statusEl) statusEl.textContent = "Mengompres foto...";
         const compressed = await compressImageToDataUrl(file, 256, 0.65);
-        if (compressed.length > 48000) {
-          if (statusEl) statusEl.textContent = "";
-          alert("Foto masih terlalu besar setelah dikompres. Coba pilih foto lain.");
-          return;
-        }
 
         currentUser.foto_profil = compressed;
         saveSession(SESSION_USER_KEY, currentUser);
@@ -783,7 +810,10 @@
       const input = document.getElementById("chatInput");
       const btn = document.getElementById("btnSendChat");
       const pesan = input.value.trim();
-      if (!pesan) return;
+      if (!pesan) {
+        alert("Pesan wajib diisi.");
+        return;
+      }
 
       await runButtonLoading(btn, async () => {
         input.value = "";
@@ -832,6 +862,10 @@
       return runButtonLoading(btn, async () => {
         const idOrWa = document.getElementById("loginIdOrWa").value.trim();
         const pin = document.getElementById("loginPin").value.trim();
+        if (!idOrWa || !pin) {
+          setAuthMessage("ID User / No. WA dan Password/PIN wajib diisi.", "text-rose-600");
+          return;
+        }
         setAuthMessage("Memeriksa...", "text-slate-600");
 
         const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
@@ -841,9 +875,20 @@
           return;
         }
 
+        const userObj = data.user || {};
+        const cleanWa = String(userObj.no_wa || "").replace(/\D/g, "");
+        if (!userObj.foto_profil && cleanWa) {
+          try {
+            const pendingMap = JSON.parse(localStorage.getItem(PENDING_PHOTO_KEY) || "{}");
+            if (pendingMap[cleanWa]) {
+              userObj.foto_profil = pendingMap[cleanWa];
+            }
+          } catch (_) {}
+        }
+
         setAuthMessage("", "text-slate-700");
-        saveSession(SESSION_USER_KEY, data.user);
-        enterUserDashboard(data.user);
+        saveSession(SESSION_USER_KEY, userObj);
+        enterUserDashboard(userObj);
       }, "Masuk...");
     }
 
@@ -854,21 +899,44 @@
           nama: document.getElementById("regNama").value.trim(),
           no_wa: document.getElementById("regWa").value.trim(),
           nama_akun_google: document.getElementById("regGoogle").value.trim(),
+          nama_bisnis: document.getElementById("regBisnis").value.trim(),
           link_review_maps: document.getElementById("regLink").value.trim(),
-          pin: document.getElementById("regPin").value.trim()
+          pin: document.getElementById("regPin").value.trim(),
+          foto_profil: regPhotoDataUrl || ""
         };
-        if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.pin) {
-          setAuthMessage("Lengkapi Nama, No. WA, Nama Akun Google, dan PIN.", "text-rose-600");
+
+        if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.nama_bisnis || !payload.link_review_maps || !payload.pin) {
+          setAuthMessage("Semua kolom wajib diisi kecuali foto profil.", "text-rose-600");
           return;
         }
 
-        setAuthMessage("Mendaftarkan akun...", "text-slate-600");
+        const cleanWa = payload.no_wa.replace(/\D/g, "");
+        if (regPhotoDataUrl && cleanWa) {
+          try {
+            const pendingMap = JSON.parse(localStorage.getItem(PENDING_PHOTO_KEY) || "{}");
+            pendingMap[cleanWa] = regPhotoDataUrl;
+            localStorage.setItem(PENDING_PHOTO_KEY, JSON.stringify(pendingMap));
+          } catch (_) {}
+        }
+
+        setAuthMessage("Mendaftarkan akun & mengunggah foto profil...", "text-slate-600");
         await postAction(payload);
-        await new Promise(r => setTimeout(r, 1500));
+        await new Promise(r => setTimeout(r, 1800));
+
         const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(payload.no_wa)}`);
         const data = await res.json();
         if (data.status === "success") {
-          setAuthMessage(`Pendaftaran berhasil! ID User Anda: ${data.user.id_user}. Silakan login.`, "text-emerald-700");
+          if (data.user && data.user.foto_profil && cleanWa) {
+            try {
+              const pendingMap = JSON.parse(localStorage.getItem(PENDING_PHOTO_KEY) || "{}");
+              delete pendingMap[cleanWa];
+              localStorage.setItem(PENDING_PHOTO_KEY, JSON.stringify(pendingMap));
+            } catch (_) {}
+          }
+          clearRegPhoto();
+          document.getElementById("loginIdOrWa").value = data.user.id_user;
+          switchAuthTab("login");
+          setAuthMessage(`Pendaftaran berhasil! ID User Anda: ${data.user.id_user}. Silakan login untuk melihat foto profil Anda.`, "text-emerald-700");
         } else {
           setAuthMessage("Data dikirim. Silakan cek tab Verifikasi Akun beberapa detik lagi.", "text-amber-700");
         }
@@ -877,7 +945,10 @@
 
     async function verifyAccount(btn) {
       const q = document.getElementById("verifyInput").value.trim();
-      if (!q) return;
+      if (!q) {
+        setAuthMessage("Masukkan No. WA / ID User / Nama terlebih dahulu.", "text-rose-600");
+        return;
+      }
       return runButtonLoading(btn, async () => {
         setAuthMessage("Mengecek...", "text-slate-600");
         const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
@@ -897,8 +968,14 @@
       return runButtonLoading(btn, async () => {
         const username = document.getElementById("fpUsername").value.trim();
         const noWa = document.getElementById("fpWa").value.trim();
+        const note = document.getElementById("fpNote").value.trim();
         const msg = document.getElementById("fpMsg");
         const box = document.getElementById("fpVerifyBox");
+
+        if (!username || !noWa || !note) {
+          msg.textContent = "Username/ID User, No. WA, dan Catatan wajib diisi.";
+          return;
+        }
 
         forgotVerified = false;
         document.getElementById("btnSendResetToAdmin").disabled = true;
@@ -944,9 +1021,9 @@
         const newPin = document.getElementById("newPinInput").value.trim();
         const confirmPin = document.getElementById("confirmPinInput").value.trim();
 
-        if (!oldPin || !newPin) {
+        if (!oldPin || !newPin || !confirmPin) {
           msg.className = "text-sm text-rose-600";
-          msg.textContent = "Isi PIN lama dan PIN baru.";
+          msg.textContent = "Semua kolom PIN wajib diisi.";
           return;
         }
         if (newPin !== confirmPin) {
@@ -1176,6 +1253,10 @@
         const id = document.getElementById("adminIdInput").value.trim();
         const pin = document.getElementById("adminPinInput").value.trim();
         const msg = document.getElementById("adminModalMsg");
+        if (!id || !pin) {
+          msg.textContent = "ID Admin dan PIN Admin wajib diisi.";
+          return;
+        }
         msg.textContent = "Memeriksa...";
 
         const res = await fetch(`${API_URL}?action=adminLogin&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
