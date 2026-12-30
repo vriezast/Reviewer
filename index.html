@@ -165,8 +165,13 @@
     <section id="userDashboard" class="hidden space-y-5">
       <div id="myMapsCard" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-6 grid sm:grid-cols-3 gap-5 items-center">
         <div class="sm:col-span-2 space-y-2.5">
-          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
-            Link Maps Terdaftar
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+              Link Maps Terdaftar
+            </div>
+            <span id="userStatusBadge" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+              Status: NONAKTIF
+            </span>
           </div>
           <div id="myMapsBusiness" class="text-lg font-extrabold text-slate-900">-</div>
           <div id="myMapsUrlText" class="text-xs text-blue-700 break-all bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-xl px-3.5 py-2.5">-</div>
@@ -208,7 +213,7 @@
         </div>
       </div>
 
-      <!-- Kartu Syarat Aktivasi Akun Tukar Review -->
+      <!-- Kartu Syarat Aktivasi Akun Tukar Review (Otomatis tersembunyi jika status AKTIF) -->
       <div id="activationCard" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200/90 rounded-3xl shadow-md p-5 sm:p-6 space-y-4">
         <div class="space-y-1">
           <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
@@ -218,7 +223,7 @@
             Aktifkan Fitur Tukar Review & Tampil di Pengguna Lain
           </h2>
           <p class="text-xs sm:text-sm text-slate-600">
-            Pilih <b>salah satu</b> syarat di bawah ini, lalu kirim bukti screenshot melalui tombol <b>Konfirmasi WA</b>:
+            Akun Anda saat ini <b>NONAKTIF</b>. Pilih <b>salah satu</b> syarat di bawah ini, lalu kirim bukti screenshot melalui tombol <b>Konfirmasi WA</b> agar diaktifkan oleh Administrator:
           </p>
         </div>
 
@@ -293,11 +298,16 @@
 
         <div class="md:col-span-2 flex flex-col justify-between gap-3">
           <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
-            <div>
-              <div id="chatActiveTitle" class="font-bold text-slate-900">Pilih partner tukar review</div>
-              <div id="chatActiveSub" class="text-xs text-slate-500">Klik tombol Chat di Target Review atau Inbox Review.</div>
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="chatActiveAvatar" class="w-10 aspect-[3/4] rounded-xl overflow-hidden bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200">
+                ?
+              </div>
+              <div class="min-w-0">
+                <div id="chatActiveTitle" class="font-bold text-slate-900 truncate">Pilih partner tukar review</div>
+                <div id="chatActiveSub" class="text-xs text-slate-500 truncate">Klik tombol Chat di Target Review atau Inbox Review.</div>
+              </div>
             </div>
-            <button type="button" onclick="loadChatThread(false, this)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+            <button type="button" onclick="loadChatThread(false, this)" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition shrink-0">
               Muat Ulang
             </button>
           </div>
@@ -421,6 +431,31 @@
     let reviewedTargets = [];
     let targetFilterMode = "pending";
     let regPhotoDataUrl = "";
+    let userPhotoMap = {};
+
+    // -------------------- STATUS AKTIF HELPER --------------------
+    function isUserActive() {
+      const st = String((currentUser && currentUser.status_aktif) || "NONAKTIF").trim().toUpperCase();
+      return st === "AKTIF";
+    }
+
+    function applyUserActivationState() {
+      const active = isUserActive();
+      const rawStatus = String((currentUser && currentUser.status_aktif) || "NONAKTIF").trim().toUpperCase();
+
+      const badge = document.getElementById("userStatusBadge");
+      if (badge) {
+        badge.textContent = `Status: ${rawStatus || "NONAKTIF"}`;
+        badge.className = active
+          ? "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800"
+          : "inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800";
+      }
+
+      const activationCard = document.getElementById("activationCard");
+      if (activationCard) {
+        activationCard.classList.toggle("hidden", active);
+      }
+    }
 
     // -------------------- NORMALISASI NO. WA --------------------
     function normalizeWa(val) {
@@ -500,7 +535,10 @@
     }
 
     function enterUserDashboard(user) {
-      currentUser = user;
+      currentUser = { status_aktif: "NONAKTIF", ...user };
+      if (currentUser.id_user && currentUser.foto_profil) {
+        userPhotoMap[String(currentUser.id_user).toUpperCase()] = currentUser.foto_profil;
+      }
       setAdminKeyVisible(false);
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("adminDashboard").classList.add("hidden");
@@ -509,6 +547,7 @@
       document.getElementById("userInfo").innerHTML =
         `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
       renderMyMapsCard(currentUser);
+      applyUserActivationState();
       loadUserData();
     }
 
@@ -588,6 +627,15 @@
       const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
       if (!parts.length) return "U";
       return parts.slice(0, 2).map(p => p[0].toUpperCase()).join("");
+    }
+
+    function renderAvatarHtml(photoUrl, name, sizeClass = "w-9 aspect-[3/4]") {
+      const cleanUrl = String(photoUrl || "").trim();
+      const initials = esc(getInitials(name));
+      if (cleanUrl) {
+        return `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200\\'>${initials}</div>'" />`;
+      }
+      return `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200">${initials}</div>`;
     }
 
     function renderMyMapsCard(user) {
@@ -728,6 +776,7 @@
         const compressed = await compressImageToDataUrl(file, 300, 400, 0.72);
 
         currentUser.foto_profil = compressed;
+        userPhotoMap[String(currentUser.id_user).toUpperCase()] = compressed;
         saveSession(SESSION_USER_KEY, currentUser);
         renderMyMapsCard(currentUser);
 
@@ -755,6 +804,7 @@
 
       return runButtonLoading(btn, async () => {
         currentUser.foto_profil = "";
+        delete userPhotoMap[String(currentUser.id_user).toUpperCase()];
         saveSession(SESSION_USER_KEY, currentUser);
         renderMyMapsCard(currentUser);
 
@@ -784,12 +834,15 @@
       }
     }
 
-    function openChatWith(partnerId, partnerNama, partnerBisnis, idReview = "") {
+    function openChatWith(partnerId, partnerNama, partnerBisnis, idReview = "", partnerPhoto = "") {
       if (!partnerId) return;
+      const key = String(partnerId).toUpperCase();
+      if (partnerPhoto) userPhotoMap[key] = partnerPhoto;
       activeChatPartner = {
         partner_id: partnerId,
         partner_nama: partnerNama || partnerId,
         partner_bisnis: partnerBisnis || "",
+        partner_foto: partnerPhoto || userPhotoMap[key] || "",
         id_review: idReview || ""
       };
       switchUserTab("chat");
@@ -806,20 +859,33 @@
         if (data.status !== "success") return;
 
         chatConversations = data.conversations || [];
+        chatConversations.forEach(c => {
+          const photo = c.partner_foto || c.foto_profil || c.avatar_url || "";
+          if (photo && c.partner_id) {
+            userPhotoMap[String(c.partner_id).toUpperCase()] = photo;
+          }
+        });
+
         const unread = Number(data.total_unread || 0);
         document.getElementById("chatUnreadCount").textContent = unread;
 
         renderChatPartners();
 
         if (activeChatPartner) {
-          const found = chatConversations.find(c => String(c.partner_id).toUpperCase() === String(activeChatPartner.partner_id).toUpperCase());
+          const key = String(activeChatPartner.partner_id).toUpperCase();
+          const found = chatConversations.find(c => String(c.partner_id).toUpperCase() === key);
           const title = found ? found.partner_nama : activeChatPartner.partner_nama;
           const bisnis = (found && found.partner_bisnis) || activeChatPartner.partner_bisnis;
+          const photo = (found && (found.partner_foto || found.foto_profil || found.avatar_url)) || activeChatPartner.partner_foto || userPhotoMap[key] || "";
+
           document.getElementById("chatActiveTitle").textContent = title;
           document.getElementById("chatActiveSub").textContent = bisnis ? `Maps: ${bisnis}` : `ID: ${activeChatPartner.partner_id}`;
+          document.getElementById("chatActiveAvatar").outerHTML =
+            `<div id="chatActiveAvatar" class="shrink-0">${renderAvatarHtml(photo, title, "w-10 aspect-[3/4]")}</div>`;
+
           document.getElementById("chatInput").disabled = false;
           document.getElementById("btnSendChat").disabled = false;
-          renderChatMessages(data.messages || [], silent);
+          renderChatMessages(data.messages || [], silent, photo, title);
         }
       };
       return btn ? runButtonLoading(btn, exec, "Memuat...") : exec();
@@ -833,23 +899,28 @@
       }
       box.innerHTML = "";
       chatConversations.forEach(c => {
-        const isActive = activeChatPartner && String(activeChatPartner.partner_id).toUpperCase() === String(c.partner_id).toUpperCase();
+        const key = String(c.partner_id).toUpperCase();
+        const photo = c.partner_foto || c.foto_profil || c.avatar_url || userPhotoMap[key] || "";
+        const isActive = activeChatPartner && String(activeChatPartner.partner_id).toUpperCase() === key;
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `w-full text-left p-2.5 rounded-xl border transition ${isActive ? "bg-indigo-50 border-indigo-300" : "bg-white hover:bg-slate-50 border-slate-200/70"}`;
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition flex items-center gap-2.5 ${isActive ? "bg-indigo-50 border-indigo-300" : "bg-white hover:bg-slate-50 border-slate-200/70"}`;
         btn.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-bold text-xs text-slate-900 truncate">${esc(c.partner_nama)}</span>
-            ${c.unread_count > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold">${c.unread_count}</span>` : ""}
+          ${renderAvatarHtml(photo, c.partner_nama, "w-9 aspect-[3/4]")}
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-xs text-slate-900 truncate">${esc(c.partner_nama)}</span>
+              ${c.unread_count > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold shrink-0">${c.unread_count}</span>` : ""}
+            </div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${esc(c.last_message || "")}</div>
           </div>
-          <div class="text-[11px] text-slate-500 truncate mt-0.5">${esc(c.last_message || "")}</div>
         `;
-        btn.onclick = () => openChatWith(c.partner_id, c.partner_nama, c.partner_bisnis, "");
+        btn.onclick = () => openChatWith(c.partner_id, c.partner_nama, c.partner_bisnis, "", photo);
         box.appendChild(btn);
       });
     }
 
-    function renderChatMessages(messages, silent = false) {
+    function renderChatMessages(messages, silent = false, partnerPhoto = "", partnerName = "") {
       const box = document.getElementById("chatMessagesBox");
       const prevScroll = box.scrollTop;
       const wasNearBottom = box.scrollHeight - box.clientHeight - prevScroll < 40;
@@ -861,15 +932,25 @@
 
       box.innerHTML = "";
       const myId = String(currentUser.id_user || "").toUpperCase();
+      const myPhoto = currentUser.foto_profil || currentUser.avatar_url || "";
+
       messages.forEach(m => {
-        const mine = String(m.id_pengirim || "").toUpperCase() === myId;
+        const senderKey = String(m.id_pengirim || "").toUpperCase();
+        const mine = senderKey === myId;
+        const avatarUrl = mine
+          ? myPhoto
+          : (m.foto_profil || m.avatar_url || userPhotoMap[senderKey] || partnerPhoto || "");
+        const avatarName = mine ? (currentUser.nama || "Saya") : (partnerName || m.id_pengirim || "Partner");
+
         const wrap = document.createElement("div");
-        wrap.className = `flex ${mine ? "justify-end" : "justify-start"}`;
+        wrap.className = `flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`;
         wrap.innerHTML = `
-          <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}">
+          ${!mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}
+          <div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}">
             <div class="leading-relaxed whitespace-pre-wrap">${esc(m.pesan)}</div>
             <div class="text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}">${esc(m.timestamp)}</div>
           </div>
+          ${mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}
         `;
         box.appendChild(wrap);
       });
@@ -971,7 +1052,7 @@
           return;
         }
 
-        const userObj = data.user || {};
+        const userObj = { status_aktif: "NONAKTIF", ...(data.user || {}) };
         const cleanWa = normalizeWa(userObj.no_wa);
         if (!userObj.foto_profil && cleanWa) {
           try {
@@ -1005,6 +1086,7 @@
           nama_bisnis: document.getElementById("regBisnis").value.trim(),
           link_review_maps: document.getElementById("regLink").value.trim(),
           pin: document.getElementById("regPin").value.trim(),
+          status_aktif: "NONAKTIF",
           foto_profil: regPhotoDataUrl || ""
         };
 
@@ -1025,7 +1107,7 @@
           } catch (_) {}
         }
 
-        setAuthMessage("Mendaftarkan akun & mengunggah foto profil...", "text-slate-600");
+        setAuthMessage("Mendaftarkan akun (status awal NONAKTIF)...", "text-slate-600");
         await postAction(payload);
 
         let verifiedData = null;
@@ -1051,9 +1133,9 @@
           document.getElementById("regUsername").value = "";
           document.getElementById("loginIdOrWa").value = verifiedData.user.id_user || username;
           switchAuthTab("login");
-          setAuthMessage(`Pendaftaran berhasil! Username Anda: ${verifiedData.user.id_user || username}. Silakan login untuk melihat foto profil Anda.`, "text-emerald-700");
+          setAuthMessage(`Pendaftaran berhasil! Status akun: NONAKTIF. Silakan login untuk konfirmasi aktivasi ke Admin.`, "text-amber-700");
         } else {
-          setAuthMessage("Data dikirim. Jika username sudah dipakai atau masih diproses, cek tab Verifikasi Akun.", "text-amber-700");
+          setAuthMessage("Data dikirim dengan status NONAKTIF. Jika masih diproses, cek tab Verifikasi Akun.", "text-amber-700");
         }
       }, "Mendaftar...");
     }
@@ -1074,7 +1156,7 @@
         const data = await res.json();
         if (data.status === "success") {
           setAuthMessage(
-            `Terdaftar: ${data.user.nama} (${data.user.id_user}) · Bisnis: ${data.user.nama_bisnis} · Status: ${data.user.status_aktif}`,
+            `Terdaftar: ${data.user.nama} (${data.user.id_user}) · Bisnis: ${data.user.nama_bisnis} · Status: ${data.user.status_aktif || "NONAKTIF"}`,
             "text-emerald-700"
           );
         } else {
@@ -1176,6 +1258,12 @@
         return;
       }
 
+      if (tData.status_aktif || (tData.user && tData.user.status_aktif)) {
+        currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
+        saveSession(SESSION_USER_KEY, currentUser);
+      }
+      applyUserActivationState();
+
       templateWa = tData.template_wa || "";
       const saranBox = document.getElementById("saranBox");
       if (tData.template_saran) {
@@ -1211,6 +1299,13 @@
     function renderTargets() {
       const box = document.getElementById("panelTargets");
       const list = targetFilterMode === "reviewed" ? reviewedTargets : activeTargets;
+      const active = isUserActive();
+
+      const lockNotice = !active ? `
+        <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium">
+          Akun Anda masih <b>NONAKTIF</b>. Semua tombol berbagi/memberi review dikunci sampai Administrator mengaktifkan akun Anda.
+        </div>
+      ` : "";
 
       const filterBar = `
         <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-xs">
@@ -1242,7 +1337,7 @@
         const emptyText = targetFilterMode === "reviewed"
           ? "Belum ada target yang masuk kategori Sudah Direview."
           : "Semua target aktif sudah Anda review. Cek tab Sudah Direview untuk riwayat.";
-        box.innerHTML = `${filterBar}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">${emptyText}</div>`;
+        box.innerHTML = `${lockNotice}${filterBar}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">${emptyText}</div>`;
         return;
       }
 
@@ -1257,37 +1352,47 @@
             ? "bg-sky-100 text-sky-800"
             : "bg-amber-100 text-amber-800";
 
+        const partnerPhoto = t.foto_profil || t.avatar_url || "";
+        if (partnerPhoto && t.id_target) userPhotoMap[String(t.id_target).toUpperCase()] = partnerPhoto;
+
+        const disabledAttr = !active ? "disabled" : "";
+        const disabledCls = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
+
         return `
           <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition">
-            <div class="space-y-1">
-              <div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div>
-              <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-                <span>Pemilik: <b class="text-slate-700">${esc(t.nama_pemilik)}</b></span>
-                <span class="px-2 py-0.5 rounded-full font-bold ${statusBadge}">${esc(statusLabel)}</span>
+            <div class="flex items-center gap-3">
+              ${renderAvatarHtml(partnerPhoto, t.nama_pemilik || t.target_bisnis, "w-11 aspect-[3/4]")}
+              <div class="space-y-1">
+                <div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div>
+                <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+                  <span>Pemilik: <b class="text-slate-700">${esc(t.nama_pemilik)}</b></span>
+                  <span class="px-2 py-0.5 rounded-full font-bold ${statusBadge}">${esc(statusLabel)}</span>
+                </div>
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
               ${!isReviewed ? `
-                <button onclick="openReview(this,'${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
-                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">Review di Maps</button>
-                <button onclick="doneReview(this,'${escJs(t.id_target)}')"
-                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sudah Selesai</button>
+                <button ${disabledAttr} onclick="openReview(this,'${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition ${disabledCls}">Review di Maps</button>
+                <button ${disabledAttr} onclick="doneReview(this,'${escJs(t.id_target)}')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition ${disabledCls}">Sudah Selesai</button>
               ` : `
                 <span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Sudah Direview</span>
               `}
-              <button onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}')"
-                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
-              ${t.no_wa ? `<a href="${waUrl}" target="_blank" rel="noopener"
-                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition">Chat WA Tujuan</a>` : ""}
+              <button ${disabledAttr} onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}','${escJs(partnerPhoto)}')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition ${disabledCls}">Chat</button>
+              ${t.no_wa ? `<a ${active ? `href="${waUrl}" target="_blank" rel="noopener"` : `href="javascript:void(0)" aria-disabled="true"`}
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition ${disabledCls}">Chat WA Tujuan</a>` : ""}
             </div>
           </div>
         `;
       }).join("");
 
-      box.innerHTML = filterBar + cardsHtml;
+      box.innerHTML = lockNotice + filterBar + cardsHtml;
     }
 
     function renderInbox(list) {
+      const active = isUserActive();
       const pending = list.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
       document.getElementById("inboxCount").textContent = pending;
       const badge = document.getElementById("notifBadge");
@@ -1295,25 +1400,40 @@
       badge.classList.toggle("hidden", pending === 0);
 
       const box = document.getElementById("panelInbox");
-      box.innerHTML = list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Belum ada review masuk.</div>';
+      const lockNotice = !active ? `
+        <div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium">
+          Akun Anda masih <b>NONAKTIF</b>. Tombol balas review dikunci sampai Administrator mengaktifkan akun Anda.
+        </div>
+      ` : "";
+
+      box.innerHTML = lockNotice + (list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Belum ada review masuk.</div>');
       list.forEach(item => {
         const sudah = item.status_balas === "SUDAH_DIBALAS";
+        const reviewerPhoto = item.foto_profil || item.avatar_url || "";
+        if (reviewerPhoto && item.id_reviewer) userPhotoMap[String(item.id_reviewer).toUpperCase()] = reviewerPhoto;
+
+        const disabledAttr = !active ? "disabled" : "";
+        const disabledCls = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
+
         const card = document.createElement("div");
         card.className = "bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 border-l-4 " +
           (sudah ? "border-l-emerald-500" : "border-l-amber-500");
         card.innerHTML = `
-          <div>
-            <div class="font-bold text-slate-900">${esc(item.nama_reviewer)} <span class="text-xs font-normal text-slate-500">(${esc(item.nama_akun_google)})</span></div>
-            <div class="text-xs text-slate-600 mt-0.5">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Review: <b>${esc(item.status_review)}</b></div>
-            <div class="text-xs mt-1">Balasan: <b class="${sudah ? "text-emerald-700" : "text-amber-700"}">${esc(item.status_balas)}</b></div>
+          <div class="flex items-center gap-3">
+            ${renderAvatarHtml(reviewerPhoto, item.nama_reviewer, "w-11 aspect-[3/4]")}
+            <div>
+              <div class="font-bold text-slate-900">${esc(item.nama_reviewer)} <span class="text-xs font-normal text-slate-500">(${esc(item.nama_akun_google)})</span></div>
+              <div class="text-xs text-slate-600 mt-0.5">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Review: <b>${esc(item.status_review)}</b></div>
+              <div class="text-xs mt-1">Balasan: <b class="${sudah ? "text-emerald-700" : "text-amber-700"}">${esc(item.status_balas)}</b></div>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Balas Review Maps</button>
-            <button onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}')"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
-            ${!sudah ? `<button onclick="confirmReply(this,'${escJs(item.id_review)}')"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Tandai Dibalas</button>` : ""}
+            <button ${disabledAttr} onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition ${disabledCls}">Balas Review Maps</button>
+            <button ${disabledAttr} onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}','${escJs(reviewerPhoto)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition ${disabledCls}">Chat</button>
+            ${!sudah ? `<button ${disabledAttr} onclick="confirmReply(this,'${escJs(item.id_review)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition ${disabledCls}">Tandai Dibalas</button>` : ""}
           </div>
         `;
         box.appendChild(card);
@@ -1321,6 +1441,7 @@
     }
 
     async function openReview(btn, idTarget, targetBisnis, link) {
+      if (!isUserActive()) return;
       return runButtonLoading(btn, async () => {
         await postAction({
           action: "logClick",
@@ -1337,6 +1458,7 @@
     }
 
     async function doneReview(btn, idTarget) {
+      if (!isUserActive()) return;
       const bukti = prompt("Opsional: tempel link bukti screenshot review:") || "";
       return runButtonLoading(btn, async () => {
         await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti.trim() });
@@ -1346,6 +1468,7 @@
     }
 
     async function replyMaps(btn, idReviewAsal, idReviewer, linkReviewer) {
+      if (!isUserActive()) return;
       return runButtonLoading(btn, async () => {
         await postAction({
           action: "logReplyClick",
@@ -1361,6 +1484,7 @@
     }
 
     async function confirmReply(btn, idReviewAsal) {
+      if (!isUserActive()) return;
       return runButtonLoading(btn, async () => {
         await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
         await new Promise(r => setTimeout(r, 1000));
@@ -1446,9 +1570,13 @@
         const row = document.createElement("div");
         row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
         row.innerHTML = `
-          <div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} (${esc(u.nama_bisnis)}) · <b>${esc(u.status_aktif)}</b></div>
+          <div class="flex items-center gap-2.5">
+            ${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}
+            <div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} (${esc(u.nama_bisnis)}) · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div>
+          </div>
           <div class="flex gap-2">
             <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
             <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
           </div>
         `;
