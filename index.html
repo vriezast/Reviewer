@@ -12,7 +12,7 @@
     <div class="bg-white rounded-2xl shadow-sm p-5 mb-5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="text-xl font-bold text-slate-900">Portal Tukar Review Maps</h1>
-        <p id="userInfo" class="text-sm text-slate-500">Login sebagai pengguna atau administrator.</p>
+        <p id="userInfo" class="text-sm text-slate-500">Login sebagai pengguna untuk mulai tukar review.</p>
       </div>
       <div class="flex items-center gap-2">
         <span id="notifBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
@@ -24,41 +24,85 @@
         <button id="btnLogout" onclick="location.reload()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-200 hover:bg-slate-300">
           Keluar
         </button>
+        <!-- Ikon Kunci Admin di pojok kanan atas -->
+        <button id="btnAdminKey" onclick="openAdminModal()" title="Login Admin" aria-label="Login Admin"
+          class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white transition">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
+          </svg>
+        </button>
       </div>
     </div>
 
-    <!-- Login Box -->
-    <div id="loginBox" class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
-      <div class="flex gap-2">
-        <button id="modeUserBtn" onclick="setLoginMode('user')" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white">
-          Login Pengguna
+    <!-- Auth Box (Login / Daftar / Verifikasi / Lupa PIN) -->
+    <div id="authBox" class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
+      <div class="flex flex-wrap gap-2 border-b pb-3">
+        <button id="tabAuthLogin" onclick="switchAuthTab('login')" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white">
+          Masuk
         </button>
-        <button id="modeAdminBtn" onclick="setLoginMode('admin')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
-          Login Admin
+        <button id="tabAuthRegister" onclick="switchAuthTab('register')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
+          Daftar
+        </button>
+        <button id="tabAuthVerify" onclick="switchAuthTab('verify')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
+          Verifikasi Akun
+        </button>
+        <button id="tabAuthForgot" onclick="switchAuthTab('forgot')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
+          Lupa Password / PIN
         </button>
       </div>
 
-      <div id="userLoginForm" class="space-y-3">
+      <!-- Masuk -->
+      <div id="panelAuthLogin" class="space-y-3">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="userIdInput" type="text" placeholder="ID User (mis. U001)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="userPinInput" type="password" placeholder="PIN" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="loginIdOrWa" type="text" placeholder="ID User (mis. U001) atau No. WA" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="loginPin" type="password" placeholder="Password / PIN" class="border rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
         <button onclick="loginUser()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700">
-          Masuk Pengguna
+          Masuk Akun
         </button>
       </div>
 
-      <div id="adminLoginForm" class="hidden space-y-3">
+      <!-- Daftar -->
+      <div id="panelAuthRegister" class="hidden space-y-3">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="adminPinInput" type="password" placeholder="PIN Admin" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regNama" type="text" placeholder="Nama Lengkap / Panggilan" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regGoogle" type="text" placeholder="Nama Akun Google (di Maps)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regWa" type="text" placeholder="No. WA (mis. 6281234567890)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regBisnis" type="text" placeholder="Nama Bisnis / Maps Anda" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regLink" type="url" placeholder="Link Review Maps (https://g.page/.../review)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
         </div>
-        <button onclick="loginAdmin()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800">
-          Masuk Admin
+        <button onclick="registerUser()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700">
+          Daftar Sekarang
         </button>
       </div>
 
-      <p id="loginMsg" class="text-sm text-red-600"></p>
+      <!-- Verifikasi Nomor Telpon / Username -->
+      <div id="panelAuthVerify" class="hidden space-y-3">
+        <p class="text-sm text-slate-600">Cek apakah nomor telepon / username / ID User sudah terdaftar dan aktif di database.</p>
+        <div class="flex flex-wrap gap-3">
+          <input id="verifyInput" type="text" placeholder="Masukkan No. WA / ID User / Nama" class="flex-1 min-w-[220px] border rounded-xl px-3.5 py-2.5 text-sm" />
+          <button onclick="verifyAccount()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white font-medium hover:bg-slate-900">
+            Cek & Verifikasi
+          </button>
+        </div>
+      </div>
+
+      <!-- Lupa Password / PIN -->
+      <div id="panelAuthForgot" class="hidden space-y-3">
+        <p class="text-sm text-slate-600">Reset PIN/password dengan mencocokkan ID User/Username, No. WA terdaftar, dan Nama Akun Google.</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="forgotAccount" type="text" placeholder="ID User atau Username" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="forgotWa" type="text" placeholder="No. WA Terdaftar (628...)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="forgotGoogle" type="text" placeholder="Nama Akun Google Terdaftar" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="forgotNewPin" type="password" placeholder="Password / PIN Baru" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button onclick="resetPin()" class="px-5 py-2.5 rounded-xl bg-amber-600 text-white font-medium hover:bg-amber-700">
+          Reset Password / PIN
+        </button>
+      </div>
+
+      <p id="authMsg" class="text-sm font-medium text-slate-700"></p>
     </div>
 
     <!-- User Dashboard -->
@@ -72,10 +116,25 @@
         <button id="tabInbox" onclick="switchUserTab('inbox')" class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border">
           Inbox Review (<span id="inboxCount">0</span>)
         </button>
+        <button id="tabPassword" onclick="switchUserTab('password')" class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border">
+          Ganti Password / PIN
+        </button>
       </div>
 
       <div id="panelTargets" class="space-y-3"></div>
       <div id="panelInbox" class="hidden space-y-3"></div>
+
+      <!-- Ganti Password / PIN -->
+      <div id="panelPassword" class="hidden bg-white rounded-2xl p-6 shadow-sm space-y-3 max-w-lg">
+        <h2 class="font-semibold text-base">Ganti Password / PIN Akun</h2>
+        <input id="oldPinInput" type="password" placeholder="PIN / Password Lama" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="newPinInput" type="password" placeholder="PIN / Password Baru" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <input id="confirmPinInput" type="password" placeholder="Ulangi PIN / Password Baru" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+        <button onclick="changePin()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">
+          Simpan PIN Baru
+        </button>
+        <p id="changePinMsg" class="text-sm text-slate-700"></p>
+      </div>
     </div>
 
     <!-- Admin Dashboard -->
@@ -99,23 +158,52 @@
     </div>
   </div>
 
+  <!-- Modal Kunci Admin -->
+  <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-2xl shadow-lg w-full max-w-sm p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-semibold text-base">Login Administrator</h2>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+      </div>
+      <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+      <input id="adminPinInput" type="password" placeholder="PIN Admin" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+      <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">
+        Masuk Admin
+      </button>
+      <p id="adminModalMsg" class="text-sm text-red-600"></p>
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwz3P7Ikue56nzNRK_Zk7EVzX0Jlu8WxrcES9q7SHjx3mXFK2XXX3n8a3auzkPo5SrzGw/exec";
     let currentUser = null;
     let currentAdmin = null;
     let templateWa = "";
-    let activeUserTab = "targets";
 
-    function setLoginMode(mode) {
-      const isUser = mode === "user";
-      document.getElementById("userLoginForm").classList.toggle("hidden", !isUser);
-      document.getElementById("adminLoginForm").classList.toggle("hidden", isUser);
-      document.getElementById("modeUserBtn").className = isUser
-        ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
-        : "px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700";
-      document.getElementById("modeAdminBtn").className = !isUser
-        ? "px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white"
-        : "px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700";
+    function openAdminModal() {
+      document.getElementById("adminModalMsg").textContent = "";
+      document.getElementById("adminModal").classList.remove("hidden");
+    }
+
+    function closeAdminModal() {
+      document.getElementById("adminModal").classList.add("hidden");
+    }
+
+    function switchAuthTab(tab) {
+      const map = {
+        login: "panelAuthLogin",
+        register: "panelAuthRegister",
+        verify: "panelAuthVerify",
+        forgot: "panelAuthForgot"
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle("hidden", k !== tab);
+        const btn = document.getElementById("tabAuth" + k.charAt(0).toUpperCase() + k.slice(1));
+        btn.className = k === tab
+          ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
+          : "px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700";
+      });
+      document.getElementById("authMsg").textContent = "";
     }
 
     function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
@@ -137,21 +225,22 @@
     }
 
     async function loginUser() {
-      const id = document.getElementById("userIdInput").value.trim();
-      const pin = document.getElementById("userPinInput").value.trim();
-      const msg = document.getElementById("loginMsg");
+      const idOrWa = document.getElementById("loginIdOrWa").value.trim();
+      const pin = document.getElementById("loginPin").value.trim();
+      const msg = document.getElementById("authMsg");
       msg.textContent = "Memeriksa...";
 
-      const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
+      const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
       const data = await res.json();
       if (data.status !== "success") {
+        msg.className = "text-sm font-medium text-red-600";
         msg.textContent = data.message || "Login gagal";
         return;
       }
 
       currentUser = data.user;
       msg.textContent = "";
-      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("authBox").classList.add("hidden");
       document.getElementById("userDashboard").classList.remove("hidden");
       document.getElementById("btnLogout").classList.remove("hidden");
       document.getElementById("btnRefresh").classList.remove("hidden");
@@ -161,11 +250,113 @@
       await loadUserData();
     }
 
+    async function registerUser() {
+      const msg = document.getElementById("authMsg");
+      const payload = {
+        action: "registerUser",
+        nama: document.getElementById("regNama").value.trim(),
+        nama_akun_google: document.getElementById("regGoogle").value.trim(),
+        no_wa: document.getElementById("regWa").value.trim(),
+        pin: document.getElementById("regPin").value.trim(),
+        nama_bisnis: document.getElementById("regBisnis").value.trim(),
+        link_review_maps: document.getElementById("regLink").value.trim()
+      };
+      if (!payload.nama || !payload.no_wa || !payload.pin || !payload.nama_bisnis) {
+        msg.className = "text-sm font-medium text-red-600";
+        msg.textContent = "Lengkapi Nama, No. WA, PIN, dan Nama Bisnis.";
+        return;
+      }
+      msg.className = "text-sm font-medium text-slate-600";
+      msg.textContent = "Mendaftarkan akun...";
+      await postAction(payload);
+      setTimeout(async () => {
+        const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(payload.no_wa)}`);
+        const data = await res.json();
+        if (data.status === "success") {
+          msg.className = "text-sm font-medium text-emerald-700";
+          msg.textContent = `Pendaftaran berhasil! ID User Anda: ${data.user.id_user}. Silakan login.`;
+        } else {
+          msg.className = "text-sm font-medium text-amber-700";
+          msg.textContent = "Data dikirim. Silakan cek tab Verifikasi Akun beberapa detik lagi.";
+        }
+      }, 1500);
+    }
+
+    async function verifyAccount() {
+      const q = document.getElementById("verifyInput").value.trim();
+      const msg = document.getElementById("authMsg");
+      if (!q) return;
+      msg.className = "text-sm font-medium text-slate-600";
+      msg.textContent = "Mengecek...";
+      const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
+      const data = await res.json();
+      if (data.status === "success") {
+        msg.className = "text-sm font-medium text-emerald-700";
+        msg.textContent = `Terdaftar: ${data.user.nama} (${data.user.id_user}) · Bisnis: ${data.user.nama_bisnis} · Status: ${data.user.status_aktif}`;
+      } else {
+        msg.className = "text-sm font-medium text-red-600";
+        msg.textContent = data.message || "Akun tidak ditemukan.";
+      }
+    }
+
+    async function resetPin() {
+      const msg = document.getElementById("authMsg");
+      const payload = {
+        action: "resetPin",
+        account: document.getElementById("forgotAccount").value.trim(),
+        no_wa: document.getElementById("forgotWa").value.trim(),
+        nama_akun_google: document.getElementById("forgotGoogle").value.trim(),
+        new_pin: document.getElementById("forgotNewPin").value.trim()
+      };
+      if (!payload.account || !payload.no_wa || !payload.new_pin) {
+        msg.className = "text-sm font-medium text-red-600";
+        msg.textContent = "Isi ID/Username, No. WA terdaftar, dan PIN baru.";
+        return;
+      }
+      msg.className = "text-sm font-medium text-slate-600";
+      msg.textContent = "Memproses reset PIN...";
+      await postAction(payload);
+      setTimeout(() => {
+        msg.className = "text-sm font-medium text-emerald-700";
+        msg.textContent = "Permintaan reset PIN diproses. Jika data cocok, silakan coba login dengan PIN baru.";
+      }, 1400);
+    }
+
+    async function changePin() {
+      const msg = document.getElementById("changePinMsg");
+      const oldPin = document.getElementById("oldPinInput").value.trim();
+      const newPin = document.getElementById("newPinInput").value.trim();
+      const confirmPin = document.getElementById("confirmPinInput").value.trim();
+
+      if (!oldPin || !newPin) {
+        msg.className = "text-sm text-red-600";
+        msg.textContent = "Isi PIN lama dan PIN baru.";
+        return;
+      }
+      if (newPin !== confirmPin) {
+        msg.className = "text-sm text-red-600";
+        msg.textContent = "Konfirmasi PIN baru tidak sama.";
+        return;
+      }
+
+      await postAction({
+        action: "changePin",
+        id_user: currentUser.id_user,
+        old_pin: oldPin,
+        new_pin: newPin
+      });
+      document.getElementById("oldPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("confirmPinInput").value = "";
+      msg.className = "text-sm text-emerald-700";
+      msg.textContent = "PIN/Password diperbarui (jika PIN lama sesuai).";
+    }
+
     async function loginAdmin() {
       const id = document.getElementById("adminIdInput").value.trim();
       const pin = document.getElementById("adminPinInput").value.trim();
-      const msg = document.getElementById("loginMsg");
-      msg.textContent = "Memeriksa admin...";
+      const msg = document.getElementById("adminModalMsg");
+      msg.textContent = "Memeriksa...";
 
       const res = await fetch(`${API_URL}?action=adminLogin&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
       const data = await res.json();
@@ -175,8 +366,9 @@
       }
 
       currentAdmin = { id_admin: id, pin_admin: pin, ...data.admin };
-      msg.textContent = "";
-      document.getElementById("loginBox").classList.add("hidden");
+      closeAdminModal();
+      document.getElementById("authBox").classList.add("hidden");
+      document.getElementById("userDashboard").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
       document.getElementById("btnLogout").classList.remove("hidden");
       document.getElementById("btnRefresh").classList.remove("hidden");
@@ -191,16 +383,13 @@
     }
 
     function switchUserTab(tab) {
-      activeUserTab = tab;
-      const isTargets = tab === "targets";
-      document.getElementById("panelTargets").classList.toggle("hidden", !isTargets);
-      document.getElementById("panelInbox").classList.toggle("hidden", isTargets);
-      document.getElementById("tabTargets").className = isTargets
-        ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
-        : "px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border";
-      document.getElementById("tabInbox").className = !isTargets
-        ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
-        : "px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border";
+      ["targets", "inbox", "password"].forEach(t => {
+        document.getElementById("panel" + t.charAt(0).toUpperCase() + t.slice(1)).classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tab" + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.className = t === tab
+          ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
+          : "px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border";
+      });
     }
 
     async function loadUserData() {
@@ -225,7 +414,6 @@
     function renderTargets(targets) {
       const box = document.getElementById("panelTargets");
       box.innerHTML = "";
-
       targets.forEach(t => {
         const waUrl = buildWaUrl(t.no_wa, t.target_bisnis, currentUser.nama, currentUser.nama_bisnis);
         const card = document.createElement("div");
@@ -237,17 +425,11 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openReview('${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
-              class="px-3.5 py-2 rounded-xl text-sm bg-emerald-600 text-white hover:bg-emerald-700">
-              Review di Maps
-            </button>
+              class="px-3.5 py-2 rounded-xl text-sm bg-emerald-600 text-white hover:bg-emerald-700">Review di Maps</button>
             <button onclick="doneReview('${escJs(t.id_target)}')"
-              class="px-3 py-2 rounded-xl text-sm bg-slate-200 hover:bg-slate-300">
-              Sudah Selesai
-            </button>
+              class="px-3.5 py-2 rounded-xl text-sm bg-slate-200 hover:bg-slate-300">Sudah Selesai</button>
             ${t.no_wa ? `<a href="${waUrl}" target="_blank" rel="noopener"
-              class="px-3.5 py-2 rounded-xl text-sm bg-green-600 text-white hover:bg-green-700">
-              Chat WA Tujuan
-            </a>` : ""}
+              class="px-3.5 py-2 rounded-xl text-sm bg-green-600 text-white hover:bg-green-700">Chat WA Tujuan</a>` : ""}
           </div>
         `;
         box.appendChild(card);
@@ -257,18 +439,12 @@
     function renderInbox(list) {
       const pending = list.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
       document.getElementById("inboxCount").textContent = pending;
-
       const badge = document.getElementById("notifBadge");
-      if (pending > 0) {
-        badge.textContent = `${pending} Inbox Review`;
-        badge.classList.remove("hidden");
-      } else {
-        badge.classList.add("hidden");
-      }
+      badge.textContent = `${pending} Inbox Review`;
+      badge.classList.toggle("hidden", pending === 0);
 
       const box = document.getElementById("panelInbox");
       box.innerHTML = list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500">Belum ada review masuk.</div>';
-
       list.forEach(item => {
         const sudah = item.status_balas === "SUDAH_DIBALAS";
         const card = document.createElement("div");
@@ -282,13 +458,9 @@
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="replyMaps('${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
-              class="px-3.5 py-2 rounded-xl text-sm bg-blue-600 text-white hover:bg-blue-700">
-              Balas Review Maps
-            </button>
+              class="px-3.5 py-2 rounded-xl text-sm bg-blue-600 text-white hover:bg-blue-700">Balas Review Maps</button>
             ${!sudah ? `<button onclick="confirmReply('${escJs(item.id_review)}')"
-              class="px-3 py-2 rounded-xl text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
-              Tandai Dibalas
-            </button>` : ""}
+              class="px-3.5 py-2 rounded-xl text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200">Tandai Dibalas</button>` : ""}
           </div>
         `;
         box.appendChild(card);
@@ -309,13 +481,8 @@
     }
 
     async function doneReview(idTarget) {
-      const bukti = prompt("Opsional: tempel link bukti screenshot review (kosongkan jika tidak ada):") || "";
-      await postAction({
-        action: "confirmDone",
-        id_reviewer: currentUser.id_user,
-        id_target: idTarget,
-        url_bukti: bukti.trim()
-      });
+      const bukti = prompt("Opsional: tempel link bukti screenshot review:") || "";
+      await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti.trim() });
       setTimeout(loadUserData, 1000);
     }
 
@@ -332,10 +499,7 @@
     }
 
     async function confirmReply(idReviewAsal) {
-      await postAction({
-        action: "confirmReply",
-        id_review_asal: idReviewAsal
-      });
+      await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
       setTimeout(loadUserData, 1000);
     }
 
@@ -345,7 +509,6 @@
       if (data.status !== "success") return;
 
       document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
-
       const revBox = document.getElementById("adminReviewsList");
       revBox.innerHTML = "";
       (data.reviews || []).forEach(r => {
@@ -378,35 +541,18 @@
     }
 
     async function adminSetReview(idReview, action) {
-      await postAction({
-        action,
-        id_admin: currentAdmin.id_admin,
-        pin_admin: currentAdmin.pin_admin,
-        id_review: idReview
-      });
+      await postAction({ action, id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_review: idReview });
       setTimeout(loadAdminData, 1000);
     }
 
     async function adminToggleUser(idUser, statusAktif) {
-      await postAction({
-        action: "adminToggleUser",
-        id_admin: currentAdmin.id_admin,
-        pin_admin: currentAdmin.pin_admin,
-        id_user: idUser,
-        status_aktif: statusAktif
-      });
+      await postAction({ action: "adminToggleUser", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_user: idUser, status_aktif: statusAktif });
       setTimeout(loadAdminData, 1000);
     }
 
     async function toggleMaintenance() {
       const nextVal = document.getElementById("maintenanceStatus").textContent === "ON" ? "OFF" : "ON";
-      await postAction({
-        action: "adminUpdateSetting",
-        id_admin: currentAdmin.id_admin,
-        pin_admin: currentAdmin.pin_admin,
-        parameter: "MODE_MAINTENANCE",
-        nilai: nextVal
-      });
+      await postAction({ action: "adminUpdateSetting", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, parameter: "MODE_MAINTENANCE", nilai: nextVal });
       setTimeout(loadAdminData, 1000);
     }
 
