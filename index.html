@@ -346,10 +346,10 @@
                 <p class="text-xs text-slate-600">Untuk <b>operasional pemeliharaan server</b> portal tukar review.</p>
               </div>
               <div class="flex gap-2">
-                <a href="https://drive.google.com/file/d/1zYy_27M47FNGQEbsOLK2rnZO9YlPnEpw/view?usp=sharing" target="_blank" rel="noopener"
+                <button type="button" onclick="openDonationModal()"
                   class="flex-1 text-center px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
                   Info Donasi
-                </a>
+                </button>
                 <button type="button" data-confirm-key="opt2" onclick="confirmActivationWa(this, '2. Donasi Seikhlasnya untuk operasional pemeliharaan server', 'opt2')"
                   class="flex-1 px-3 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 transition">
                   Konfirmasi WA
@@ -545,6 +545,39 @@
     </div>
   </div>
 
+  <!-- Modal Info Donasi (Foto Langsung) -->
+  <div id="donationModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Operasional Server</div>
+          <h2 class="font-extrabold text-base text-slate-900">Info Donasi Seikhlasnya</h2>
+        </div>
+        <button type="button" onclick="closeDonationModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+
+      <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 flex flex-col items-center justify-center min-h-[240px]">
+        <img id="donationPhotoImg" alt="Info Donasi / QRIS" class="w-full max-h-[420px] object-contain rounded-xl hidden" />
+        <div id="donationPhotoFallback" class="text-center space-y-2 py-6 px-3">
+          <div id="donationPhotoStatus" class="text-xs font-medium text-slate-600">Memuat foto donasi...</div>
+          <a id="donationDriveFallbackLink" href="https://drive.google.com/file/d/1zYy_27M47FNGQEbsOLK2rnZO9YlPnEpw/view?usp=sharing"
+            target="_blank" rel="noopener"
+            class="hidden inline-block px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100">
+            Buka di Google Drive
+          </a>
+        </div>
+      </div>
+
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Setelah transfer/donasi, silakan tekan <b>Konfirmasi WA</b> dan lampirkan bukti screenshot agar akun segera diproses Admin.
+      </p>
+
+      <button type="button" onclick="closeDonationModal()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+        Tutup
+      </button>
+    </div>
+  </div>
+
   <!-- Modal Lupa Password -->
   <div id="forgotModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
@@ -589,6 +622,13 @@
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CONFIRM_COOLDOWN_MS = 10 * 60 * 1000;
     const AUTO_REFRESH_MS = 15 * 1000;
+
+    const DONATION_DRIVE_ID = "1zYy_27M47FNGQEbsOLK2rnZO9YlPnEpw";
+    const DONATION_IMAGE_CANDIDATES = [
+      `https://lh3.googleusercontent.com/d/${DONATION_DRIVE_ID}`,
+      `https://drive.google.com/thumbnail?id=${DONATION_DRIVE_ID}&sz=w1000`,
+      `https://drive.google.com/uc?export=view&id=${DONATION_DRIVE_ID}`
+    ];
 
     let currentUser = null;
     let currentAdmin = null;
@@ -1018,6 +1058,42 @@
     function closePasswordModal() { document.getElementById("passwordModal").classList.add("hidden"); }
     function openGuideModal() { document.getElementById("guideModal").classList.remove("hidden"); }
     function closeGuideModal() { document.getElementById("guideModal").classList.add("hidden"); }
+
+    function openDonationModal() {
+      const modal = document.getElementById("donationModal");
+      const img = document.getElementById("donationPhotoImg");
+      const fallback = document.getElementById("donationPhotoFallback");
+      const status = document.getElementById("donationPhotoStatus");
+      const driveLink = document.getElementById("donationDriveFallbackLink");
+      if (!modal || !img) return;
+
+      modal.classList.remove("hidden");
+      img.classList.add("hidden");
+      fallback.classList.remove("hidden");
+      driveLink.classList.add("hidden");
+      status.textContent = "Memuat foto donasi...";
+
+      let idx = 0;
+      const tryNext = () => {
+        if (idx >= DONATION_IMAGE_CANDIDATES.length) {
+          status.textContent = "Foto belum bisa tampil langsung (pastikan akses file Drive: Siapa saja yang memiliki link).";
+          driveLink.classList.remove("hidden");
+          return;
+        }
+        const url = DONATION_IMAGE_CANDIDATES[idx++];
+        img.onload = () => {
+          img.classList.remove("hidden");
+          fallback.classList.add("hidden");
+        };
+        img.onerror = tryNext;
+        img.src = url;
+      };
+      tryNext();
+    }
+
+    function closeDonationModal() {
+      document.getElementById("donationModal")?.classList.add("hidden");
+    }
 
     function openEditMapsModal() {
       if (!currentUser) return;
