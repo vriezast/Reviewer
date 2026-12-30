@@ -68,11 +68,10 @@
       <div id="panelAuthRegister" class="hidden space-y-3">
         <div class="grid sm:grid-cols-2 gap-3">
           <input id="regNama" type="text" placeholder="Nama Lengkap / Panggilan" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regGoogle" type="text" placeholder="Nama Akun Google (di Maps)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
           <input id="regWa" type="text" placeholder="No. WA (mis. 6281234567890)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regBisnis" type="text" placeholder="Nama Bisnis / Maps Anda" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regGoogle" type="text" placeholder="Nama Akun Google (di Maps)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
           <input id="regLink" type="url" placeholder="Link Review Maps (https://g.page/.../review)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)" class="border rounded-xl px-3.5 py-2.5 text-sm sm:col-span-2" />
         </div>
         <button onclick="registerUser()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700">
           Daftar Sekarang
@@ -385,14 +384,13 @@
       const payload = {
         action: "registerUser",
         nama: document.getElementById("regNama").value.trim(),
-        nama_akun_google: document.getElementById("regGoogle").value.trim(),
         no_wa: document.getElementById("regWa").value.trim(),
-        pin: document.getElementById("regPin").value.trim(),
-        nama_bisnis: document.getElementById("regBisnis").value.trim(),
-        link_review_maps: document.getElementById("regLink").value.trim()
+        nama_akun_google: document.getElementById("regGoogle").value.trim(),
+        link_review_maps: document.getElementById("regLink").value.trim(),
+        pin: document.getElementById("regPin").value.trim()
       };
-      if (!payload.nama || !payload.no_wa || !payload.pin || !payload.nama_bisnis) {
-        setAuthMessage("Lengkapi Nama, No. WA, PIN, dan Nama Bisnis.", "text-red-600");
+      if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.pin) {
+        setAuthMessage("Lengkapi Nama, No. WA, Nama Akun Google, dan PIN.", "text-red-600");
         return;
       }
 
