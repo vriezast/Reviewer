@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tukar Review Google Maps</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+  <div class="max-w-4xl mx-auto p-4 sm:p-6">
+    <!-- Header -->
+    <div class="bg-white rounded-2xl shadow-sm p-5 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-slate-900">Portal Tukar Review Maps</h1>
+        <p id="userInfo" class="text-sm text-slate-500">Login sebagai pengguna atau administrator.</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="notifBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+          0 Inbox Review
+        </span>
+        <button id="btnRefresh" onclick="refreshActive()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">
+          Refresh
+        </button>
+        <button id="btnLogout" onclick="location.reload()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-200 hover:bg-slate-300">
+          Keluar
+        </button>
+      </div>
+    </div>
+
+    <!-- Login Box -->
+    <div id="loginBox" class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
+      <div class="flex gap-2">
+        <button id="modeUserBtn" onclick="setLoginMode('user')" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white">
+          Login Pengguna
+        </button>
+        <button id="modeAdminBtn" onclick="setLoginMode('admin')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
+          Login Admin
+        </button>
+      </div>
+
+      <div id="userLoginForm" class="space-y-3">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="userIdInput" type="text" placeholder="ID User (mis. U001)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="userPinInput" type="password" placeholder="PIN" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button onclick="loginUser()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700">
+          Masuk Pengguna
+        </button>
+      </div>
+
+      <div id="adminLoginForm" class="hidden space-y-3">
+        <div class="grid sm:grid-cols-2 gap-3">
+          <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="adminPinInput" type="password" placeholder="PIN Admin" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+        </div>
+        <button onclick="loginAdmin()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-medium hover:bg-slate-800">
+          Masuk Admin
+        </button>
+      </div>
+
+      <p id="loginMsg" class="text-sm text-red-600"></p>
+    </div>
+
+    <!-- User Dashboard -->
+    <div id="userDashboard" class="hidden space-y-5">
+      <div id="saranBox" class="hidden bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl p-4 text-sm"></div>
+
+      <div class="flex flex-wrap gap-2">
+        <button id="tabTargets" onclick="switchUserTab('targets')" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white">
+          Target Review
+        </button>
+        <button id="tabInbox" onclick="switchUserTab('inbox')" class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border">
+          Inbox Review (<span id="inboxCount">0</span>)
+        </button>
+      </div>
+
+      <div id="panelTargets" class="space-y-3"></div>
+      <div id="panelInbox" class="hidden space-y-3"></div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="adminDashboard" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-sm">Maintenance Mode: <b id="maintenanceStatus">OFF</b></div>
+        <button onclick="toggleMaintenance()" class="px-4 py-2 rounded-xl text-sm bg-amber-600 text-white hover:bg-amber-700">
+          Toggle Maintenance
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm p-4 space-y-3">
+        <h2 class="font-semibold text-base">Moderasi Log Review</h2>
+        <div id="adminReviewsList" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm p-4 space-y-3">
+        <h2 class="font-semibold text-base">Status Pengguna</h2>
+        <div id="adminUsersList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwz3P7Ikue56nzNRK_Zk7EVzX0Jlu8WxrcES9q7SHjx3mXFK2XXX3n8a3auzkPo5SrzGw/exec";
+    let currentUser = null;
+    let currentAdmin = null;
+    let templateWa = "";
+    let activeUserTab = "targets";
+
+    function setLoginMode(mode) {
+      const isUser = mode === "user";
+      document.getElementById("userLoginForm").classList.toggle("hidden", !isUser);
+      document.getElementById("adminLoginForm").classList.toggle("hidden", isUser);
+      document.getElementById("modeUserBtn").className = isUser
+        ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
+        : "px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700";
+      document.getElementById("modeAdminBtn").className = !isUser
+        ? "px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white"
+        : "px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700";
+    }
+
+    function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
+      const cleanWa = String(noWa || "").replace(/\D/g, "");
+      const text = String(templateWa || "")
+        .replaceAll("{nama_maps_tujuan}", targetMaps || "")
+        .replaceAll("{nama_pemberi_review}", namaPemberi || "")
+        .replaceAll("{nama_pengguna_maps}", namaMapsPengguna || "");
+      return `https://wa.me/${cleanWa}?text=${encodeURIComponent(text)}`;
+    }
+
+    async function postAction(payload) {
+      await fetch(API_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+    }
+
+    async function loginUser() {
+      const id = document.getElementById("userIdInput").value.trim();
+      const pin = document.getElementById("userPinInput").value.trim();
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "Memeriksa...";
+
+      const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
+      const data = await res.json();
+      if (data.status !== "success") {
+        msg.textContent = data.message || "Login gagal";
+        return;
+      }
+
+      currentUser = data.user;
+      msg.textContent = "";
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("userDashboard").classList.remove("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+      document.getElementById("btnRefresh").classList.remove("hidden");
+      document.getElementById("userInfo").innerHTML =
+        `<b>${esc(currentUser.nama)}</b> · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
+
+      await loadUserData();
+    }
+
+    async function loginAdmin() {
+      const id = document.getElementById("adminIdInput").value.trim();
+      const pin = document.getElementById("adminPinInput").value.trim();
+      const msg = document.getElementById("loginMsg");
+      msg.textContent = "Memeriksa admin...";
+
+      const res = await fetch(`${API_URL}?action=adminLogin&id_user=${encodeURIComponent(id)}&pin=${encodeURIComponent(pin)}`);
+      const data = await res.json();
+      if (data.status !== "success") {
+        msg.textContent = data.message || "Login admin gagal";
+        return;
+      }
+
+      currentAdmin = { id_admin: id, pin_admin: pin, ...data.admin };
+      msg.textContent = "";
+      document.getElementById("loginBox").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      document.getElementById("btnLogout").classList.remove("hidden");
+      document.getElementById("btnRefresh").classList.remove("hidden");
+      document.getElementById("userInfo").innerHTML = `Admin: <b>${esc(currentAdmin.nama_admin)}</b> (${esc(currentAdmin.role)})`;
+
+      await loadAdminData();
+    }
+
+    function refreshActive() {
+      if (currentUser) loadUserData();
+      if (currentAdmin) loadAdminData();
+    }
+
+    function switchUserTab(tab) {
+      activeUserTab = tab;
+      const isTargets = tab === "targets";
+      document.getElementById("panelTargets").classList.toggle("hidden", !isTargets);
+      document.getElementById("panelInbox").classList.toggle("hidden", isTargets);
+      document.getElementById("tabTargets").className = isTargets
+        ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
+        : "px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border";
+      document.getElementById("tabInbox").className = !isTargets
+        ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
+        : "px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border";
+    }
+
+    async function loadUserData() {
+      const [tRes, iRes] = await Promise.all([
+        fetch(`${API_URL}?action=getTargets&id_user=${encodeURIComponent(currentUser.id_user)}`),
+        fetch(`${API_URL}?action=getIncoming&id_user=${encodeURIComponent(currentUser.id_user)}`)
+      ]);
+      const tData = await tRes.json();
+      const iData = await iRes.json();
+
+      templateWa = tData.template_wa || "";
+      const saranBox = document.getElementById("saranBox");
+      if (tData.template_saran) {
+        saranBox.textContent = "Panduan: " + tData.template_saran;
+        saranBox.classList.remove("hidden");
+      }
+
+      renderTargets(tData.targets || []);
+      renderInbox(iData.incoming || []);
+    }
+
+    function renderTargets(targets) {
+      const box = document.getElementById("panelTargets");
+      box.innerHTML = "";
+
+      targets.forEach(t => {
+        const waUrl = buildWaUrl(t.no_wa, t.target_bisnis, currentUser.nama, currentUser.nama_bisnis);
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3";
+        card.innerHTML = `
+          <div>
+            <div class="font-semibold">${esc(t.target_bisnis)}</div>
+            <div class="text-xs text-slate-500">Pemilik: ${esc(t.nama_pemilik)} · Status: <b>${esc(t.status_review)}</b></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="openReview('${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
+              class="px-3.5 py-2 rounded-xl text-sm bg-emerald-600 text-white hover:bg-emerald-700">
+              Review di Maps
+            </button>
+            <button onclick="doneReview('${escJs(t.id_target)}')"
+              class="px-3 py-2 rounded-xl text-sm bg-slate-200 hover:bg-slate-300">
+              Sudah Selesai
+            </button>
+            ${t.no_wa ? `<a href="${waUrl}" target="_blank" rel="noopener"
+              class="px-3.5 py-2 rounded-xl text-sm bg-green-600 text-white hover:bg-green-700">
+              Chat WA Tujuan
+            </a>` : ""}
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    function renderInbox(list) {
+      const pending = list.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
+      document.getElementById("inboxCount").textContent = pending;
+
+      const badge = document.getElementById("notifBadge");
+      if (pending > 0) {
+        badge.textContent = `${pending} Inbox Review`;
+        badge.classList.remove("hidden");
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      const box = document.getElementById("panelInbox");
+      box.innerHTML = list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500">Belum ada review masuk.</div>';
+
+      list.forEach(item => {
+        const sudah = item.status_balas === "SUDAH_DIBALAS";
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 border-l-4 " +
+          (sudah ? "border-emerald-500" : "border-amber-500");
+        card.innerHTML = `
+          <div>
+            <div class="font-semibold">${esc(item.nama_reviewer)} <span class="text-xs font-normal text-slate-500">(${esc(item.nama_akun_google)})</span></div>
+            <div class="text-xs text-slate-600">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Review: <b>${esc(item.status_review)}</b></div>
+            <div class="text-xs mt-1">Balasan: <b class="${sudah ? "text-emerald-700" : "text-amber-700"}">${esc(item.status_balas)}</b></div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="replyMaps('${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
+              class="px-3.5 py-2 rounded-xl text-sm bg-blue-600 text-white hover:bg-blue-700">
+              Balas Review Maps
+            </button>
+            ${!sudah ? `<button onclick="confirmReply('${escJs(item.id_review)}')"
+              class="px-3 py-2 rounded-xl text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200">
+              Tandai Dibalas
+            </button>` : ""}
+          </div>
+        `;
+        box.appendChild(card);
+      });
+    }
+
+    async function openReview(idTarget, targetBisnis, link) {
+      await postAction({
+        action: "logClick",
+        id_reviewer: currentUser.id_user,
+        nama_reviewer: currentUser.nama,
+        nama_akun_google: currentUser.nama_akun_google,
+        id_target: idTarget,
+        target_bisnis: targetBisnis
+      });
+      if (link) window.open(link, "_blank", "noopener");
+      setTimeout(loadUserData, 1200);
+    }
+
+    async function doneReview(idTarget) {
+      const bukti = prompt("Opsional: tempel link bukti screenshot review (kosongkan jika tidak ada):") || "";
+      await postAction({
+        action: "confirmDone",
+        id_reviewer: currentUser.id_user,
+        id_target: idTarget,
+        url_bukti: bukti.trim()
+      });
+      setTimeout(loadUserData, 1000);
+    }
+
+    async function replyMaps(idReviewAsal, idReviewer, linkReviewer) {
+      await postAction({
+        action: "logReplyClick",
+        id_review_asal: idReviewAsal,
+        id_owner: currentUser.id_user,
+        id_penerima_balas: idReviewer,
+        link_maps_digunakan: linkReviewer
+      });
+      if (linkReviewer) window.open(linkReviewer, "_blank", "noopener");
+      setTimeout(loadUserData, 1200);
+    }
+
+    async function confirmReply(idReviewAsal) {
+      await postAction({
+        action: "confirmReply",
+        id_review_asal: idReviewAsal
+      });
+      setTimeout(loadUserData, 1000);
+    }
+
+    async function loadAdminData() {
+      const res = await fetch(`${API_URL}?action=getAdminData&id_user=${encodeURIComponent(currentAdmin.id_admin)}&pin=${encodeURIComponent(currentAdmin.pin_admin)}`);
+      const data = await res.json();
+      if (data.status !== "success") return;
+
+      document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
+
+      const revBox = document.getElementById("adminReviewsList");
+      revBox.innerHTML = "";
+      (data.reviews || []).forEach(r => {
+        const row = document.createElement("div");
+        row.className = "border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+        row.innerHTML = `
+          <div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
+          <div class="flex gap-2">
+            <button onclick="adminSetReview('${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white">Verifikasi</button>
+            <button onclick="adminSetReview('${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white">Tolak</button>
+          </div>
+        `;
+        revBox.appendChild(row);
+      });
+
+      const usrBox = document.getElementById("adminUsersList");
+      usrBox.innerHTML = "";
+      (data.users || []).forEach(u => {
+        const row = document.createElement("div");
+        row.className = "border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+        row.innerHTML = `
+          <div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} (${esc(u.nama_bisnis)}) · <b>${esc(u.status_aktif)}</b></div>
+          <div class="flex gap-2">
+            <button onclick="adminToggleUser('${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Aktifkan</button>
+            <button onclick="adminToggleUser('${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">Blokir</button>
+          </div>
+        `;
+        usrBox.appendChild(row);
+      });
+    }
+
+    async function adminSetReview(idReview, action) {
+      await postAction({
+        action,
+        id_admin: currentAdmin.id_admin,
+        pin_admin: currentAdmin.pin_admin,
+        id_review: idReview
+      });
+      setTimeout(loadAdminData, 1000);
+    }
+
+    async function adminToggleUser(idUser, statusAktif) {
+      await postAction({
+        action: "adminToggleUser",
+        id_admin: currentAdmin.id_admin,
+        pin_admin: currentAdmin.pin_admin,
+        id_user: idUser,
+        status_aktif: statusAktif
+      });
+      setTimeout(loadAdminData, 1000);
+    }
+
+    async function toggleMaintenance() {
+      const nextVal = document.getElementById("maintenanceStatus").textContent === "ON" ? "OFF" : "ON";
+      await postAction({
+        action: "adminUpdateSetting",
+        id_admin: currentAdmin.id_admin,
+        pin_admin: currentAdmin.pin_admin,
+        parameter: "MODE_MAINTENANCE",
+        nilai: nextVal
+      });
+      setTimeout(loadAdminData, 1000);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+    function escJs(s) {
+      return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
