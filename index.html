@@ -21,7 +21,7 @@
         <button id="btnRefresh" onclick="refreshActive()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">
           Refresh
         </button>
-        <button id="btnLogout" onclick="location.reload()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-200 hover:bg-slate-300">
+        <button id="btnLogout" onclick="logout()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-200 hover:bg-slate-300">
           Keluar
         </button>
         <!-- Lambang Kunci Admin: hanya muncul di layar depan -->
@@ -228,10 +228,71 @@
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwz3P7Ikue56nzNRK_Zk7EVzX0Jlu8WxrcES9q7SHjx3mXFK2XXX3n8a3auzkPo5SrzGw/exec";
 
+    const SESSION_USER_KEY = "tukar_review_user_session";
+    const SESSION_ADMIN_KEY = "tukar_review_admin_session";
+    const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
+
     let currentUser = null;
     let currentAdmin = null;
     let templateWa = "";
     let forgotVerified = false;
+
+    // -------------------- SESI (TAHAN REFRESH) --------------------
+    function saveSession(key, payload) {
+      localStorage.setItem(key, JSON.stringify({ savedAt: Date.now(), data: payload }));
+    }
+
+    function loadSession(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.savedAt || Date.now() - parsed.savedAt > SESSION_TTL_MS) {
+          localStorage.removeItem(key);
+          return null;
+        }
+        return parsed.data;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function clearSessions() {
+      localStorage.removeItem(SESSION_USER_KEY);
+      localStorage.removeItem(SESSION_ADMIN_KEY);
+    }
+
+    function logout() {
+      clearSessions();
+      currentUser = null;
+      currentAdmin = null;
+      location.reload();
+    }
+
+    function enterUserDashboard(user) {
+      currentUser = user;
+      setAdminKeyVisible(false);
+      document.getElementById("authBox").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.add("hidden");
+      document.getElementById("userDashboard").classList.remove("hidden");
+      toggleSessionButtons(true);
+      document.getElementById("userInfo").innerHTML =
+        `<b>${esc(currentUser.nama)}</b> · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
+      renderMyMapsCard(currentUser);
+      loadUserData();
+    }
+
+    function enterAdminDashboard(admin) {
+      currentAdmin = admin;
+      setAdminKeyVisible(false);
+      document.getElementById("authBox").classList.add("hidden");
+      document.getElementById("userDashboard").classList.add("hidden");
+      document.getElementById("adminDashboard").classList.remove("hidden");
+      toggleSessionButtons(true);
+      document.getElementById("userInfo").innerHTML =
+        `Admin: <b>${esc(currentAdmin.nama_admin)}</b> (${esc(currentAdmin.role)})`;
+      loadAdminData();
+    }
 
     // -------------------- MODAL & TAB --------------------
     function openAdminModal() {
@@ -367,17 +428,9 @@
         return;
       }
 
-      currentUser = data.user;
       setAuthMessage("", "text-slate-700");
-      setAdminKeyVisible(false);
-      document.getElementById("authBox").classList.add("hidden");
-      document.getElementById("userDashboard").classList.remove("hidden");
-      toggleSessionButtons(true);
-      document.getElementById("userInfo").innerHTML =
-        `<b>${esc(currentUser.nama)}</b> · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
-
-      renderMyMapsCard(currentUser);
-      await loadUserData();
+      saveSession(SESSION_USER_KEY, data.user);
+      enterUserDashboard(data.user);
     }
 
     async function registerUser() {
@@ -498,6 +551,11 @@
       const tData = await tRes.json();
       const iData = await iRes.json();
 
+      if (tData.status !== "success") {
+        logout();
+        return;
+      }
+
       templateWa = tData.template_wa || "";
       const saranBox = document.getElementById("saranBox");
       if (tData.template_saran) {
@@ -615,16 +673,10 @@
         return;
       }
 
-      currentAdmin = { id_admin: id, pin_admin: pin, ...data.admin };
+      const adminSession = { id_admin: id, pin_admin: pin, ...data.admin };
+      saveSession(SESSION_ADMIN_KEY, adminSession);
       closeAdminModal();
-      setAdminKeyVisible(false);
-      document.getElementById("authBox").classList.add("hidden");
-      document.getElementById("userDashboard").classList.add("hidden");
-      document.getElementById("adminDashboard").classList.remove("hidden");
-      toggleSessionButtons(true);
-      document.getElementById("userInfo").innerHTML = `Admin: <b>${esc(currentAdmin.nama_admin)}</b> (${esc(currentAdmin.role)})`;
-
-      await loadAdminData();
+      enterAdminDashboard(adminSession);
     }
 
     async function loadAdminData() {
@@ -632,7 +684,10 @@
         `${API_URL}?action=getAdminData&id_user=${encodeURIComponent(currentAdmin.id_admin)}&pin=${encodeURIComponent(currentAdmin.pin_admin)}`
       );
       const data = await res.json();
-      if (data.status !== "success") return;
+      if (data.status !== "success") {
+        logout();
+        return;
+      }
 
       document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
 
@@ -736,6 +791,18 @@
     function escJs(s) {
       return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
     }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      const savedAdmin = loadSession(SESSION_ADMIN_KEY);
+      if (savedAdmin && savedAdmin.id_admin && savedAdmin.pin_admin) {
+        enterAdminDashboard(savedAdmin);
+        return;
+      }
+      const savedUser = loadSession(SESSION_USER_KEY);
+      if (savedUser && savedUser.id_user) {
+        enterUserDashboard(savedUser);
+      }
+    });
   </script>
 </body>
 </html>
