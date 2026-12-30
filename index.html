@@ -5,28 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Tukar Review Google Maps</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 0% 0%, rgba(16, 185, 129, 0.14), transparent 36%),
+        radial-gradient(circle at 100% 10%, rgba(59, 130, 246, 0.16), transparent 40%),
+        radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.12), transparent 45%),
+        #f1f5f9;
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
-  <div class="max-w-4xl mx-auto p-4 sm:p-6">
+<body class="text-slate-800 min-h-screen">
+  <div class="max-w-5xl mx-auto p-4 sm:p-6">
     <!-- Header -->
-    <header class="bg-white rounded-2xl shadow-sm p-5 mb-5 flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <h1 class="text-xl font-bold text-slate-900">Portal Tukar Review Maps</h1>
-        <p id="userInfo" class="text-sm text-slate-500">Login sebagai pengguna untuk mulai tukar review.</p>
+    <header class="bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 text-white rounded-3xl shadow-lg shadow-blue-900/10 p-5 sm:p-6 mb-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide backdrop-blur-sm">
+          <span>★</span> Komunitas Maps Positif
+        </div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Portal Tukar Review Maps</h1>
+        <p id="userInfo" class="text-xs sm:text-sm text-blue-50/95">Login sebagai pengguna untuk mulai tukar review.</p>
       </div>
       <div class="flex items-center gap-2">
-        <span id="notifBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+        <span id="notifBadge" class="hidden px-3 py-1.5 rounded-full text-xs font-bold bg-amber-300 text-amber-950 shadow-sm">
           0 Inbox Review
         </span>
-        <button id="btnRefresh" onclick="refreshActive()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">
+        <button id="btnRefresh" onclick="refreshActive()" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-white/15 hover:bg-white/25 backdrop-blur-sm transition">
           Refresh
         </button>
-        <button id="btnLogout" onclick="logout()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-200 hover:bg-slate-300">
+        <button id="btnLogout" onclick="logout()" class="hidden px-3.5 py-1.5 rounded-xl text-sm font-semibold bg-rose-500 hover:bg-rose-600 text-white shadow-sm transition">
           Keluar
         </button>
         <!-- Lambang Kunci Admin: hanya muncul di layar depan -->
         <button id="btnAdminKey" onclick="openAdminModal()" title="Login Admin" aria-label="Login Admin"
-          class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white transition">
+          class="p-2.5 rounded-xl bg-white/15 border border-white/25 text-white hover:bg-slate-950/70 transition backdrop-blur-sm">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
           </svg>
@@ -35,45 +51,52 @@
     </header>
 
     <!-- Auth Box -->
-    <section id="authBox" class="bg-white rounded-2xl shadow-sm p-6 space-y-5">
-      <div class="flex flex-wrap gap-2 border-b pb-3">
-        <button id="tabAuthLogin" onclick="switchAuthTab('login')" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white">
+    <section id="authBox" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-6 sm:p-7 space-y-5">
+      <div class="flex flex-wrap gap-2 border-b border-slate-100 pb-4">
+        <button id="tabAuthLogin" onclick="switchAuthTab('login')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm">
           Masuk
         </button>
-        <button id="tabAuthRegister" onclick="switchAuthTab('register')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
+        <button id="tabAuthRegister" onclick="switchAuthTab('register')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           Daftar
         </button>
-        <button id="tabAuthVerify" onclick="switchAuthTab('verify')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700">
+        <button id="tabAuthVerify" onclick="switchAuthTab('verify')" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
           Verifikasi Akun
         </button>
       </div>
 
       <!-- Masuk -->
-      <div id="panelAuthLogin" class="space-y-3">
+      <div id="panelAuthLogin" class="space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="loginIdOrWa" type="text" placeholder="ID User (mis. U001) atau No. WA" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="loginPin" type="password" placeholder="Password / PIN" class="border rounded-xl px-3.5 py-2.5 text-sm" />
+          <input id="loginIdOrWa" type="text" placeholder="ID User (mis. U001) atau No. WA"
+            class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <input id="loginPin" type="password" placeholder="Password / PIN"
+            class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
         </div>
-        <div class="flex flex-wrap items-center gap-3">
-          <button onclick="loginUser()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white font-medium hover:bg-blue-700">
+        <div class="flex flex-wrap items-center gap-4">
+          <button onclick="loginUser()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
             Masuk Akun
           </button>
-          <button type="button" onclick="openForgotModal()" class="text-sm font-medium text-amber-700 hover:underline">
+          <button type="button" onclick="openForgotModal()" class="text-sm font-semibold text-amber-600 hover:text-amber-700 hover:underline">
             Lupa Password?
           </button>
         </div>
       </div>
 
       <!-- Daftar -->
-      <div id="panelAuthRegister" class="hidden space-y-3">
+      <div id="panelAuthRegister" class="hidden space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="regNama" type="text" placeholder="Nama Lengkap / Panggilan" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regWa" type="text" placeholder="No. WA (mis. 6281234567890)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regGoogle" type="text" placeholder="Nama Akun Google (di Maps)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regLink" type="url" placeholder="Link Review Maps (https://g.page/.../review)" class="border rounded-xl px-3.5 py-2.5 text-sm" />
-          <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)" class="border rounded-xl px-3.5 py-2.5 text-sm sm:col-span-2" />
+          <input id="regNama" type="text" placeholder="Nama Lengkap / Panggilan"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <input id="regWa" type="text" placeholder="No. WA (mis. 6281234567890)"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <input id="regGoogle" type="text" placeholder="Nama Akun Google (di Maps)"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <input id="regLink" type="url" placeholder="Link Review Maps (https://g.page/.../review)"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <input id="regPin" type="password" placeholder="Buat Password / PIN (min. 4 digit)"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60 sm:col-span-2" />
         </div>
-        <button onclick="registerUser()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-medium hover:bg-emerald-700">
+        <button onclick="registerUser()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-semibold hover:opacity-95 shadow-sm transition">
           Daftar Sekarang
         </button>
       </div>
@@ -82,8 +105,9 @@
       <div id="panelAuthVerify" class="hidden space-y-3">
         <p class="text-sm text-slate-600">Cek apakah nomor telepon / username / ID User sudah terdaftar dan aktif di database.</p>
         <div class="flex flex-wrap gap-3">
-          <input id="verifyInput" type="text" placeholder="Masukkan No. WA / ID User / Nama" class="flex-1 min-w-[220px] border rounded-xl px-3.5 py-2.5 text-sm" />
-          <button onclick="verifyAccount()" class="px-5 py-2.5 rounded-xl bg-slate-800 text-white font-medium hover:bg-slate-900">
+          <input id="verifyInput" type="text" placeholder="Masukkan No. WA / ID User / Nama"
+            class="flex-1 min-w-[220px] border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+          <button onclick="verifyAccount()" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
             Cek & Verifikasi
           </button>
         </div>
@@ -95,60 +119,65 @@
     <!-- User Dashboard -->
     <section id="userDashboard" class="hidden space-y-5">
       <!-- Kartu Link Maps Terdaftar + Foto Profil Pengguna -->
-      <div id="myMapsCard" class="bg-white rounded-2xl shadow-sm p-4 sm:p-5 grid sm:grid-cols-3 gap-4 items-center">
-        <div class="sm:col-span-2 space-y-2">
-          <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">Link Maps Terdaftar</div>
-          <div id="myMapsBusiness" class="font-semibold text-slate-900">-</div>
-          <div id="myMapsUrlText" class="text-xs text-blue-700 break-all bg-slate-50 border rounded-xl px-3 py-2">-</div>
+      <div id="myMapsCard" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-6 grid sm:grid-cols-3 gap-5 items-center">
+        <div class="sm:col-span-2 space-y-2.5">
+          <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full">
+            Link Maps Terdaftar
+          </div>
+          <div id="myMapsBusiness" class="text-lg font-extrabold text-slate-900">-</div>
+          <div id="myMapsUrlText" class="text-xs text-blue-700 break-all bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-100 rounded-xl px-3.5 py-2.5">-</div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
             <a id="myMapsOpenBtn" href="#" target="_blank" rel="noopener"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700">
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">
               Buka Link Maps
             </a>
             <button type="button" onclick="copyMyMapsLink()"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-200 hover:bg-slate-300">
+              class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
               Salin Link
             </button>
-            <span id="photoStatusText" class="text-[11px] text-slate-500"></span>
+            <span id="photoStatusText" class="text-xs font-medium text-emerald-700"></span>
           </div>
         </div>
 
         <!-- Foto Profil Pengguna (Upload / Edit / Hapus Auto-Kompres) -->
-        <div class="rounded-xl overflow-hidden border bg-slate-100 h-36 relative flex items-center justify-center group">
+        <div class="rounded-2xl overflow-hidden border-2 border-indigo-100 bg-slate-100 h-40 relative flex items-center justify-center group shadow-inner">
           <img id="userProfilePhoto" alt="Foto Profil Pengguna" class="hidden w-full h-full object-cover" />
-          <div id="userProfileFallback" class="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-slate-800 to-slate-600 text-white">
-            <div id="userProfileInitials" class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-300/50 flex items-center justify-center text-lg font-bold text-emerald-200 mb-1.5">
+          <div id="userProfileFallback" class="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-indigo-700 via-blue-600 to-emerald-500 text-white">
+            <div id="userProfileInitials" class="w-12 h-12 rounded-full bg-white/20 border border-white/40 flex items-center justify-center text-lg font-extrabold text-white mb-1.5">
               U
             </div>
-            <div class="text-xs font-semibold">Profil Pengguna</div>
-            <div id="userProfileNameLabel" class="text-[11px] text-slate-200 truncate max-w-full mt-0.5">-</div>
+            <div class="text-xs font-bold">Profil Pengguna</div>
+            <div id="userProfileNameLabel" class="text-[11px] text-blue-50 truncate max-w-full mt-0.5">-</div>
           </div>
 
           <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
 
           <div class="absolute bottom-2 inset-x-2 flex items-center justify-center gap-1.5">
             <button type="button" onclick="document.getElementById('profilePhotoInput').click()"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-slate-900/80 text-white hover:bg-slate-900">
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900/80 text-white hover:bg-slate-950 backdrop-blur-sm transition">
               Upload / Edit
             </button>
             <button id="btnRemovePhoto" type="button" onclick="removeProfilePhoto()"
-              class="hidden px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-600/90 text-white hover:bg-rose-700">
+              class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-600/90 text-white hover:bg-rose-700 transition">
               Hapus
             </button>
           </div>
         </div>
       </div>
 
-      <div id="saranBox" class="hidden bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl p-4 text-sm"></div>
+      <div id="saranBox" class="hidden bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 text-sky-950 rounded-2xl p-4 text-sm font-medium shadow-sm"></div>
 
       <div class="flex flex-wrap gap-2">
-        <button id="tabTargets" onclick="switchUserTab('targets')" class="px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white">
+        <button id="tabTargets" onclick="switchUserTab('targets')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm">
           Target Review
         </button>
-        <button id="tabInbox" onclick="switchUserTab('inbox')" class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border">
+        <button id="tabInbox" onclick="switchUserTab('inbox')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
           Inbox Review (<span id="inboxCount">0</span>)
         </button>
-        <button id="tabPassword" onclick="switchUserTab('password')" class="px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border">
+        <button id="tabChat" onclick="switchUserTab('chat')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
+          Chat (<span id="chatUnreadCount">0</span>)
+        </button>
+        <button id="tabPassword" onclick="switchUserTab('password')" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50">
           Ganti Password / PIN
         </button>
       </div>
@@ -156,13 +185,46 @@
       <div id="panelTargets" class="space-y-3"></div>
       <div id="panelInbox" class="hidden space-y-3"></div>
 
+      <!-- Panel Chat Antar Pengguna -->
+      <div id="panelChat" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 grid md:grid-cols-3 gap-4 min-h-[430px]">
+        <div class="border-r border-slate-100 md:pr-4 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Percakapan</div>
+          <div id="chatPartnerList" class="space-y-1.5 max-h-[360px] overflow-y-auto"></div>
+        </div>
+
+        <div class="md:col-span-2 flex flex-col justify-between gap-3">
+          <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
+            <div>
+              <div id="chatActiveTitle" class="font-bold text-slate-900">Pilih partner tukar review</div>
+              <div id="chatActiveSub" class="text-xs text-slate-500">Klik tombol Chat di Target Review atau Inbox Review.</div>
+            </div>
+            <button type="button" onclick="loadChatThread()" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+              Muat Ulang
+            </button>
+          </div>
+
+          <div id="chatMessagesBox" class="flex-1 max-h-[290px] overflow-y-auto space-y-2.5 bg-slate-50/90 rounded-2xl p-3.5 border border-slate-200/70">
+            <div class="text-xs text-slate-400 text-center py-8">Belum ada pesan dipilih.</div>
+          </div>
+
+          <form onsubmit="sendChatMessage(event)" class="flex gap-2">
+            <input id="chatInput" type="text" maxlength="1000" placeholder="Tulis pesan koordinasi review (mis. sudah bintang 5, an. Budi)..."
+              class="flex-1 border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-white" disabled />
+            <button id="btnSendChat" type="submit" disabled
+              class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white hover:opacity-95 disabled:opacity-40 shadow-sm transition">
+              Kirim
+            </button>
+          </form>
+        </div>
+      </div>
+
       <!-- Ganti Password / PIN -->
-      <div id="panelPassword" class="hidden bg-white rounded-2xl p-6 shadow-sm space-y-3 max-w-lg">
-        <h2 class="font-semibold text-base">Ganti Password / PIN Akun</h2>
-        <input id="oldPinInput" type="password" placeholder="PIN / Password Lama" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="newPinInput" type="password" placeholder="PIN / Password Baru" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        <input id="confirmPinInput" type="password" placeholder="Ulangi PIN / Password Baru" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-        <button onclick="changePin()" class="px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700">
+      <div id="panelPassword" class="hidden bg-white/95 backdrop-blur rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-3 max-w-lg">
+        <h2 class="font-bold text-base text-slate-900">Ganti Password / PIN Akun</h2>
+        <input id="oldPinInput" type="password" placeholder="PIN / Password Lama" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="newPinInput" type="password" placeholder="PIN / Password Baru" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="confirmPinInput" type="password" placeholder="Ulangi PIN / Password Baru" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <button onclick="changePin()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 shadow-sm">
           Simpan PIN Baru
         </button>
         <p id="changePinMsg" class="text-sm text-slate-700"></p>
@@ -171,53 +233,53 @@
 
     <!-- Admin Dashboard -->
     <section id="adminDashboard" class="hidden space-y-5">
-      <div class="bg-white rounded-2xl shadow-sm p-4 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-sm">Maintenance Mode: <b id="maintenanceStatus">OFF</b></div>
-        <button onclick="toggleMaintenance()" class="px-4 py-2 rounded-xl text-sm bg-amber-600 text-white hover:bg-amber-700">
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-sm font-medium">Maintenance Mode: <span id="maintenanceStatus" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">OFF</span></div>
+        <button onclick="toggleMaintenance()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">
           Toggle Maintenance
         </button>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm p-4 space-y-3">
-        <h2 class="font-semibold text-base">Permintaan Reset Password / PIN</h2>
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">Permintaan Reset Password / PIN</h2>
         <div id="adminResetList" class="space-y-2"></div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm p-4 space-y-3">
-        <h2 class="font-semibold text-base">Moderasi Log Review</h2>
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">Moderasi Log Review</h2>
         <div id="adminReviewsList" class="space-y-2"></div>
       </div>
 
-      <div class="bg-white rounded-2xl shadow-sm p-4 space-y-3">
-        <h2 class="font-semibold text-base">Status Pengguna</h2>
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">Status Pengguna</h2>
         <div id="adminUsersList" class="space-y-2"></div>
       </div>
     </section>
   </div>
 
   <!-- Modal Lupa Password (Verifikasi -> Kirim ke Admin) -->
-  <div id="forgotModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-lg w-full max-w-md p-6 space-y-4">
+  <div id="forgotModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="font-semibold text-base">Lupa Password — Verifikasi Akun</h2>
-        <button onclick="closeForgotModal()" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+        <h2 class="font-bold text-base text-slate-900">Lupa Password — Verifikasi Akun</h2>
+        <button onclick="closeForgotModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
       <p class="text-xs text-slate-500">
         Pastikan Username/ID User dan Nomor WhatsApp sesuai agar permintaan reset dapat dikirim ke Admin.
       </p>
-      <input id="fpUsername" type="text" placeholder="Username / ID User (mis. U001 atau Mas Budi)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      <input id="fpWa" type="text" placeholder="Nomor WhatsApp terdaftar (628...)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      <input id="fpNote" type="text" placeholder="Catatan untuk admin (opsional)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
+      <input id="fpUsername" type="text" placeholder="Username / ID User (mis. U001 atau Mas Budi)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpWa" type="text" placeholder="Nomor WhatsApp terdaftar (628...)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpNote" type="text" placeholder="Catatan untuk admin (opsional)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
 
       <div id="fpVerifyBox" class="hidden rounded-xl p-3 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
-      <p id="fpMsg" class="text-sm text-red-600"></p>
+      <p id="fpMsg" class="text-sm text-rose-600"></p>
 
       <div class="flex gap-2">
-        <button onclick="checkForgotEligibility()" class="flex-1 py-2.5 rounded-xl bg-slate-800 text-white text-sm font-medium hover:bg-slate-900">
+        <button onclick="checkForgotEligibility()" class="flex-1 py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
           Verifikasi Akun
         </button>
         <button id="btnSendResetToAdmin" onclick="sendResetToAdmin()" disabled
-          class="flex-1 py-2.5 rounded-xl bg-amber-600 text-white text-sm font-medium disabled:opacity-40 hover:bg-amber-700">
+          class="flex-1 py-2.5 rounded-xl bg-amber-500 text-white text-sm font-semibold disabled:opacity-40 hover:bg-amber-600">
           Kirim ke Admin
         </button>
       </div>
@@ -225,18 +287,18 @@
   </div>
 
   <!-- Modal Kunci Admin -->
-  <div id="adminModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-2xl shadow-lg w-full max-w-sm p-6 space-y-4">
+  <div id="adminModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h2 class="font-semibold text-base">Login Administrator</h2>
-        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 text-lg">&times;</button>
+        <h2 class="font-bold text-base text-slate-900">Login Administrator</h2>
+        <button onclick="closeAdminModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
-      <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      <input id="adminPinInput" type="password" placeholder="PIN Admin" class="w-full border rounded-xl px-3.5 py-2.5 text-sm" />
-      <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-medium hover:bg-slate-800">
+      <input id="adminIdInput" type="text" placeholder="ID Admin (mis. ADM01)" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="adminPinInput" type="password" placeholder="PIN Admin" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <button onclick="loginAdmin()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-slate-900 to-indigo-900 text-white text-sm font-semibold hover:opacity-95">
         Masuk Admin
       </button>
-      <p id="adminModalMsg" class="text-sm text-red-600"></p>
+      <p id="adminModalMsg" class="text-sm text-rose-600"></p>
     </div>
   </div>
 
@@ -251,6 +313,9 @@
     let currentAdmin = null;
     let templateWa = "";
     let forgotVerified = false;
+    let activeChatPartner = null;
+    let chatConversations = [];
+    let chatPollingTimer = null;
 
     // -------------------- SESI (TAHAN REFRESH) --------------------
     function saveSession(key, payload) {
@@ -278,6 +343,7 @@
     }
 
     function logout() {
+      stopChatPolling();
       clearSessions();
       currentUser = null;
       currentAdmin = null;
@@ -336,20 +402,26 @@
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById("panelAuth" + cap).classList.toggle("hidden", t !== tab);
         document.getElementById("tabAuth" + cap).className = t === tab
-          ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
-          : "px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 text-slate-700";
+          ? "px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+          : "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
       });
       setAuthMessage("", "text-slate-700");
     }
 
     function switchUserTab(tab) {
-      ["targets", "inbox", "password"].forEach(t => {
+      ["targets", "inbox", "chat", "password"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById("panel" + cap).classList.toggle("hidden", t !== tab);
         document.getElementById("tab" + cap).className = t === tab
-          ? "px-4 py-2 rounded-xl text-sm font-medium bg-blue-600 text-white"
-          : "px-4 py-2 rounded-xl text-sm font-medium bg-white text-slate-700 border";
+          ? "px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+          : "px-4 py-2.5 rounded-xl text-sm font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-50";
       });
+      if (tab === "chat") {
+        loadChatThread();
+        startChatPolling();
+      } else {
+        stopChatPolling();
+      }
     }
 
     function setAuthMessage(text, cls) {
@@ -511,6 +583,134 @@
       if (statusEl) statusEl.textContent = "Foto dihapus";
     }
 
+    // -------------------- CHAT ANTAR PENGGUNA --------------------
+    function startChatPolling() {
+      stopChatPolling();
+      chatPollingTimer = setInterval(() => {
+        if (currentUser && !document.getElementById("panelChat").classList.contains("hidden")) {
+          loadChatThread(true);
+        }
+      }, 8000);
+    }
+
+    function stopChatPolling() {
+      if (chatPollingTimer) {
+        clearInterval(chatPollingTimer);
+        chatPollingTimer = null;
+      }
+    }
+
+    function openChatWith(partnerId, partnerNama, partnerBisnis, idReview = "") {
+      if (!partnerId) return;
+      activeChatPartner = {
+        partner_id: partnerId,
+        partner_nama: partnerNama || partnerId,
+        partner_bisnis: partnerBisnis || "",
+        id_review: idReview || ""
+      };
+      switchUserTab("chat");
+      loadChatThread();
+    }
+
+    async function loadChatThread(silent = false) {
+      if (!currentUser) return;
+      const partnerId = activeChatPartner ? activeChatPartner.partner_id : "";
+      const url = `${API_URL}?action=getMessages&id_user=${encodeURIComponent(currentUser.id_user)}&partner_id=${encodeURIComponent(partnerId)}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (data.status !== "success") return;
+
+      chatConversations = data.conversations || [];
+      const unread = Number(data.total_unread || 0);
+      document.getElementById("chatUnreadCount").textContent = unread;
+
+      renderChatPartners();
+
+      if (activeChatPartner) {
+        const found = chatConversations.find(c => String(c.partner_id).toUpperCase() === String(activeChatPartner.partner_id).toUpperCase());
+        const title = found ? found.partner_nama : activeChatPartner.partner_nama;
+        const bisnis = (found && found.partner_bisnis) || activeChatPartner.partner_bisnis;
+        document.getElementById("chatActiveTitle").textContent = title;
+        document.getElementById("chatActiveSub").textContent = bisnis ? `Maps: ${bisnis}` : `ID: ${activeChatPartner.partner_id}`;
+        document.getElementById("chatInput").disabled = false;
+        document.getElementById("btnSendChat").disabled = false;
+        renderChatMessages(data.messages || [], silent);
+      }
+    }
+
+    function renderChatPartners() {
+      const box = document.getElementById("chatPartnerList");
+      if (!chatConversations.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 py-3">Belum ada riwayat chat.</div>';
+        return;
+      }
+      box.innerHTML = "";
+      chatConversations.forEach(c => {
+        const isActive = activeChatPartner && String(activeChatPartner.partner_id).toUpperCase() === String(c.partner_id).toUpperCase();
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition ${isActive ? "bg-indigo-50 border-indigo-300" : "bg-white hover:bg-slate-50 border-slate-200/70"}`;
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-bold text-xs text-slate-900 truncate">${esc(c.partner_nama)}</span>
+            ${c.unread_count > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-bold">${c.unread_count}</span>` : ""}
+          </div>
+          <div class="text-[11px] text-slate-500 truncate mt-0.5">${esc(c.last_message || "")}</div>
+        `;
+        btn.onclick = () => openChatWith(c.partner_id, c.partner_nama, c.partner_bisnis, "");
+        box.appendChild(btn);
+      });
+    }
+
+    function renderChatMessages(messages, silent = false) {
+      const box = document.getElementById("chatMessagesBox");
+      const prevScroll = box.scrollTop;
+      const wasNearBottom = box.scrollHeight - box.clientHeight - prevScroll < 40;
+
+      if (!messages.length) {
+        box.innerHTML = '<div class="text-xs text-slate-400 text-center py-8">Belum ada pesan. Mulai diskusi tukar review di bawah.</div>';
+        return;
+      }
+
+      box.innerHTML = "";
+      const myId = String(currentUser.id_user || "").toUpperCase();
+      messages.forEach(m => {
+        const mine = String(m.id_pengirim || "").toUpperCase() === myId;
+        const wrap = document.createElement("div");
+        wrap.className = `flex ${mine ? "justify-end" : "justify-start"}`;
+        wrap.innerHTML = `
+          <div class="max-w-[80%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}">
+            <div class="leading-relaxed whitespace-pre-wrap">${esc(m.pesan)}</div>
+            <div class="text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}">${esc(m.timestamp)}</div>
+          </div>
+        `;
+        box.appendChild(wrap);
+      });
+
+      if (!silent || wasNearBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
+
+    async function sendChatMessage(event) {
+      event.preventDefault();
+      if (!currentUser || !activeChatPartner) return;
+      const input = document.getElementById("chatInput");
+      const pesan = input.value.trim();
+      if (!pesan) return;
+
+      input.value = "";
+      await postAction({
+        action: "sendMessage",
+        id_pengirim: currentUser.id_user,
+        id_penerima: activeChatPartner.partner_id,
+        id_review: activeChatPartner.id_review || "",
+        pesan: pesan
+      });
+
+      setTimeout(() => loadChatThread(), 900);
+    }
+
     // -------------------- API HELPER --------------------
     async function postAction(payload) {
       await fetch(API_URL, {
@@ -544,7 +744,7 @@
       const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
       const data = await res.json();
       if (data.status !== "success") {
-        setAuthMessage(data.message || "Login gagal", "text-red-600");
+        setAuthMessage(data.message || "Login gagal", "text-rose-600");
         return;
       }
 
@@ -563,7 +763,7 @@
         pin: document.getElementById("regPin").value.trim()
       };
       if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.pin) {
-        setAuthMessage("Lengkapi Nama, No. WA, Nama Akun Google, dan PIN.", "text-red-600");
+        setAuthMessage("Lengkapi Nama, No. WA, Nama Akun Google, dan PIN.", "text-rose-600");
         return;
       }
 
@@ -593,7 +793,7 @@
           "text-emerald-700"
         );
       } else {
-        setAuthMessage(data.message || "Akun tidak ditemukan.", "text-red-600");
+        setAuthMessage(data.message || "Akun tidak ditemukan.", "text-rose-600");
       }
     }
 
@@ -644,12 +844,12 @@
       const confirmPin = document.getElementById("confirmPinInput").value.trim();
 
       if (!oldPin || !newPin) {
-        msg.className = "text-sm text-red-600";
+        msg.className = "text-sm text-rose-600";
         msg.textContent = "Isi PIN lama dan PIN baru.";
         return;
       }
       if (newPin !== confirmPin) {
-        msg.className = "text-sm text-red-600";
+        msg.className = "text-sm text-rose-600";
         msg.textContent = "Konfirmasi PIN baru tidak sama.";
         return;
       }
@@ -685,6 +885,7 @@
 
       renderTargets(tData.targets || []);
       renderInbox(iData.incoming || []);
+      loadChatThread(true);
     }
 
     function renderTargets(targets) {
@@ -692,20 +893,32 @@
       box.innerHTML = "";
       targets.forEach(t => {
         const waUrl = buildWaUrl(t.no_wa, t.target_bisnis, currentUser.nama, currentUser.nama_bisnis);
+        const statusUpper = String(t.status_review || "").toUpperCase();
+        const statusBadge = statusUpper === "TERVERIFIKASI"
+          ? "bg-emerald-100 text-emerald-800"
+          : statusUpper === "SELESAI"
+            ? "bg-sky-100 text-sky-800"
+            : "bg-amber-100 text-amber-800";
+
         const card = document.createElement("div");
-        card.className = "bg-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3";
+        card.className = "bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition";
         card.innerHTML = `
-          <div>
-            <div class="font-semibold">${esc(t.target_bisnis)}</div>
-            <div class="text-xs text-slate-500">Pemilik: ${esc(t.nama_pemilik)} · Status: <b>${esc(t.status_review)}</b></div>
+          <div class="space-y-1">
+            <div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div>
+            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+              <span>Pemilik: <b class="text-slate-700">${esc(t.nama_pemilik)}</b></span>
+              <span class="px-2 py-0.5 rounded-full font-bold ${statusBadge}">${esc(t.status_review)}</span>
+            </div>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="openReview('${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
-              class="px-3.5 py-2 rounded-xl text-sm bg-emerald-600 text-white hover:bg-emerald-700">Review di Maps</button>
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">Review di Maps</button>
             <button onclick="doneReview('${escJs(t.id_target)}')"
-              class="px-3.5 py-2 rounded-xl text-sm bg-slate-200 hover:bg-slate-300">Sudah Selesai</button>
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sudah Selesai</button>
+            <button onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
             ${t.no_wa ? `<a href="${waUrl}" target="_blank" rel="noopener"
-              class="px-3.5 py-2 rounded-xl text-sm bg-green-600 text-white hover:bg-green-700">Chat WA Tujuan</a>` : ""}
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition">Chat WA Tujuan</a>` : ""}
           </div>
         `;
         box.appendChild(card);
@@ -720,23 +933,25 @@
       badge.classList.toggle("hidden", pending === 0);
 
       const box = document.getElementById("panelInbox");
-      box.innerHTML = list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500">Belum ada review masuk.</div>';
+      box.innerHTML = list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Belum ada review masuk.</div>';
       list.forEach(item => {
         const sudah = item.status_balas === "SUDAH_DIBALAS";
         const card = document.createElement("div");
-        card.className = "bg-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 border-l-4 " +
-          (sudah ? "border-emerald-500" : "border-amber-500");
+        card.className = "bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 border-l-4 " +
+          (sudah ? "border-l-emerald-500" : "border-l-amber-500");
         card.innerHTML = `
           <div>
-            <div class="font-semibold">${esc(item.nama_reviewer)} <span class="text-xs font-normal text-slate-500">(${esc(item.nama_akun_google)})</span></div>
-            <div class="text-xs text-slate-600">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Review: <b>${esc(item.status_review)}</b></div>
+            <div class="font-bold text-slate-900">${esc(item.nama_reviewer)} <span class="text-xs font-normal text-slate-500">(${esc(item.nama_akun_google)})</span></div>
+            <div class="text-xs text-slate-600 mt-0.5">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Review: <b>${esc(item.status_review)}</b></div>
             <div class="text-xs mt-1">Balasan: <b class="${sudah ? "text-emerald-700" : "text-amber-700"}">${esc(item.status_balas)}</b></div>
           </div>
           <div class="flex flex-wrap gap-2">
             <button onclick="replyMaps('${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')"
-              class="px-3.5 py-2 rounded-xl text-sm bg-blue-600 text-white hover:bg-blue-700">Balas Review Maps</button>
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm transition">Balas Review Maps</button>
+            <button onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}')"
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
             ${!sudah ? `<button onclick="confirmReply('${escJs(item.id_review)}')"
-              class="px-3.5 py-2 rounded-xl text-sm bg-emerald-100 text-emerald-800 hover:bg-emerald-200">Tandai Dibalas</button>` : ""}
+              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-100 text-emerald-800 hover:bg-emerald-200 transition">Tandai Dibalas</button>` : ""}
           </div>
         `;
         box.appendChild(card);
@@ -816,15 +1031,15 @@
       rstBox.innerHTML = reqs.length ? "" : '<div class="text-sm text-slate-500">Tidak ada permintaan reset PIN.</div>';
       reqs.forEach(r => {
         const row = document.createElement("div");
-        row.className = "border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm bg-amber-50/40";
+        row.className = "border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm bg-amber-50/70";
         row.innerHTML = `
           <div>
             <b>${esc(r.id_request)}</b> · ${esc(r.username_nama)} (${esc(r.id_user)}) · WA: <b>${esc(r.no_wa)}</b>
             ${r.catatan ? `<div class="text-xs text-slate-500">Catatan: ${esc(r.catatan)}</div>` : ""}
           </div>
           <div class="flex gap-2">
-            <button onclick="adminApproveReset('${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white">Set PIN Baru</button>
-            <button onclick="adminRejectReset('${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white">Tolak</button>
+            <button onclick="adminApproveReset('${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button>
+            <button onclick="adminRejectReset('${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
           </div>
         `;
         rstBox.appendChild(row);
@@ -834,12 +1049,12 @@
       revBox.innerHTML = "";
       (data.reviews || []).forEach(r => {
         const row = document.createElement("div");
-        row.className = "border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+        row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
         row.innerHTML = `
           <div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
           <div class="flex gap-2">
-            <button onclick="adminSetReview('${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white">Verifikasi</button>
-            <button onclick="adminSetReview('${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white">Tolak</button>
+            <button onclick="adminSetReview('${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
+            <button onclick="adminSetReview('${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
           </div>
         `;
         revBox.appendChild(row);
@@ -849,12 +1064,12 @@
       usrBox.innerHTML = "";
       (data.users || []).forEach(u => {
         const row = document.createElement("div");
-        row.className = "border rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+        row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
         row.innerHTML = `
           <div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} (${esc(u.nama_bisnis)}) · <b>${esc(u.status_aktif)}</b></div>
           <div class="flex gap-2">
-            <button onclick="adminToggleUser('${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">Aktifkan</button>
-            <button onclick="adminToggleUser('${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">Blokir</button>
+            <button onclick="adminToggleUser('${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
+            <button onclick="adminToggleUser('${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
           </div>
         `;
         usrBox.appendChild(row);
