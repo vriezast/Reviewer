@@ -392,46 +392,72 @@
       </div>
     </section>
 
-    <!-- Admin Dashboard -->
-    <section id="adminDashboard" class="hidden space-y-5">
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
-        <div class="text-sm font-medium">Maintenance Mode: <span id="maintenanceStatus" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">OFF</span></div>
-        <button onclick="toggleMaintenance(this)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">
-          Toggle Maintenance
+    <!-- Admin Dashboard (Dengan Navigasi Tab) -->
+    <section id="adminDashboard" class="hidden space-y-4">
+      <!-- Tab Navigasi Admin -->
+      <div class="bg-white/95 backdrop-blur rounded-2xl shadow-sm border border-slate-200/80 p-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
+        <button id="adminTabSistem" type="button" onclick="switchAdminTab('sistem')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm transition">
+          Sistem
+        </button>
+        <button id="adminTabReset" type="button" onclick="switchAdminTab('reset')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition flex items-center justify-center gap-1.5">
+          <span>Reset PIN</span>
+          <span id="adminResetBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-amber-500 text-white font-extrabold">0</span>
+        </button>
+        <button id="adminTabReview" type="button" onclick="switchAdminTab('review')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Review
+        </button>
+        <button id="adminTabUsers" type="button" onclick="switchAdminTab('users')"
+          class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+          Pengguna
         </button>
       </div>
 
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
-        <h2 class="font-bold text-base text-slate-900">Schedule Maintenance (Persiapan Pengguna)</h2>
-        <p class="text-xs text-slate-500">Atur jadwal agar pengguna mendapat pengumuman dan hitung mundur sebelum maintenance dimulai.</p>
-        <div class="grid sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Waktu Mulai</label>
-            <input id="schedStartInput" type="datetime-local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
-          </div>
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Estimasi Selesai</label>
-            <input id="schedEndInput" type="datetime-local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
-          </div>
+      <!-- TAB 1: SISTEM -->
+      <div id="adminPageSistem" class="space-y-4">
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
+          <div class="text-sm font-medium">Maintenance Mode: <span id="maintenanceStatus" class="px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-800">OFF</span></div>
+          <button onclick="toggleMaintenance(this)" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 text-white hover:bg-amber-600 shadow-sm">
+            Toggle Maintenance
+          </button>
         </div>
-        <input id="schedNoteInput" type="text" placeholder="Catatan (mis. Pembaruan server & optimasi database)"
-          class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
-        <div class="flex flex-wrap gap-2">
-          <button type="button" onclick="saveMaintenanceSchedule(this)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">
-            Simpan Jadwal
-          </button>
-          <button type="button" onclick="clearMaintenanceSchedule(this)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
-            Hapus Jadwal
-          </button>
+
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+          <h2 class="font-bold text-base text-slate-900">Schedule Maintenance (Persiapan Pengguna)</h2>
+          <p class="text-xs text-slate-500">Atur jadwal agar pengguna mendapat pengumuman dan hitung mundur sebelum maintenance dimulai.</p>
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Waktu Mulai</label>
+              <input id="schedStartInput" type="datetime-local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Estimasi Selesai</label>
+              <input id="schedEndInput" type="datetime-local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+            </div>
+          </div>
+          <input id="schedNoteInput" type="text" placeholder="Catatan (mis. Pembaruan server & optimasi database)"
+            class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="saveMaintenanceSchedule(this)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">
+              Simpan Jadwal
+            </button>
+            <button type="button" onclick="clearMaintenanceSchedule(this)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+              Hapus Jadwal
+            </button>
+          </div>
         </div>
       </div>
 
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+      <!-- TAB 2: RESET PIN -->
+      <div id="adminPageReset" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <h2 class="font-bold text-base text-slate-900">Permintaan Reset Password / PIN</h2>
         <div id="adminResetList" class="space-y-2"></div>
       </div>
 
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+      <!-- TAB 3: REVIEW -->
+      <div id="adminPageReview" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-base text-slate-900">Moderasi Log Review</h2>
           <select id="adminReviewFilter" onchange="renderAdminReviews()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50">
@@ -444,7 +470,8 @@
         <div id="adminReviewsList" class="space-y-2"></div>
       </div>
 
-      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+      <!-- TAB 4: PENGGUNA -->
+      <div id="adminPageUsers" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h2 class="font-bold text-base text-slate-900">Status Pengguna</h2>
           <div class="flex flex-wrap gap-2">
@@ -703,6 +730,7 @@
     let regPhotoDataUrl = "";
     let userPhotoMap = {};
     let activeBottomTab = "home";
+    let activeAdminTab = "sistem";
     let pendingDoneTargetId = "";
     let lastUnreadChatCount = 0;
     let adminUsersCache = [];
@@ -710,6 +738,36 @@
     let maintenanceMode = "OFF";
     let maintenanceScheduleObj = null;
     let scheduleCountdownTimer = null;
+
+    // -------------------- ADMIN TAB NAVIGASI --------------------
+    function switchAdminTab(tab) {
+      activeAdminTab = tab;
+      const pages = {
+        sistem: "adminPageSistem",
+        reset: "adminPageReset",
+        review: "adminPageReview",
+        users: "adminPageUsers"
+      };
+      const buttons = {
+        sistem: "adminTabSistem",
+        reset: "adminTabReset",
+        review: "adminTabReview",
+        users: "adminTabUsers"
+      };
+
+      Object.keys(pages).forEach(k => {
+        document.getElementById(pages[k])?.classList.toggle("hidden", k !== tab);
+        const btn = document.getElementById(buttons[k]);
+        if (!btn) return;
+        const isActive = k === tab;
+        const baseCls = k === "reset"
+          ? "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5"
+          : "px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition";
+        btn.className = isActive
+          ? `${baseCls} bg-gradient-to-r from-indigo-600 to-blue-600 text-white shadow-sm`
+          : `${baseCls} bg-slate-100 text-slate-700 hover:bg-slate-200`;
+      });
+    }
 
     // -------------------- MAINTENANCE & SCHEDULE --------------------
     function applyMaintenanceGuard(mode, message = "Portal sedang dalam mode maintenance. Silakan coba lagi beberapa saat.") {
@@ -1142,6 +1200,7 @@
       syncMainHeaderVisibility();
       document.getElementById("userInfo").innerHTML =
         `Admin: <b>${esc(currentAdmin.nama_admin)}</b> (${esc(currentAdmin.role)})`;
+      switchAdminTab(activeAdminTab);
       startAutoRefresh();
       loadAdminData();
     }
@@ -2026,6 +2085,11 @@
 
         const rstBox = document.getElementById("adminResetList");
         const reqs = data.reset_requests || [];
+        const resetBadge = document.getElementById("adminResetBadge");
+        if (resetBadge) {
+          resetBadge.textContent = reqs.length;
+          resetBadge.classList.toggle("hidden", reqs.length === 0);
+        }
         rstBox.innerHTML = reqs.length ? "" : '<div class="text-sm text-slate-500">Tidak ada permintaan reset PIN.</div>';
         reqs.forEach(r => {
           const row = document.createElement("div");
