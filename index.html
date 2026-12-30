@@ -973,6 +973,31 @@
     }
 
     // -------------------- MODAL & AUTH TAB --------------------
+    function switchAuthTab(tab) {
+      ["login", "register", "verify"].forEach(t => {
+        const cap = t.charAt(0).toUpperCase() + t.slice(1);
+        document.getElementById("panelAuth" + cap)?.classList.toggle("hidden", t !== tab);
+        const btn = document.getElementById("tabAuth" + cap);
+        if (btn) {
+          btn.className = t === tab
+            ? "px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+            : "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+        }
+      });
+      setAuthMessage("", "text-slate-700");
+    }
+
+    function setAuthMessage(text, cls) {
+      const el = document.getElementById("authMsg");
+      if (!el) return;
+      el.className = `text-sm font-medium ${cls || "text-slate-700"}`;
+      el.textContent = text;
+    }
+
+    function setAdminKeyVisible(show) {
+      document.getElementById("btnAdminKey")?.classList.toggle("hidden", !show);
+    }
+
     function openAdminModal() {
       document.getElementById("adminModalMsg").textContent = "";
       document.getElementById("adminModal").classList.remove("hidden");
