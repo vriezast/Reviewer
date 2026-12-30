@@ -35,6 +35,15 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
+    #bottomNav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      width: 100%;
+      transform: translate3d(0, calc(var(--kb-offset) * -1), 0);
+      will-change: transform;
+    }
     .android-nav {
       position: relative;
       padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
@@ -43,8 +52,8 @@
       position: absolute;
       top: 6px;
       left: 0;
-      height: 36px;
-      border-radius: 9999px;
+      height: 44px;
+      border-radius: 16px;
       background: rgba(79, 70, 229, 0.14);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       pointer-events: none;
@@ -1213,6 +1222,7 @@
       applyUserActivationState();
       refreshConfirmButtonsState();
       switchBottomTab(activeBottomTab);
+      scheduleNavPillUpdate();
       startAutoRefresh();
       loadUserData();
     }
@@ -1252,6 +1262,12 @@
       pill.style.transform = `translateX(${centerX}px)`;
     }
 
+    function scheduleNavPillUpdate() {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(updateAndroidNavPill);
+      });
+    }
+
     function switchBottomTab(tab) {
       activeBottomTab = tab;
       syncMainHeaderVisibility();
@@ -1277,7 +1293,7 @@
           : "android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold hover:text-slate-800";
       });
 
-      requestAnimationFrame(updateAndroidNavPill);
+      scheduleNavPillUpdate();
 
       try {
         if (navigator.vibrate) navigator.vibrate(10);
@@ -2247,7 +2263,10 @@
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function escJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
-    window.addEventListener("resize", updateAndroidNavPill);
+    window.addEventListener("resize", scheduleNavPillUpdate);
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleNavPillUpdate);
+    }
 
     window.addEventListener("DOMContentLoaded", () => {
       setupViewportKeyboardGuard();
