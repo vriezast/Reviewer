@@ -53,8 +53,8 @@
   </div>
 
   <div class="max-w-5xl mx-auto p-3.5 sm:p-6">
-    <!-- Header -->
-    <header class="bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 text-white rounded-3xl shadow-lg shadow-blue-900/10 p-4 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
+    <!-- Header (Hanya tampil di Auth, Admin, dan menu HOME) -->
+    <header id="mainHeader" class="bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 text-white rounded-3xl shadow-lg shadow-blue-900/10 p-4 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="space-y-1 min-w-0">
         <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-white/15 text-[11px] font-semibold tracking-wide backdrop-blur-sm">
           <span>★</span> Komunitas Maps Positif
@@ -224,9 +224,8 @@
         </div>
       </div>
 
-      <!-- HALAMAN 4: PROFIL (ROMBAK ULANG ALA APLIKASI PROFIL) -->
+      <!-- HALAMAN 4: PROFIL -->
       <div id="pageProfile" class="hidden space-y-4">
-        <!-- Kartu Identitas Profil -->
         <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
           <div class="h-24 bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500"></div>
           <div class="px-5 pb-5 -mt-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
@@ -259,11 +258,14 @@
                 class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
                 Hapus Foto
               </button>
+              <button type="button" onclick="logout(this)"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
+                Keluar
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Ringkasan Bisnis & Link Maps -->
         <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Bisnis & Link Maps</div>
           <div id="myMapsBusiness" class="text-base font-extrabold text-slate-900">-</div>
@@ -280,7 +282,6 @@
           </div>
         </div>
 
-        <!-- Kartu Syarat Aktivasi Akun (Otomatis tersembunyi jika AKTIF) -->
         <div id="activationCard" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200/90 rounded-3xl shadow-md p-5 space-y-4">
           <div class="space-y-1">
             <div class="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
@@ -328,7 +329,6 @@
           </div>
         </div>
 
-        <!-- Ganti Password / PIN -->
         <div class="bg-white/95 backdrop-blur rounded-3xl p-5 shadow-md border border-slate-200/80 space-y-3">
           <h3 class="font-bold text-base text-slate-900">Ganti Password / PIN Akun</h3>
           <div class="grid sm:grid-cols-3 gap-2.5">
@@ -373,10 +373,9 @@
     </section>
   </div>
 
-  <!-- Bottom Navigation ala Aplikasi Android (Hanya saat User Login) -->
+  <!-- Bottom Navigation ala Aplikasi Android -->
   <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] bottom-nav-safe">
     <div class="max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-end gap-1">
-      <!-- 1. Home (Paling kiri, ikon rumah lebih besar) -->
       <button id="navHome" type="button" onclick="switchBottomTab('home')"
         class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-indigo-600">
         <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25">
@@ -387,7 +386,6 @@
         <span class="text-[11px] font-extrabold mt-0.5 leading-tight">Home</span>
       </button>
 
-      <!-- 2. Inbox Review -->
       <button id="navInbox" type="button" onclick="switchBottomTab('inbox')"
         class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
         <div class="relative">
@@ -399,7 +397,6 @@
         <span class="text-[11px] font-semibold mt-1 leading-tight">Inbox</span>
       </button>
 
-      <!-- 3. Chat -->
       <button id="navChat" type="button" onclick="switchBottomTab('chat')"
         class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
         <div class="relative">
@@ -411,7 +408,6 @@
         <span class="text-[11px] font-semibold mt-1 leading-tight">Chat</span>
       </button>
 
-      <!-- 4. Profil -->
       <button id="navProfile" type="button" onclick="switchBottomTab('profile')"
         class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
         <div class="relative">
@@ -464,11 +460,11 @@
 
     const SESSION_USER_KEY = "tukar_review_user_session";
     const SESSION_ADMIN_KEY = "tukar_review_admin_session";
-    const PENDING_PHOTO_KEY = "tukar_review_pending_photo_by_wa";
     const CONFIRM_CD_KEY = "tukar_review_confirm_cooldown_v1";
     const ACTIVATION_NOTIFIED_KEY = "tukar_review_activation_notified_v1";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CONFIRM_COOLDOWN_MS = 10 * 60 * 1000;
+    const AUTO_REFRESH_MS = 15 * 1000;
 
     let currentUser = null;
     let currentAdmin = null;
@@ -478,12 +474,48 @@
     let chatConversations = [];
     let chatPollingTimer = null;
     let cooldownTimer = null;
+    let autoRefreshTimer = null;
+    let isRefreshingData = false;
     let activeTargets = [];
     let reviewedTargets = [];
     let targetFilterMode = "pending";
     let regPhotoDataUrl = "";
     let userPhotoMap = {};
     let activeBottomTab = "home";
+
+    // -------------------- HEADER VISIBILITY --------------------
+    function syncMainHeaderVisibility() {
+      const header = document.getElementById("mainHeader");
+      if (!header) return;
+      if (currentUser) {
+        header.classList.toggle("hidden", activeBottomTab !== "home");
+      } else {
+        header.classList.remove("hidden");
+      }
+    }
+
+    // -------------------- AUTO REFRESH 15 DETIK --------------------
+    function startAutoRefresh() {
+      stopAutoRefresh();
+      autoRefreshTimer = setInterval(() => {
+        if (document.hidden || isRefreshingData) return;
+        const activeEl = document.activeElement;
+        const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+        if (isTyping) return;
+        if (currentUser) {
+          loadUserData(true);
+        } else if (currentAdmin) {
+          loadAdminData(true);
+        }
+      }, AUTO_REFRESH_MS);
+    }
+
+    function stopAutoRefresh() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+    }
 
     // -------------------- KEYBOARD SAFE AREA (MOBILE) --------------------
     function setupViewportKeyboardGuard() {
@@ -548,10 +580,17 @@
       }
     }
 
-    // -------------------- COOLDOWN KONFIRMASI WA (10 MENIT) --------------------
+    // -------------------- COOLDOWN KONFIRMASI WA + HITUNG MUNDUR --------------------
     function getConfirmCooldownKey(optKey) {
       const uid = String((currentUser && currentUser.id_user) || "guest").toUpperCase();
       return `${uid}::${optKey}`;
+    }
+
+    function formatRemaining(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${m}m ${String(s).padStart(2, "0")}s`;
     }
 
     function startConfirmCooldown(optKey) {
@@ -573,10 +612,11 @@
       document.querySelectorAll("[data-confirm-key]").forEach(btn => {
         const optKey = btn.getAttribute("data-confirm-key");
         const expiry = Number(map[getConfirmCooldownKey(optKey)] || 0);
-        if (expiry > now) {
+        const rem = expiry - now;
+        if (rem > 0) {
           btn.disabled = true;
           btn.classList.add("opacity-65", "cursor-not-allowed");
-          btn.textContent = "Sedang dikonfirmasi";
+          btn.textContent = `Sedang dikonfirmasi (${formatRemaining(rem)})`;
         } else {
           btn.disabled = false;
           btn.classList.remove("opacity-65", "cursor-not-allowed");
@@ -670,6 +710,7 @@
     function logout(btn) {
       return runButtonLoading(btn, () => {
         stopChatPolling();
+        stopAutoRefresh();
         clearSessions();
         currentUser = null;
         currentAdmin = null;
@@ -696,6 +737,7 @@
       applyUserActivationState();
       refreshConfirmButtonsState();
       switchBottomTab(activeBottomTab);
+      startAutoRefresh();
       loadUserData();
     }
 
@@ -707,14 +749,18 @@
       document.getElementById("bottomNav").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
       toggleSessionButtons(true);
+      syncMainHeaderVisibility();
       document.getElementById("userInfo").innerHTML =
         `Admin: <b>${esc(currentAdmin.nama_admin)}</b> (${esc(currentAdmin.role)})`;
+      startAutoRefresh();
       loadAdminData();
     }
 
     // -------------------- BOTTOM NAV (HALAMAN TERPISAH) --------------------
     function switchBottomTab(tab) {
       activeBottomTab = tab;
+      syncMainHeaderVisibility();
+
       const map = {
         home: "pageHome",
         inbox: "pageInbox",
@@ -957,7 +1003,7 @@
     function startChatPolling() {
       stopChatPolling();
       chatPollingTimer = setInterval(() => {
-        if (currentUser && activeBottomTab === "chat") loadChatThread(true);
+        if (currentUser && activeBottomTab === "chat" && !document.hidden) loadChatThread(true);
       }, 8000);
     }
 
@@ -1242,40 +1288,49 @@
       }, "Menyimpan...");
     }
 
-    async function loadUserData() {
-      const [tRes, iRes] = await Promise.all([
-        fetch(`${API_URL}?action=getTargets&id_user=${encodeURIComponent(currentUser.id_user)}`),
-        fetch(`${API_URL}?action=getIncoming&id_user=${encodeURIComponent(currentUser.id_user)}`)
-      ]);
-      const tData = await tRes.json();
-      const iData = await iRes.json();
-      if (tData.status !== "success") { logout(); return; }
+    async function loadUserData(silent = false) {
+      if (!currentUser || isRefreshingData) return;
+      isRefreshingData = true;
+      try {
+        const [tRes, iRes] = await Promise.all([
+          fetch(`${API_URL}?action=getTargets&id_user=${encodeURIComponent(currentUser.id_user)}`),
+          fetch(`${API_URL}?action=getIncoming&id_user=${encodeURIComponent(currentUser.id_user)}`)
+        ]);
+        const tData = await tRes.json();
+        const iData = await iRes.json();
+        if (tData.status !== "success") {
+          if (!silent) logout();
+          return;
+        }
 
-      if (tData.status_aktif || (tData.user && tData.user.status_aktif)) {
-        currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
-        saveSession(SESSION_USER_KEY, currentUser);
+        if (tData.status_aktif || (tData.user && tData.user.status_aktif)) {
+          currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
+          saveSession(SESSION_USER_KEY, currentUser);
+        }
+        applyUserActivationState();
+
+        templateWa = tData.template_wa || "";
+        const saranBox = document.getElementById("saranBox");
+        if (tData.template_saran) {
+          saranBox.textContent = "Panduan: " + tData.template_saran;
+          saranBox.classList.remove("hidden");
+        }
+
+        const allTargets = tData.targets || [];
+        if (Array.isArray(tData.reviewed_targets)) {
+          activeTargets = allTargets;
+          reviewedTargets = tData.reviewed_targets;
+        } else {
+          activeTargets = allTargets.filter(t => ["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
+          reviewedTargets = allTargets.filter(t => !["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
+        }
+
+        renderTargets();
+        renderInbox(iData.incoming || []);
+        loadChatThread(true);
+      } finally {
+        isRefreshingData = false;
       }
-      applyUserActivationState();
-
-      templateWa = tData.template_wa || "";
-      const saranBox = document.getElementById("saranBox");
-      if (tData.template_saran) {
-        saranBox.textContent = "Panduan: " + tData.template_saran;
-        saranBox.classList.remove("hidden");
-      }
-
-      const allTargets = tData.targets || [];
-      if (Array.isArray(tData.reviewed_targets)) {
-        activeTargets = allTargets;
-        reviewedTargets = tData.reviewed_targets;
-      } else {
-        activeTargets = allTargets.filter(t => ["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
-        reviewedTargets = allTargets.filter(t => !["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
-      }
-
-      renderTargets();
-      renderInbox(iData.incoming || []);
-      loadChatThread(true);
     }
 
     function switchTargetFilter(mode) { targetFilterMode = mode; renderTargets(); }
@@ -1302,6 +1357,7 @@
               Sudah Direview (${reviewedTargets.length})
             </button>
           </div>
+          <span class="text-[11px] text-slate-400">Auto-refresh 15d</span>
         </div>
       `;
 
@@ -1435,52 +1491,61 @@
       }, "Masuk...");
     }
 
-    async function loadAdminData() {
-      const res = await fetch(`${API_URL}?action=getAdminData&id_user=${encodeURIComponent(currentAdmin.id_admin)}&pin=${encodeURIComponent(currentAdmin.pin_admin)}`);
-      const data = await res.json();
-      if (data.status !== "success") { logout(); return; }
-      document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
+    async function loadAdminData(silent = false) {
+      if (!currentAdmin || isRefreshingData) return;
+      isRefreshingData = true;
+      try {
+        const res = await fetch(`${API_URL}?action=getAdminData&id_user=${encodeURIComponent(currentAdmin.id_admin)}&pin=${encodeURIComponent(currentAdmin.pin_admin)}`);
+        const data = await res.json();
+        if (data.status !== "success") {
+          if (!silent) logout();
+          return;
+        }
+        document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
 
-      const rstBox = document.getElementById("adminResetList");
-      const reqs = data.reset_requests || [];
-      rstBox.innerHTML = reqs.length ? "" : '<div class="text-sm text-slate-500">Tidak ada permintaan reset PIN.</div>';
-      reqs.forEach(r => {
-        const row = document.createElement("div");
-        row.className = "border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm bg-amber-50/70";
-        row.innerHTML = `<div><b>${esc(r.id_request)}</b> · ${esc(r.username_nama)} (${esc(r.id_user)}) · WA: <b>${esc(r.no_wa)}</b></div>
-          <div class="flex gap-2">
-            <button onclick="adminApproveReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button>
-            <button onclick="adminRejectReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
-          </div>`;
-        rstBox.appendChild(row);
-      });
+        const rstBox = document.getElementById("adminResetList");
+        const reqs = data.reset_requests || [];
+        rstBox.innerHTML = reqs.length ? "" : '<div class="text-sm text-slate-500">Tidak ada permintaan reset PIN.</div>';
+        reqs.forEach(r => {
+          const row = document.createElement("div");
+          row.className = "border border-amber-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm bg-amber-50/70";
+          row.innerHTML = `<div><b>${esc(r.id_request)}</b> · ${esc(r.username_nama)} (${esc(r.id_user)}) · WA: <b>${esc(r.no_wa)}</b></div>
+            <div class="flex gap-2">
+              <button onclick="adminApproveReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-blue-600 text-white font-semibold">Set PIN Baru</button>
+              <button onclick="adminRejectReset(this,'${escJs(r.id_request)}')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
+            </div>`;
+          rstBox.appendChild(row);
+        });
 
-      const revBox = document.getElementById("adminReviewsList");
-      revBox.innerHTML = "";
-      (data.reviews || []).forEach(r => {
-        const row = document.createElement("div");
-        row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-        row.innerHTML = `<div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
-          <div class="flex gap-2">
-            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
-            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
-          </div>`;
-        revBox.appendChild(row);
-      });
+        const revBox = document.getElementById("adminReviewsList");
+        revBox.innerHTML = "";
+        (data.reviews || []).forEach(r => {
+          const row = document.createElement("div");
+          row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+          row.innerHTML = `<div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
+            <div class="flex gap-2">
+              <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
+              <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
+            </div>`;
+          revBox.appendChild(row);
+        });
 
-      const usrBox = document.getElementById("adminUsersList");
-      usrBox.innerHTML = "";
-      (data.users || []).forEach(u => {
-        const row = document.createElement("div");
-        row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-        row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div>
-          <div class="flex gap-2">
-            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
-            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
-            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
-          </div>`;
-        usrBox.appendChild(row);
-      });
+        const usrBox = document.getElementById("adminUsersList");
+        usrBox.innerHTML = "";
+        (data.users || []).forEach(u => {
+          const row = document.createElement("div");
+          row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+          row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div>
+            <div class="flex gap-2">
+              <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
+              <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
+              <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
+            </div>`;
+          usrBox.appendChild(row);
+        });
+      } finally {
+        isRefreshingData = false;
+      }
     }
 
     async function adminApproveReset(btn, idRequest) {
@@ -1536,7 +1601,8 @@
 
     window.addEventListener("DOMContentLoaded", () => {
       setupViewportKeyboardGuard();
-      cooldownTimer = setInterval(refreshConfirmButtonsState, 5000);
+      syncMainHeaderVisibility();
+      cooldownTimer = setInterval(refreshConfirmButtonsState, 1000);
 
       const savedAdmin = loadSession(SESSION_ADMIN_KEY);
       if (savedAdmin && savedAdmin.id_admin && savedAdmin.pin_admin) {
