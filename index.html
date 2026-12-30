@@ -24,7 +24,7 @@
         <button id="btnLogout" onclick="location.reload()" class="hidden px-3 py-1.5 rounded-lg text-sm bg-slate-200 hover:bg-slate-300">
           Keluar
         </button>
-        <!-- Ikon Kunci Admin -->
+        <!-- Lambang Kunci Admin: hanya muncul di layar depan -->
         <button id="btnAdminKey" onclick="openAdminModal()" title="Login Admin" aria-label="Login Admin"
           class="p-2 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-900 hover:text-white transition">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -95,6 +95,36 @@
 
     <!-- User Dashboard -->
     <section id="userDashboard" class="hidden space-y-5">
+      <!-- Kartu Link & Thumbnail Maps Terdaftar -->
+      <div id="myMapsCard" class="bg-white rounded-2xl shadow-sm p-4 sm:p-5 grid sm:grid-cols-3 gap-4 items-center">
+        <div class="sm:col-span-2 space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wide text-slate-400">Link Maps Terdaftar</div>
+          <div id="myMapsBusiness" class="font-semibold text-slate-900">-</div>
+          <div id="myMapsUrlText" class="text-xs text-blue-700 break-all bg-slate-50 border rounded-xl px-3 py-2">-</div>
+          <div class="flex flex-wrap gap-2 pt-1">
+            <a id="myMapsOpenBtn" href="#" target="_blank" rel="noopener"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-emerald-600 text-white hover:bg-emerald-700">
+              Buka Link Maps
+            </a>
+            <button type="button" onclick="copyMyMapsLink()"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-medium bg-slate-200 hover:bg-slate-300">
+              Salin Link
+            </button>
+          </div>
+        </div>
+        <div class="rounded-xl overflow-hidden border bg-slate-100 h-36 relative">
+          <iframe id="myMapsEmbed" title="Preview Maps" class="hidden w-full h-full border-0" loading="lazy"></iframe>
+          <div id="myMapsThumbFallback" class="w-full h-full flex flex-col items-center justify-center p-3 text-center bg-gradient-to-br from-slate-800 to-slate-600 text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 mb-1.5 text-emerald-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <div class="text-xs font-semibold">Google Maps Review</div>
+            <div id="myMapsHost" class="text-[11px] text-slate-200 truncate max-w-full mt-0.5">g.page</div>
+          </div>
+        </div>
+      </div>
+
       <div id="saranBox" class="hidden bg-blue-50 border border-blue-200 text-blue-900 rounded-2xl p-4 text-sm"></div>
 
       <div class="flex flex-wrap gap-2">
@@ -227,8 +257,7 @@
     }
 
     function switchAuthTab(tab) {
-      const tabs = ["login", "register", "verify"];
-      tabs.forEach(t => {
+      ["login", "register", "verify"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById("panelAuth" + cap).classList.toggle("hidden", t !== tab);
         document.getElementById("tabAuth" + cap).className = t === tab
@@ -239,8 +268,7 @@
     }
 
     function switchUserTab(tab) {
-      const tabs = ["targets", "inbox", "password"];
-      tabs.forEach(t => {
+      ["targets", "inbox", "password"].forEach(t => {
         const cap = t.charAt(0).toUpperCase() + t.slice(1);
         document.getElementById("panel" + cap).classList.toggle("hidden", t !== tab);
         document.getElementById("tab" + cap).className = t === tab
@@ -253,6 +281,54 @@
       const el = document.getElementById("authMsg");
       el.className = `text-sm font-medium ${cls || "text-slate-700"}`;
       el.textContent = text;
+    }
+
+    function setAdminKeyVisible(show) {
+      document.getElementById("btnAdminKey").classList.toggle("hidden", !show);
+    }
+
+    // -------------------- MAPS PREVIEW --------------------
+    function renderMyMapsCard(user) {
+      const link = String(user.link_review_maps || "").trim();
+      document.getElementById("myMapsBusiness").textContent = user.nama_bisnis || "-";
+      document.getElementById("myMapsUrlText").textContent = link || "Belum ada link Maps terdaftar.";
+
+      const openBtn = document.getElementById("myMapsOpenBtn");
+      openBtn.href = link || "#";
+      openBtn.classList.toggle("pointer-events-none", !link);
+      openBtn.classList.toggle("opacity-50", !link);
+
+      const iframe = document.getElementById("myMapsEmbed");
+      const fallback = document.getElementById("myMapsThumbFallback");
+      const hostEl = document.getElementById("myMapsHost");
+
+      let embedSrc = "";
+      try {
+        const u = new URL(link);
+        hostEl.textContent = u.hostname + u.pathname;
+        if (u.hostname.includes("google.") && u.pathname.includes("/maps/embed")) {
+          embedSrc = link;
+        }
+      } catch (_) {
+        hostEl.textContent = "Link belum valid";
+      }
+
+      if (embedSrc) {
+        iframe.src = embedSrc;
+        iframe.classList.remove("hidden");
+        fallback.classList.add("hidden");
+      } else {
+        iframe.src = "";
+        iframe.classList.add("hidden");
+        fallback.classList.remove("hidden");
+      }
+    }
+
+    function copyMyMapsLink() {
+      const link = String((currentUser && currentUser.link_review_maps) || "").trim();
+      if (!link) return;
+      navigator.clipboard?.writeText(link);
+      alert("Link Maps berhasil disalin.");
     }
 
     // -------------------- API HELPER --------------------
@@ -294,12 +370,14 @@
 
       currentUser = data.user;
       setAuthMessage("", "text-slate-700");
+      setAdminKeyVisible(false);
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("userDashboard").classList.remove("hidden");
       toggleSessionButtons(true);
       document.getElementById("userInfo").innerHTML =
         `<b>${esc(currentUser.nama)}</b> · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
 
+      renderMyMapsCard(currentUser);
       await loadUserData();
     }
 
@@ -541,6 +619,7 @@
 
       currentAdmin = { id_admin: id, pin_admin: pin, ...data.admin };
       closeAdminModal();
+      setAdminKeyVisible(false);
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("userDashboard").classList.add("hidden");
       document.getElementById("adminDashboard").classList.remove("hidden");
@@ -559,7 +638,6 @@
 
       document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
 
-      // Antrean Reset PIN
       const rstBox = document.getElementById("adminResetList");
       const reqs = data.reset_requests || [];
       rstBox.innerHTML = reqs.length ? "" : '<div class="text-sm text-slate-500">Tidak ada permintaan reset PIN.</div>';
@@ -579,7 +657,6 @@
         rstBox.appendChild(row);
       });
 
-      // Moderasi Review
       const revBox = document.getElementById("adminReviewsList");
       revBox.innerHTML = "";
       (data.reviews || []).forEach(r => {
@@ -595,7 +672,6 @@
         revBox.appendChild(row);
       });
 
-      // Status Pengguna
       const usrBox = document.getElementById("adminUsersList");
       usrBox.innerHTML = "";
       (data.users || []).forEach(u => {
