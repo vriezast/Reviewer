@@ -80,7 +80,7 @@
       <!-- Masuk -->
       <div id="panelAuthLogin" class="space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
-          <input id="loginIdOrWa" type="text" required placeholder="ID User (mis. U001) atau No. WA *"
+          <input id="loginIdOrWa" type="text" required placeholder="Username / ID User atau No. WA *"
             class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <input id="loginPin" type="password" required placeholder="Password / PIN *"
             class="border border-slate-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
@@ -98,6 +98,9 @@
       <!-- Daftar (Semua textbox wajib kecuali Foto Profil) -->
       <div id="panelAuthRegister" class="hidden space-y-4">
         <div class="grid sm:grid-cols-2 gap-3">
+          <input id="regUsername" type="text" required maxlength="20" placeholder="Username / ID User (3-20 huruf/angka) *"
+            oninput="this.value = this.value.toLowerCase().replace(/[^a-z0-9._]/g, '')"
+            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <input id="regNama" type="text" required placeholder="Nama Lengkap / Panggilan *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <input id="regWa" type="text" required placeholder="No. WA (mis. 6281234567890) *"
@@ -109,7 +112,7 @@
           <input id="regLink" type="url" required placeholder="Link Review Maps (https://g.page/.../review) *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <input id="regPin" type="password" required placeholder="Buat Password / PIN (min. 4 digit) *"
-            class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
+            class="sm:col-span-2 border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
         </div>
 
         <!-- Upload Foto Profil (Opsional saat daftar) -->
@@ -146,7 +149,7 @@
       <div id="panelAuthVerify" class="hidden space-y-3">
         <p class="text-sm text-slate-600">Cek apakah nomor telepon / username / ID User sudah terdaftar dan aktif di database.</p>
         <div class="flex flex-wrap gap-3">
-          <input id="verifyInput" type="text" required placeholder="Masukkan No. WA / ID User / Nama *"
+          <input id="verifyInput" type="text" required placeholder="Masukkan No. WA / Username / Nama *"
             class="flex-1 min-w-[220px] border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <button onclick="verifyAccount(this)" class="px-5 py-2.5 rounded-xl bg-slate-900 text-white font-semibold hover:bg-slate-800 transition">
             Cek & Verifikasi
@@ -304,7 +307,7 @@
       <p class="text-xs text-slate-500">
         Pastikan Username/ID User dan Nomor WhatsApp sesuai agar permintaan reset dapat dikirim ke Admin.
       </p>
-      <input id="fpUsername" type="text" required placeholder="Username / ID User (mis. U001 atau Mas Budi) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpUsername" type="text" required placeholder="Username / ID User (mis. budi_maps atau Mas Budi) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
       <input id="fpWa" type="text" required placeholder="Nomor WhatsApp terdaftar (628...) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
       <input id="fpNote" type="text" required placeholder="Catatan untuk admin *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
 
@@ -429,7 +432,7 @@
       document.getElementById("userDashboard").classList.remove("hidden");
       toggleSessionButtons(true);
       document.getElementById("userInfo").innerHTML =
-        `<b>${esc(currentUser.nama)}</b> · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
+        `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)} (Google: <i>${esc(currentUser.nama_akun_google)}</i>)`;
       renderMyMapsCard(currentUser);
       loadUserData();
     }
@@ -863,7 +866,7 @@
         const idOrWa = document.getElementById("loginIdOrWa").value.trim();
         const pin = document.getElementById("loginPin").value.trim();
         if (!idOrWa || !pin) {
-          setAuthMessage("ID User / No. WA dan Password/PIN wajib diisi.", "text-rose-600");
+          setAuthMessage("Username / ID User atau No. WA dan Password/PIN wajib diisi.", "text-rose-600");
           return;
         }
         setAuthMessage("Memeriksa...", "text-slate-600");
@@ -894,8 +897,11 @@
 
     async function registerUser(btn) {
       return runButtonLoading(btn, async () => {
+        const username = document.getElementById("regUsername").value.trim().toLowerCase();
         const payload = {
           action: "registerUser",
+          username: username,
+          id_user: username,
           nama: document.getElementById("regNama").value.trim(),
           no_wa: document.getElementById("regWa").value.trim(),
           nama_akun_google: document.getElementById("regGoogle").value.trim(),
@@ -905,8 +911,12 @@
           foto_profil: regPhotoDataUrl || ""
         };
 
-        if (!payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.nama_bisnis || !payload.link_review_maps || !payload.pin) {
+        if (!payload.username || !payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.nama_bisnis || !payload.link_review_maps || !payload.pin) {
           setAuthMessage("Semua kolom wajib diisi kecuali foto profil.", "text-rose-600");
+          return;
+        }
+        if (!/^[a-z0-9._]{3,20}$/.test(payload.username)) {
+          setAuthMessage("Username 3-20 karakter (huruf kecil, angka, titik, atau underscore).", "text-rose-600");
           return;
         }
 
@@ -921,12 +931,20 @@
 
         setAuthMessage("Mendaftarkan akun & mengunggah foto profil...", "text-slate-600");
         await postAction(payload);
-        await new Promise(r => setTimeout(r, 1800));
 
-        const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(payload.no_wa)}`);
-        const data = await res.json();
-        if (data.status === "success") {
-          if (data.user && data.user.foto_profil && cleanWa) {
+        let verifiedData = null;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          await new Promise(r => setTimeout(r, 1500));
+          const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(username)}`);
+          const data = await res.json();
+          if (data.status === "success") {
+            verifiedData = data;
+            break;
+          }
+        }
+
+        if (verifiedData) {
+          if (verifiedData.user && verifiedData.user.foto_profil && cleanWa) {
             try {
               const pendingMap = JSON.parse(localStorage.getItem(PENDING_PHOTO_KEY) || "{}");
               delete pendingMap[cleanWa];
@@ -934,11 +952,12 @@
             } catch (_) {}
           }
           clearRegPhoto();
-          document.getElementById("loginIdOrWa").value = data.user.id_user;
+          document.getElementById("regUsername").value = "";
+          document.getElementById("loginIdOrWa").value = verifiedData.user.id_user || username;
           switchAuthTab("login");
-          setAuthMessage(`Pendaftaran berhasil! ID User Anda: ${data.user.id_user}. Silakan login untuk melihat foto profil Anda.`, "text-emerald-700");
+          setAuthMessage(`Pendaftaran berhasil! Username Anda: ${verifiedData.user.id_user || username}. Silakan login untuk melihat foto profil Anda.`, "text-emerald-700");
         } else {
-          setAuthMessage("Data dikirim. Silakan cek tab Verifikasi Akun beberapa detik lagi.", "text-amber-700");
+          setAuthMessage("Data dikirim. Jika username sudah dipakai atau masih diproses, cek tab Verifikasi Akun.", "text-amber-700");
         }
       }, "Mendaftar...");
     }
@@ -946,7 +965,7 @@
     async function verifyAccount(btn) {
       const q = document.getElementById("verifyInput").value.trim();
       if (!q) {
-        setAuthMessage("Masukkan No. WA / ID User / Nama terlebih dahulu.", "text-rose-600");
+        setAuthMessage("Masukkan No. WA / Username / Nama terlebih dahulu.", "text-rose-600");
         return;
       }
       return runButtonLoading(btn, async () => {
