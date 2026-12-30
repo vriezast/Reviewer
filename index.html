@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Bebagi Review Google Maps</title>
+  <title>Berbagi Review Google Maps</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -227,7 +227,15 @@
       <!-- HALAMAN 4: PROFIL -->
       <div id="pageProfile" class="hidden space-y-4">
         <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
-          <div class="h-24 bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500"></div>
+          <div class="h-24 bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 relative flex items-start justify-end p-3">
+            <button type="button" onclick="openGuideModal()"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-white/20 hover:bg-white/30 text-white backdrop-blur-sm border border-white/30 transition shadow-xs">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+              </svg>
+              Buku Panduan
+            </button>
+          </div>
           <div class="px-5 pb-5 -mt-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="flex items-end gap-4">
               <div class="w-24 aspect-[3/4] rounded-2xl overflow-hidden border-4 border-white bg-slate-100 relative flex items-center justify-center shadow-lg shrink-0">
@@ -254,9 +262,9 @@
                 class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition">
                 Upload / Edit Foto
               </button>
-              <button id="btnRemovePhoto" type="button" onclick="removeProfilePhoto(this)"
-                class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 transition">
-                Hapus Foto
+              <button type="button" onclick="openPasswordModal()"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-200 hover:bg-slate-200 transition">
+                Password
               </button>
               <button type="button" onclick="logout(this)"
                 class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition">
@@ -327,22 +335,6 @@
               </div>
             </div>
           </div>
-        </div>
-
-        <div class="bg-white/95 backdrop-blur rounded-3xl p-5 shadow-md border border-slate-200/80 space-y-3">
-          <h3 class="font-bold text-base text-slate-900">Ganti Password / PIN Akun</h3>
-          <div class="grid sm:grid-cols-3 gap-2.5">
-            <input id="oldPinInput" type="password" required placeholder="PIN Lama *" onfocus="keepInputVisible(this)"
-              class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-            <input id="newPinInput" type="password" required placeholder="PIN Baru *" onfocus="keepInputVisible(this)"
-              class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-            <input id="confirmPinInput" type="password" required placeholder="Ulangi PIN Baru *" onfocus="keepInputVisible(this)"
-              class="border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-          </div>
-          <button onclick="changePin(this)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 shadow-sm">
-            Simpan PIN Baru
-          </button>
-          <p id="changePinMsg" class="text-sm text-slate-700"></p>
         </div>
       </div>
     </section>
@@ -420,6 +412,56 @@
       </button>
     </div>
   </nav>
+
+  <!-- Modal Ganti Password / PIN -->
+  <div id="passwordModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-900">Ganti Password / PIN Akun</h2>
+        <button onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="oldPinInput" type="password" required placeholder="PIN Lama *" onfocus="keepInputVisible(this)"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="newPinInput" type="password" required placeholder="PIN Baru *" onfocus="keepInputVisible(this)"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="confirmPinInput" type="password" required placeholder="Ulangi PIN Baru *" onfocus="keepInputVisible(this)"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      </div>
+      <p id="changePinMsg" class="text-sm text-slate-700"></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closePasswordModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200">
+          Batal
+        </button>
+        <button onclick="changePin(this)" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-sm font-semibold hover:opacity-95 shadow-sm">
+          Simpan PIN Baru
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Buku Panduan -->
+  <div id="guideModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Dokumentasi Pengguna</div>
+          <h2 class="font-extrabold text-base text-slate-900">Buku Panduan Aplikasi</h2>
+        </div>
+        <button onclick="closeGuideModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 list-decimal list-inside">
+        <li><b>Aktivasi Akun:</b> Jika status masih <b>NONAKTIF</b>, selesaikan salah satu syarat di bagian Aktivasi lalu klik <b>Konfirmasi WA</b> (cooldown 10 menit).</li>
+        <li><b>Menu Home:</b> Pilih target bisnis yang belum direview, klik <b>Review Maps</b>, beri ulasan asli & positif, lalu klik <b>Selesai</b>.</li>
+        <li><b>Menu Inbox:</b> Cek review yang masuk dari anggota lain, balas melalui <b>Balas Maps</b>, lalu tekan <b>Tandai Dibalas</b>.</li>
+        <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik.</li>
+        <li><b>Menu Profil:</b> Klik <b>Upload / Edit Foto</b> untuk mengganti foto lama secara otomatis, atau <b>Password</b> untuk mengganti PIN.</li>
+      </ol>
+      <button type="button" onclick="closeGuideModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
+        Mengerti
+      </button>
+    </div>
+  </div>
 
   <!-- Modal Lupa Password -->
   <div id="forgotModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
@@ -814,6 +856,13 @@
       document.getElementById("forgotModal").classList.remove("hidden");
     }
     function closeForgotModal() { document.getElementById("forgotModal").classList.add("hidden"); }
+    function openPasswordModal() {
+      document.getElementById("changePinMsg").textContent = "";
+      document.getElementById("passwordModal").classList.remove("hidden");
+    }
+    function closePasswordModal() { document.getElementById("passwordModal").classList.add("hidden"); }
+    function openGuideModal() { document.getElementById("guideModal").classList.remove("hidden"); }
+    function closeGuideModal() { document.getElementById("guideModal").classList.add("hidden"); }
 
     function switchAuthTab(tab) {
       ["login", "register", "verify"].forEach(t => {
@@ -867,7 +916,6 @@
       const photoEl = document.getElementById("userProfilePhoto");
       const fallbackEl = document.getElementById("userProfileFallback");
       const initialsEl = document.getElementById("userProfileInitials");
-      const btnRemove = document.getElementById("btnRemovePhoto");
 
       initialsEl.textContent = getInitials(user.nama || user.nama_akun_google || "U");
       const photoUrl = String(user.foto_profil || user.avatar_url || "").trim();
@@ -875,19 +923,16 @@
         photoEl.onload = () => {
           photoEl.classList.remove("hidden");
           fallbackEl.classList.add("hidden");
-          if (btnRemove) btnRemove.classList.remove("hidden");
         };
         photoEl.onerror = () => {
           photoEl.classList.add("hidden");
           fallbackEl.classList.remove("hidden");
-          if (btnRemove) btnRemove.classList.add("hidden");
         };
         photoEl.src = photoUrl;
       } else {
         photoEl.removeAttribute("src");
         photoEl.classList.add("hidden");
         fallbackEl.classList.remove("hidden");
-        if (btnRemove) btnRemove.classList.add("hidden");
       }
     }
 
@@ -970,33 +1015,24 @@
       const statusEl = document.getElementById("photoStatusText");
       const btnUpload = document.getElementById("btnUploadPhoto");
       if (!file || !currentUser) return;
-      setButtonLoading(btnUpload, true, "Mengompres...");
+      setButtonLoading(btnUpload, true, "Mengganti...");
       try {
         const compressed = await compressImageToDataUrl(file, 300, 400, 0.72);
+        // Otomatis mengganti/menimpa foto lama dengan foto baru
         currentUser.foto_profil = compressed;
+        currentUser.avatar_url = compressed;
         userPhotoMap[String(currentUser.id_user).toUpperCase()] = compressed;
         saveSession(SESSION_USER_KEY, currentUser);
         renderProfileCard(currentUser);
         setButtonLoading(btnUpload, true, "Menyimpan...");
         await postAction({ action: "updateProfilePhoto", id_user: currentUser.id_user, foto_profil: compressed });
-        if (statusEl) statusEl.textContent = "Foto profil tersimpan.";
+        if (statusEl) statusEl.textContent = "Foto lama diganti foto baru.";
       } catch (_) {
         alert("Gagal memproses foto.");
       } finally {
         setButtonLoading(btnUpload, false);
         event.target.value = "";
       }
-    }
-
-    async function removeProfilePhoto(btn) {
-      if (!currentUser) return;
-      return runButtonLoading(btn, async () => {
-        currentUser.foto_profil = "";
-        delete userPhotoMap[String(currentUser.id_user).toUpperCase()];
-        saveSession(SESSION_USER_KEY, currentUser);
-        renderProfileCard(currentUser);
-        await postAction({ action: "updateProfilePhoto", id_user: currentUser.id_user, foto_profil: "" });
-      }, "Menghapus...");
     }
 
     // -------------------- CHAT --------------------
@@ -1076,7 +1112,7 @@
       box.innerHTML = "";
       chatConversations.forEach(c => {
         const key = String(c.partner_id).toUpperCase();
-        const photo = c.partner_foto || c.foto_profil || c.avatar_url || userPhotoMap[key] || "";
+        const photo = c.partner_foto || c.foto_profil || c.avatar_url || "";
         const isActive = activeChatPartner && String(activeChatPartner.partner_id).toUpperCase() === key;
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1277,14 +1313,15 @@
         const oldPin = document.getElementById("oldPinInput").value.trim();
         const newPin = document.getElementById("newPinInput").value.trim();
         const confirmPin = document.getElementById("confirmPinInput").value.trim();
-        if (!oldPin || !newPin || !confirmPin) { msg.textContent = "Semua kolom wajib diisi."; return; }
-        if (newPin !== confirmPin) { msg.textContent = "Konfirmasi PIN tidak sama."; return; }
+        if (!oldPin || !newPin || !confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Semua kolom wajib diisi."; return; }
+        if (newPin !== confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Konfirmasi PIN tidak sama."; return; }
         await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
         document.getElementById("oldPinInput").value = "";
         document.getElementById("newPinInput").value = "";
         document.getElementById("confirmPinInput").value = "";
-        msg.className = "text-sm text-emerald-700";
+        msg.className = "text-sm text-emerald-700 font-medium";
         msg.textContent = "PIN diperbarui.";
+        setTimeout(() => closePasswordModal(), 900);
       }, "Menyimpan...");
     }
 
