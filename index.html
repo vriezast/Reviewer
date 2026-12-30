@@ -103,7 +103,8 @@
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <input id="regNama" type="text" required placeholder="Nama Lengkap / Panggilan *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
-          <input id="regWa" type="text" required placeholder="No. WA (mis. 6281234567890) *"
+          <input id="regWa" type="text" required placeholder="No. WA (mis. 0812... atau 62812...) *"
+            oninput="handleWaInput(this)" onblur="this.value = normalizeWa(this.value)"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
           <input id="regGoogle" type="text" required placeholder="Nama Akun Google (di Maps) *"
             class="border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 outline-none rounded-xl px-4 py-2.5 text-sm bg-slate-50/60" />
@@ -308,7 +309,9 @@
         Pastikan Username/ID User dan Nomor WhatsApp sesuai agar permintaan reset dapat dikirim ke Admin.
       </p>
       <input id="fpUsername" type="text" required placeholder="Username / ID User (mis. budi_maps atau Mas Budi) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
-      <input id="fpWa" type="text" required placeholder="Nomor WhatsApp terdaftar (628...) *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <input id="fpWa" type="text" required placeholder="Nomor WhatsApp terdaftar (08... atau 628...) *"
+        oninput="handleWaInput(this)" onblur="this.value = normalizeWa(this.value)"
+        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
       <input id="fpNote" type="text" required placeholder="Catatan untuk admin *" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
 
       <div id="fpVerifyBox" class="hidden rounded-xl p-3 text-sm bg-emerald-50 border border-emerald-200 text-emerald-900"></div>
@@ -361,6 +364,21 @@
     let reviewedTargets = [];
     let targetFilterMode = "pending";
     let regPhotoDataUrl = "";
+
+    // -------------------- NORMALISASI NO. WA --------------------
+    function normalizeWa(val) {
+      let digits = String(val || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) {
+        digits = "62" + digits.slice(1);
+      }
+      return digits;
+    }
+
+    function handleWaInput(el) {
+      const cleaned = String(el.value || "").replace(/\D/g, "");
+      el.value = cleaned.startsWith("0") ? "62" + cleaned.slice(1) : cleaned;
+    }
 
     // -------------------- LOADING HELPER TOMBOL --------------------
     function setButtonLoading(btn, isLoading, loadingText = "Memproses...") {
@@ -581,7 +599,7 @@
               sx = Math.round((img.width - sw) / 2);
             } else if (srcRatio < targetRatio) {
               sh = Math.round(img.width / targetRatio);
-              sy = 0; // utamakan bagian atas (wajah/kepala)
+              sy = 0;
             }
 
             const canvas = document.createElement("canvas");
@@ -841,7 +859,7 @@
     }
 
     function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
-      const cleanWa = String(noWa || "").replace(/\D/g, "");
+      const cleanWa = normalizeWa(noWa);
       const text = String(templateWa || "")
         .replaceAll("{nama_maps_tujuan}", targetMaps || "")
         .replaceAll("{nama_pemberi_review}", namaPemberi || "")
@@ -860,12 +878,16 @@
     // -------------------- AUTH PENGGUNA --------------------
     async function loginUser(btn) {
       return runButtonLoading(btn, async () => {
-        const idOrWa = document.getElementById("loginIdOrWa").value.trim();
+        const rawIdOrWa = document.getElementById("loginIdOrWa").value.trim();
         const pin = document.getElementById("loginPin").value.trim();
-        if (!idOrWa || !pin) {
+        if (!rawIdOrWa || !pin) {
           setAuthMessage("Username / ID User atau No. WA dan Password/PIN wajib diisi.", "text-rose-600");
           return;
         }
+        const idOrWa = /^0\d+$/.test(rawIdOrWa.replace(/\D/g, "")) && !/[a-zA-Z._]/.test(rawIdOrWa)
+          ? normalizeWa(rawIdOrWa)
+          : rawIdOrWa;
+
         setAuthMessage("Memeriksa...", "text-slate-600");
 
         const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
@@ -876,7 +898,7 @@
         }
 
         const userObj = data.user || {};
-        const cleanWa = String(userObj.no_wa || "").replace(/\D/g, "");
+        const cleanWa = normalizeWa(userObj.no_wa);
         if (!userObj.foto_profil && cleanWa) {
           try {
             const pendingMap = JSON.parse(localStorage.getItem(PENDING_PHOTO_KEY) || "{}");
@@ -895,12 +917,16 @@
     async function registerUser(btn) {
       return runButtonLoading(btn, async () => {
         const username = document.getElementById("regUsername").value.trim().toLowerCase();
+        const waInput = document.getElementById("regWa");
+        const cleanWa = normalizeWa(waInput.value);
+        waInput.value = cleanWa;
+
         const payload = {
           action: "registerUser",
           username: username,
           id_user: username,
           nama: document.getElementById("regNama").value.trim(),
-          no_wa: document.getElementById("regWa").value.trim(),
+          no_wa: cleanWa,
           nama_akun_google: document.getElementById("regGoogle").value.trim(),
           nama_bisnis: document.getElementById("regBisnis").value.trim(),
           link_review_maps: document.getElementById("regLink").value.trim(),
@@ -917,7 +943,6 @@
           return;
         }
 
-        const cleanWa = payload.no_wa.replace(/\D/g, "");
         if (regPhotoDataUrl && cleanWa) {
           try {
             const pendingMap = JSON.parse(localStorage.getItem(PENDING_PHOTO_KEY) || "{}");
@@ -960,11 +985,15 @@
     }
 
     async function verifyAccount(btn) {
-      const q = document.getElementById("verifyInput").value.trim();
-      if (!q) {
+      const rawQ = document.getElementById("verifyInput").value.trim();
+      if (!rawQ) {
         setAuthMessage("Masukkan No. WA / Username / Nama terlebih dahulu.", "text-rose-600");
         return;
       }
+      const q = /^0\d+$/.test(rawQ.replace(/\D/g, "")) && !/[a-zA-Z._]/.test(rawQ)
+        ? normalizeWa(rawQ)
+        : rawQ;
+
       return runButtonLoading(btn, async () => {
         setAuthMessage("Mengecek...", "text-slate-600");
         const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
@@ -983,7 +1012,9 @@
     async function checkForgotEligibility(btn) {
       return runButtonLoading(btn, async () => {
         const username = document.getElementById("fpUsername").value.trim();
-        const noWa = document.getElementById("fpWa").value.trim();
+        const waInput = document.getElementById("fpWa");
+        const noWa = normalizeWa(waInput.value);
+        waInput.value = noWa;
         const note = document.getElementById("fpNote").value.trim();
         const msg = document.getElementById("fpMsg");
         const box = document.getElementById("fpVerifyBox");
@@ -1022,7 +1053,7 @@
         await postAction({
           action: "requestPinReset",
           username: document.getElementById("fpUsername").value.trim(),
-          no_wa: document.getElementById("fpWa").value.trim(),
+          no_wa: normalizeWa(document.getElementById("fpWa").value),
           catatan: document.getElementById("fpNote").value.trim()
         });
         alert("Permintaan reset password terkirim ke Admin. Silakan tunggu reset PIN dari Admin.");
