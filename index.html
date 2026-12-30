@@ -35,8 +35,35 @@
     @keyframes spin {
       to { transform: rotate(360deg); }
     }
-    .bottom-nav-safe {
-      padding-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
+    .android-nav {
+      position: relative;
+      padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    }
+    .android-nav-pill {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      height: 36px;
+      border-radius: 9999px;
+      background: rgba(79, 70, 229, 0.14);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .android-nav-btn {
+      position: relative;
+      z-index: 1;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 0.14s ease, color 0.2s ease;
+    }
+    .android-nav-btn:active {
+      transform: scale(0.92);
+    }
+    .android-nav-btn[aria-selected="true"] .android-nav-icon {
+      transform: translateY(-1px) scale(1.06);
+    }
+    .android-nav-icon {
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
   </style>
 </head>
@@ -490,50 +517,52 @@
     </section>
   </div>
 
-  <!-- Bottom Navigation ala Aplikasi Android -->
-  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-6px_24px_rgba(15,23,42,0.08)] bottom-nav-safe">
-    <div class="max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-end gap-1">
-      <button id="navHome" type="button" onclick="switchBottomTab('home')"
-        class="flex flex-col items-center justify-center py-1 rounded-2xl transition text-indigo-600">
-        <div class="w-11 h-11 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-600/25">
+  <!-- Bottom Navigation ala Aplikasi Android (Material 3 Pill Indicator) -->
+  <nav id="bottomNav" class="hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)] android-nav">
+    <div id="androidNavTrack" class="relative max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-center gap-1">
+      <div id="androidNavPill" class="android-nav-pill" aria-hidden="true"></div>
+
+      <button id="navHome" type="button" role="tab" aria-selected="true" onclick="switchBottomTab('home')"
+        class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 font-bold">
+        <div class="relative android-nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3.172 3 10.672V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-5h2v5a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10.672l-9-7.5Z" />
           </svg>
         </div>
-        <span class="text-[11px] font-extrabold mt-0.5 leading-tight">Home</span>
+        <span class="text-[11px] mt-0.5 leading-tight">Home</span>
       </button>
 
-      <button id="navInbox" type="button" onclick="switchBottomTab('inbox')"
-        class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
-        <div class="relative">
+      <button id="navInbox" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('inbox')"
+        class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
+        <div class="relative android-nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
           </svg>
           <span id="inboxCount" class="hidden -top-1.5 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px] font-semibold mt-1 leading-tight">Inbox</span>
+        <span class="text-[11px] mt-0.5 leading-tight">Inbox</span>
       </button>
 
-      <button id="navChat" type="button" onclick="switchBottomTab('chat')"
-        class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
-        <div class="relative">
+      <button id="navChat" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('chat')"
+        class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
+        <div class="relative android-nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
           </svg>
           <span id="chatUnreadCount" class="hidden -top-1.5 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px] font-semibold mt-1 leading-tight">Chat</span>
+        <span class="text-[11px] mt-0.5 leading-tight">Chat</span>
       </button>
 
-      <button id="navProfile" type="button" onclick="switchBottomTab('profile')"
-        class="relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800">
-        <div class="relative">
+      <button id="navProfile" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('profile')"
+        class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
+        <div class="relative android-nav-icon">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
           <span id="profileInactiveDot" class="hidden -top-0.5 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white"></span>
         </div>
-        <span class="text-[11px] font-semibold mt-1 leading-tight">Profil</span>
+        <span class="text-[11px] mt-0.5 leading-tight">Profil</span>
       </button>
     </div>
   </nav>
@@ -1205,7 +1234,24 @@
       loadAdminData();
     }
 
-    // -------------------- BOTTOM NAV (HALAMAN TERPISAH) --------------------
+    // -------------------- BOTTOM NAV (ANDROID MATERIAL 3 PILL) --------------------
+    function updateAndroidNavPill() {
+      const track = document.getElementById("androidNavTrack");
+      const pill = document.getElementById("androidNavPill");
+      const activeBtn = document.getElementById(
+        "nav" + activeBottomTab.charAt(0).toUpperCase() + activeBottomTab.slice(1)
+      );
+      if (!track || !pill || !activeBtn) return;
+
+      const trackRect = track.getBoundingClientRect();
+      const btnRect = activeBtn.getBoundingClientRect();
+      const pillWidth = Math.min(72, Math.max(56, btnRect.width * 0.68));
+      const centerX = btnRect.left - trackRect.left + btnRect.width / 2 - pillWidth / 2;
+
+      pill.style.width = `${pillWidth}px`;
+      pill.style.transform = `translateX(${centerX}px)`;
+    }
+
     function switchBottomTab(tab) {
       activeBottomTab = tab;
       syncMainHeaderVisibility();
@@ -1220,25 +1266,22 @@
         document.getElementById(map[k]).classList.toggle("hidden", k !== tab);
       });
 
-      const setActive = (id, isHome) => {
-        const el = document.getElementById(id);
+      const tabs = ["home", "inbox", "chat", "profile"];
+      tabs.forEach(k => {
+        const el = document.getElementById("nav" + k.charAt(0).toUpperCase() + k.slice(1));
         if (!el) return;
-        if (isHome) {
-          el.className = tab === "home"
-            ? "flex flex-col items-center justify-center py-1 rounded-2xl transition text-indigo-600"
-            : "flex flex-col items-center justify-center py-1 rounded-2xl transition text-slate-500";
-        } else {
-          const active = tab === id.replace("nav", "").toLowerCase();
-          el.className = active
-            ? "relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-indigo-600 font-bold"
-            : "relative flex flex-col items-center justify-center py-1.5 rounded-2xl transition text-slate-500 hover:text-slate-800";
-        }
-      };
+        const isActive = k === tab;
+        el.setAttribute("aria-selected", isActive ? "true" : "false");
+        el.className = isActive
+          ? "android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 font-bold"
+          : "android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold hover:text-slate-800";
+      });
 
-      setActive("navHome", true);
-      setActive("navInbox", false);
-      setActive("navChat", false);
-      setActive("navProfile", false);
+      requestAnimationFrame(updateAndroidNavPill);
+
+      try {
+        if (navigator.vibrate) navigator.vibrate(10);
+      } catch (_) {}
 
       if (tab === "chat") {
         loadChatThread();
@@ -2203,6 +2246,8 @@
 
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function escJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
+
+    window.addEventListener("resize", updateAndroidNavPill);
 
     window.addEventListener("DOMContentLoaded", () => {
       setupViewportKeyboardGuard();
