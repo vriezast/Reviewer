@@ -52,6 +52,37 @@
     </div>
   </div>
 
+  <!-- Banner Pengumuman Schedule Maintenance -->
+  <div id="scheduleMaintenanceBanner" class="hidden max-w-5xl mx-auto px-3.5 sm:px-6 pt-3">
+    <div class="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 shadow-sm flex items-start gap-3">
+      <div class="w-8 h-8 rounded-xl bg-amber-200 text-amber-800 font-extrabold flex items-center justify-center shrink-0">⏱</div>
+      <div class="text-xs sm:text-sm leading-snug flex-1">
+        <div class="font-extrabold">Jadwal Maintenance Sistem</div>
+        <div id="scheduleMaintenanceText" class="mt-0.5 text-amber-900"></div>
+        <div id="scheduleMaintenanceCountdown" class="mt-1 font-bold text-amber-700"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay Maintenance untuk User -->
+  <div id="maintenanceOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 text-center space-y-4 border border-amber-200">
+      <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 font-extrabold text-xl flex items-center justify-center mx-auto">!</div>
+      <h2 class="text-lg font-extrabold text-slate-900">Mode Maintenance Aktif</h2>
+      <p id="maintenanceOverlayMsg" class="text-sm text-slate-600 leading-relaxed">
+        Portal sedang dalam mode maintenance. Silakan coba lagi beberapa saat.
+      </p>
+      <div class="flex gap-2">
+        <button type="button" onclick="location.reload()" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
+          Cek Lagi
+        </button>
+        <button type="button" onclick="openAdminModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-800 text-sm font-semibold hover:bg-slate-200">
+          Login Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div class="max-w-5xl mx-auto p-3.5 sm:p-6">
     <!-- Header (Hanya tampil di Auth, Admin, dan menu HOME) -->
     <header id="mainHeader" class="bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 text-white rounded-3xl shadow-lg shadow-blue-900/10 p-4 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -371,6 +402,31 @@
       </div>
 
       <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
+        <h2 class="font-bold text-base text-slate-900">Schedule Maintenance (Persiapan Pengguna)</h2>
+        <p class="text-xs text-slate-500">Atur jadwal agar pengguna mendapat pengumuman dan hitung mundur sebelum maintenance dimulai.</p>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Waktu Mulai</label>
+            <input id="schedStartInput" type="datetime-local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Estimasi Selesai</label>
+            <input id="schedEndInput" type="datetime-local" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+          </div>
+        </div>
+        <input id="schedNoteInput" type="text" placeholder="Catatan (mis. Pembaruan server & optimasi database)"
+          class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-slate-50" />
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="saveMaintenanceSchedule(this)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700">
+            Simpan Jadwal
+          </button>
+          <button type="button" onclick="clearMaintenanceSchedule(this)" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">
+            Hapus Jadwal
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <h2 class="font-bold text-base text-slate-900">Permintaan Reset Password / PIN</h2>
         <div id="adminResetList" class="space-y-2"></div>
       </div>
@@ -651,6 +707,127 @@
     let lastUnreadChatCount = 0;
     let adminUsersCache = [];
     let adminReviewsCache = [];
+    let maintenanceMode = "OFF";
+    let maintenanceScheduleObj = null;
+    let scheduleCountdownTimer = null;
+
+    // -------------------- MAINTENANCE & SCHEDULE --------------------
+    function applyMaintenanceGuard(mode, message = "Portal sedang dalam mode maintenance. Silakan coba lagi beberapa saat.") {
+      maintenanceMode = String(mode || "OFF").trim().toUpperCase();
+      const overlay = document.getElementById("maintenanceOverlay");
+      const msgEl = document.getElementById("maintenanceOverlayMsg");
+
+      if (maintenanceMode === "ON" && !currentAdmin) {
+        stopChatPolling();
+        if (msgEl) msgEl.textContent = message;
+        overlay?.classList.remove("hidden");
+      } else {
+        overlay?.classList.add("hidden");
+      }
+    }
+
+    function parseMaintenanceSchedule(raw) {
+      if (!raw) return null;
+      if (typeof raw === "object") return raw;
+      try {
+        const obj = JSON.parse(raw);
+        return obj && obj.start ? obj : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function renderMaintenanceScheduleBanner(raw) {
+      const banner = document.getElementById("scheduleMaintenanceBanner");
+      const textEl = document.getElementById("scheduleMaintenanceText");
+      const cdEl = document.getElementById("scheduleMaintenanceCountdown");
+      if (!banner || !textEl || !cdEl) return;
+
+      maintenanceScheduleObj = parseMaintenanceSchedule(raw);
+      if (scheduleCountdownTimer) {
+        clearInterval(scheduleCountdownTimer);
+        scheduleCountdownTimer = null;
+      }
+
+      if (!maintenanceScheduleObj || !maintenanceScheduleObj.start) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const startDate = new Date(maintenanceScheduleObj.start);
+      const endDate = maintenanceScheduleObj.end ? new Date(maintenanceScheduleObj.end) : null;
+      if (isNaN(startDate.getTime())) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const fmt = (d) => d.toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      const rangeStr = endDate && !isNaN(endDate.getTime())
+        ? `${fmt(startDate)} s/d ${fmt(endDate)}`
+        : fmt(startDate);
+      const note = maintenanceScheduleObj.note ? ` · ${maintenanceScheduleObj.note}` : "";
+
+      textEl.textContent = `${rangeStr}${note}`;
+      banner.classList.remove("hidden");
+
+      const updateCd = () => {
+        const diff = startDate.getTime() - Date.now();
+        if (diff <= 0) {
+          cdEl.textContent = "Status: Waktu maintenance telah dimulai / sedang berlangsung.";
+        } else {
+          const totalSec = Math.floor(diff / 1000);
+          const days = Math.floor(totalSec / 86400);
+          const hrs = Math.floor((totalSec % 86400) / 3600);
+          const mins = Math.floor((totalSec % 3600) / 60);
+          const secs = totalSec % 60;
+          const dPart = days > 0 ? `${days}h ` : "";
+          cdEl.textContent = `Dimulai dalam: ${dPart}${String(hrs).padStart(2, "0")}j ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}d`;
+        }
+      };
+      updateCd();
+      scheduleCountdownTimer = setInterval(updateCd, 1000);
+    }
+
+    async function saveMaintenanceSchedule(btn) {
+      const start = document.getElementById("schedStartInput").value;
+      const end = document.getElementById("schedEndInput").value;
+      const note = document.getElementById("schedNoteInput").value.trim();
+      if (!start) {
+        alert("Waktu mulai maintenance wajib diisi.");
+        return;
+      }
+      const payloadStr = JSON.stringify({ start, end, note });
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminUpdateSetting",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          parameter: "MAINTENANCE_SCHEDULE",
+          nilai: payloadStr
+        });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+        alert("Jadwal maintenance berhasil disimpan.");
+      }, "Menyimpan...");
+    }
+
+    async function clearMaintenanceSchedule(btn) {
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminUpdateSetting",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          parameter: "MAINTENANCE_SCHEDULE",
+          nilai: ""
+        });
+        document.getElementById("schedStartInput").value = "";
+        document.getElementById("schedEndInput").value = "";
+        document.getElementById("schedNoteInput").value = "";
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+        alert("Jadwal maintenance dihapus.");
+      }, "Menghapus...");
+    }
 
     // -------------------- HEADER & STATS VISIBILITY --------------------
     function syncMainHeaderVisibility() {
@@ -956,6 +1133,7 @@
     function enterAdminDashboard(admin) {
       currentAdmin = admin;
       setAdminKeyVisible(false);
+      applyMaintenanceGuard("OFF");
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("userDashboard").classList.add("hidden");
       document.getElementById("bottomNav").classList.add("hidden");
@@ -1316,6 +1494,11 @@
         const partnerId = activeChatPartner ? activeChatPartner.partner_id : "";
         const res = await fetch(`${API_URL}?action=getMessages&id_user=${encodeURIComponent(currentUser.id_user)}&partner_id=${encodeURIComponent(partnerId)}`);
         const data = await res.json();
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
+          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
+          applyMaintenanceGuard("ON", data.message);
+          return;
+        }
         if (data.status !== "success") return;
 
         chatConversations = data.conversations || [];
@@ -1474,6 +1657,11 @@
           ? normalizeWa(rawIdOrWa) : rawIdOrWa;
         const res = await fetch(`${API_URL}?action=login&id_user=${encodeURIComponent(idOrWa)}&pin=${encodeURIComponent(pin)}`);
         const data = await res.json();
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
+          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
+          applyMaintenanceGuard("ON", data.message);
+          return;
+        }
         if (data.status !== "success") {
           setAuthMessage(data.message || "Login gagal", "text-rose-600");
           return;
@@ -1519,6 +1707,11 @@
       return runButtonLoading(btn, async () => {
         const res = await fetch(`${API_URL}?action=verifyAccount&query=${encodeURIComponent(q)}`);
         const data = await res.json();
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
+          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
+          applyMaintenanceGuard("ON", data.message);
+          return;
+        }
         if (data.status === "success") {
           setAuthMessage(`Terdaftar: ${data.user.nama} (${data.user.id_user}) · Status: ${data.user.status_aktif || "NONAKTIF"}`, "text-emerald-700");
         } else {
@@ -1537,6 +1730,11 @@
         if (!username || !noWa || !note) { msg.textContent = "Semua kolom wajib diisi."; return; }
         const res = await fetch(`${API_URL}?action=checkResetEligibility&username=${encodeURIComponent(username)}&no_wa=${encodeURIComponent(noWa)}`);
         const data = await res.json();
+        if (data.status === "maintenance" || data.mode_maintenance === "ON") {
+          renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
+          applyMaintenanceGuard("ON", data.message);
+          return;
+        }
         if (data.status !== "success" || !data.matched) { msg.textContent = data.message || "Tidak cocok."; return; }
         forgotVerified = true;
         msg.textContent = "";
@@ -1588,6 +1786,14 @@
         ]);
         const tData = await tRes.json();
         const iData = await iRes.json();
+
+        renderMaintenanceScheduleBanner(tData.maintenance_schedule || "");
+        if (tData.status === "maintenance" || tData.mode_maintenance === "ON") {
+          applyMaintenanceGuard("ON", tData.message);
+          return;
+        }
+        applyMaintenanceGuard(tData.mode_maintenance || "OFF");
+
         if (tData.status !== "success") {
           if (!silent) logout();
           return;
@@ -1807,7 +2013,16 @@
           if (!silent) logout();
           return;
         }
+        applyMaintenanceGuard("OFF");
         document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
+
+        renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
+        const parsedSched = parseMaintenanceSchedule(data.maintenance_schedule);
+        if (parsedSched) {
+          document.getElementById("schedStartInput").value = parsedSched.start || "";
+          document.getElementById("schedEndInput").value = parsedSched.end || "";
+          document.getElementById("schedNoteInput").value = parsedSched.note || "";
+        }
 
         const rstBox = document.getElementById("adminResetList");
         const reqs = data.reset_requests || [];
