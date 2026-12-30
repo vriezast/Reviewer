@@ -158,7 +158,7 @@
               Upload / Edit
             </button>
             <button id="btnRemovePhoto" type="button" onclick="removeProfilePhoto()"
-              class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-rose-600/90 text-white hover:bg-rose-700 transition">
+              class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-rose-600/90 text-white hover:bg-rose-700 transition">
               Hapus
             </button>
           </div>
@@ -316,6 +316,9 @@
     let activeChatPartner = null;
     let chatConversations = [];
     let chatPollingTimer = null;
+    let activeTargets = [];
+    let reviewedTargets = [];
+    let targetFilterMode = "pending"; // "pending" | "reviewed"
 
     // -------------------- SESI (TAHAN REFRESH) --------------------
     function saveSession(key, payload) {
@@ -883,46 +886,108 @@
         saranBox.classList.remove("hidden");
       }
 
-      renderTargets(tData.targets || []);
+      const allTargets = tData.targets || [];
+      if (Array.isArray(tData.reviewed_targets)) {
+        activeTargets = allTargets;
+        reviewedTargets = tData.reviewed_targets;
+      } else {
+        activeTargets = allTargets.filter(t => {
+          const st = String(t.status_review || "").trim().toUpperCase();
+          return st === "BELUM" || st === "";
+        });
+        reviewedTargets = allTargets.filter(t => {
+          const st = String(t.status_review || "").trim().toUpperCase();
+          return st !== "BELUM" && st !== "";
+        });
+      }
+
+      renderTargets();
       renderInbox(iData.incoming || []);
       loadChatThread(true);
     }
 
-    function renderTargets(targets) {
+    function switchTargetFilter(mode) {
+      targetFilterMode = mode;
+      renderTargets();
+    }
+
+    function renderTargets() {
       const box = document.getElementById("panelTargets");
-      box.innerHTML = "";
-      targets.forEach(t => {
+      const list = targetFilterMode === "reviewed" ? reviewedTargets : activeTargets;
+
+      const filterBar = `
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-white/90 rounded-2xl p-3 border border-slate-200/80 shadow-xs">
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="switchTargetFilter('pending')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                targetFilterMode === "pending"
+                  ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }">
+              Belum Direview (${activeTargets.length})
+            </button>
+            <button type="button" onclick="switchTargetFilter('reviewed')"
+              class="px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
+                targetFilterMode === "reviewed"
+                  ? "bg-emerald-600 text-white shadow-sm"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+              }">
+              Sudah Direview (${reviewedTargets.length})
+            </button>
+          </div>
+          <span class="text-[11px] text-slate-500">
+            ${targetFilterMode === "pending" ? "Target yang sudah direview otomatis disembunyikan." : "Riwayat target yang sudah Anda review."}
+          </span>
+        </div>
+      `;
+
+      if (!list.length) {
+        const emptyText = targetFilterMode === "reviewed"
+          ? "Belum ada target yang masuk kategori Sudah Direview."
+          : "Semua target aktif sudah Anda review. Cek tab Sudah Direview untuk riwayat.";
+        box.innerHTML = `${filterBar}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">${emptyText}</div>`;
+        return;
+      }
+
+      const cardsHtml = list.map(t => {
         const waUrl = buildWaUrl(t.no_wa, t.target_bisnis, currentUser.nama, currentUser.nama_bisnis);
         const statusUpper = String(t.status_review || "").toUpperCase();
+        const isReviewed = statusUpper !== "BELUM" && statusUpper !== "";
+        const statusLabel = isReviewed ? `SUDAH DI REVIEW (${statusUpper})` : "BELUM";
         const statusBadge = statusUpper === "TERVERIFIKASI"
           ? "bg-emerald-100 text-emerald-800"
-          : statusUpper === "SELESAI"
+          : isReviewed
             ? "bg-sky-100 text-sky-800"
             : "bg-amber-100 text-amber-800";
 
-        const card = document.createElement("div");
-        card.className = "bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition";
-        card.innerHTML = `
-          <div class="space-y-1">
-            <div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div>
-            <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
-              <span>Pemilik: <b class="text-slate-700">${esc(t.nama_pemilik)}</b></span>
-              <span class="px-2 py-0.5 rounded-full font-bold ${statusBadge}">${esc(t.status_review)}</span>
+        return `
+          <div class="bg-white/95 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition">
+            <div class="space-y-1">
+              <div class="font-bold text-slate-900">${esc(t.target_bisnis)}</div>
+              <div class="text-xs text-slate-500 flex flex-wrap items-center gap-2">
+                <span>Pemilik: <b class="text-slate-700">${esc(t.nama_pemilik)}</b></span>
+                <span class="px-2 py-0.5 rounded-full font-bold ${statusBadge}">${esc(statusLabel)}</span>
+              </div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              ${!isReviewed ? `
+                <button onclick="openReview('${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">Review di Maps</button>
+                <button onclick="doneReview('${escJs(t.id_target)}')"
+                  class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sudah Selesai</button>
+              ` : `
+                <span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Sudah Direview</span>
+              `}
+              <button onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}')"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
+              ${t.no_wa ? `<a href="${waUrl}" target="_blank" rel="noopener"
+                class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition">Chat WA Tujuan</a>` : ""}
             </div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button onclick="openReview('${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm transition">Review di Maps</button>
-            <button onclick="doneReview('${escJs(t.id_target)}')"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">Sudah Selesai</button>
-            <button onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}')"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">Chat</button>
-            ${t.no_wa ? `<a href="${waUrl}" target="_blank" rel="noopener"
-              class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700 shadow-sm transition">Chat WA Tujuan</a>` : ""}
-          </div>
         `;
-        box.appendChild(card);
-      });
+      }).join("");
+
+      box.innerHTML = filterBar + cardsHtml;
     }
 
     function renderInbox(list) {
