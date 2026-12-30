@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Berbagi Review Google Maps</title>
+  <title>Tukar Review Google Maps</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -179,6 +179,22 @@
     <section id="userDashboard" class="hidden space-y-4">
       <div id="saranBox" class="hidden bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 text-sky-950 rounded-2xl p-3.5 text-xs sm:text-sm font-medium shadow-xs"></div>
 
+      <!-- Ringkasan Statistik (Tampil di Home & Profil) -->
+      <div id="statsBar" class="grid grid-cols-3 gap-2.5 sm:gap-3">
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-3 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Review Diberikan</div>
+          <div id="statGiven" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-3 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Review Diterima</div>
+          <div id="statReceived" class="text-lg sm:text-xl font-extrabold text-indigo-600 mt-0.5">0</div>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-3 shadow-xs">
+          <div class="text-[11px] font-semibold text-slate-500">Belum Dibalas</div>
+          <div id="statPendingReply" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5">0</div>
+        </div>
+      </div>
+
       <!-- HALAMAN 1: HOME (TARGET REVIEW) -->
       <div id="pageHome" class="space-y-3"></div>
 
@@ -275,7 +291,13 @@
         </div>
 
         <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
-          <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Bisnis & Link Maps</div>
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Bisnis & Link Maps</div>
+            <button type="button" onclick="openEditMapsModal()"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 transition">
+              Edit Maps
+            </button>
+          </div>
           <div id="myMapsBusiness" class="text-base font-extrabold text-slate-900">-</div>
           <div id="myMapsUrlText" class="text-xs text-blue-700 break-all bg-blue-50/80 border border-blue-100 rounded-xl px-3.5 py-2.5">-</div>
           <div class="flex flex-wrap gap-2">
@@ -354,12 +376,32 @@
       </div>
 
       <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
-        <h2 class="font-bold text-base text-slate-900">Moderasi Log Review</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base text-slate-900">Moderasi Log Review</h2>
+          <select id="adminReviewFilter" onchange="renderAdminReviews()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50">
+            <option value="ALL">Semua Status</option>
+            <option value="MENUNGGU">Menunggu</option>
+            <option value="TERVERIFIKASI">Terverifikasi</option>
+            <option value="DITOLAK">Ditolak</option>
+          </select>
+        </div>
         <div id="adminReviewsList" class="space-y-2"></div>
       </div>
 
       <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
-        <h2 class="font-bold text-base text-slate-900">Status Pengguna</h2>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="font-bold text-base text-slate-900">Status Pengguna</h2>
+          <div class="flex flex-wrap gap-2">
+            <input id="adminUserSearch" type="text" oninput="renderAdminUsers()" placeholder="Cari ID / Nama / Bisnis..."
+              class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs bg-slate-50" />
+            <select id="adminUserFilter" onchange="renderAdminUsers()" class="border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50">
+              <option value="ALL">Semua Status</option>
+              <option value="AKTIF">AKTIF</option>
+              <option value="NONAKTIF">NONAKTIF</option>
+              <option value="BLOKIR">BLOKIR</option>
+            </select>
+          </div>
+        </div>
         <div id="adminUsersList" class="space-y-2"></div>
       </div>
     </section>
@@ -413,6 +455,46 @@
     </div>
   </nav>
 
+  <!-- Modal Konfirmasi Selesai Review -->
+  <div id="doneReviewModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-900">Konfirmasi Review Selesai</h2>
+        <button onclick="closeDoneReviewModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-slate-500">Opsional: tempel link bukti screenshot review sebelum ditandai selesai.</p>
+      <input id="doneProofInput" type="url" placeholder="https://... (opsional)" onfocus="keepInputVisible(this)"
+        class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      <div class="flex gap-2">
+        <button type="button" onclick="closeDoneReviewModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200">Batal</button>
+        <button id="btnSubmitDoneReview" type="button" onclick="submitDoneReview(this)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">Simpan Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Edit Bisnis & Link Maps -->
+  <div id="editMapsModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="font-bold text-base text-slate-900">Edit Bisnis & Link Maps</h2>
+        <button onclick="closeEditMapsModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="space-y-2.5">
+        <input id="editBisnisInput" type="text" required placeholder="Nama Bisnis / Maps *" onfocus="keepInputVisible(this)"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="editGoogleInput" type="text" required placeholder="Nama Akun Google *" onfocus="keepInputVisible(this)"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+        <input id="editLinkInput" type="url" required placeholder="Link Review Maps *" onfocus="keepInputVisible(this)"
+          class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm" />
+      </div>
+      <p id="editMapsMsg" class="text-sm text-rose-600"></p>
+      <div class="flex gap-2">
+        <button type="button" onclick="closeEditMapsModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200">Batal</button>
+        <button type="button" onclick="saveMapsProfile(this)" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">Simpan</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Ganti Password / PIN -->
   <div id="passwordModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
     <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md p-6 space-y-4">
@@ -454,8 +536,8 @@
         <li><b>Aktivasi Akun:</b> Jika status masih <b>NONAKTIF</b>, selesaikan salah satu syarat di bagian Aktivasi lalu klik <b>Konfirmasi WA</b> (cooldown 10 menit).</li>
         <li><b>Menu Home:</b> Pilih target bisnis yang belum direview, klik <b>Review Maps</b>, beri ulasan asli & positif, lalu klik <b>Selesai</b>.</li>
         <li><b>Menu Inbox:</b> Cek review yang masuk dari anggota lain, balas melalui <b>Balas Maps</b>, lalu tekan <b>Tandai Dibalas</b>.</li>
-        <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik.</li>
-        <li><b>Menu Profil:</b> Klik <b>Upload / Edit Foto</b> untuk mengganti foto lama secara otomatis, atau <b>Password</b> untuk mengganti PIN.</li>
+        <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik dengan notifikasi suara/getar saat ada pesan baru.</li>
+        <li><b>Menu Profil:</b> Klik <b>Upload / Edit Foto</b> untuk mengganti foto lama otomatis, <b>Edit Maps</b> untuk koreksi data bisnis, atau <b>Password</b> untuk mengganti PIN.</li>
       </ol>
       <button type="button" onclick="closeGuideModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
         Mengerti
@@ -520,12 +602,17 @@
     let isRefreshingData = false;
     let activeTargets = [];
     let reviewedTargets = [];
+    let incomingList = [];
     let targetFilterMode = "pending";
     let regPhotoDataUrl = "";
     let userPhotoMap = {};
     let activeBottomTab = "home";
+    let pendingDoneTargetId = "";
+    let lastUnreadChatCount = 0;
+    let adminUsersCache = [];
+    let adminReviewsCache = [];
 
-    // -------------------- HEADER VISIBILITY --------------------
+    // -------------------- HEADER & STATS VISIBILITY --------------------
     function syncMainHeaderVisibility() {
       const header = document.getElementById("mainHeader");
       if (!header) return;
@@ -533,6 +620,49 @@
         header.classList.toggle("hidden", activeBottomTab !== "home");
       } else {
         header.classList.remove("hidden");
+      }
+      const statsBar = document.getElementById("statsBar");
+      if (statsBar && currentUser) {
+        statsBar.classList.toggle("hidden", activeBottomTab !== "home" && activeBottomTab !== "profile");
+      }
+    }
+
+    function updateStatsBar() {
+      const given = reviewedTargets.length;
+      const received = incomingList.length;
+      const pendingReply = incomingList.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
+      const elGiven = document.getElementById("statGiven");
+      const elRec = document.getElementById("statReceived");
+      const elPend = document.getElementById("statPendingReply");
+      if (elGiven) elGiven.textContent = given;
+      if (elRec) elRec.textContent = received;
+      if (elPend) elPend.textContent = pendingReply;
+    }
+
+    // -------------------- NOTIF CHAT (SUARA & GETAR) --------------------
+    function playChatAlert() {
+      try {
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      } catch (_) {}
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.24);
+      } catch (_) {}
+      const navChat = document.getElementById("navChat");
+      if (navChat) {
+        navChat.classList.add("animate-pulse");
+        setTimeout(() => navChat.classList.remove("animate-pulse"), 3500);
       }
     }
 
@@ -542,7 +672,7 @@
       autoRefreshTimer = setInterval(() => {
         if (document.hidden || isRefreshingData) return;
         const activeEl = document.activeElement;
-        const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+        const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT");
         if (isTyping) return;
         if (currentUser) {
           loadUserData(true);
@@ -864,25 +994,43 @@
     function openGuideModal() { document.getElementById("guideModal").classList.remove("hidden"); }
     function closeGuideModal() { document.getElementById("guideModal").classList.add("hidden"); }
 
-    function switchAuthTab(tab) {
-      ["login", "register", "verify"].forEach(t => {
-        const cap = t.charAt(0).toUpperCase() + t.slice(1);
-        document.getElementById("panelAuth" + cap).classList.toggle("hidden", t !== tab);
-        document.getElementById("tabAuth" + cap).className = t === tab
-          ? "px-4 py-2 rounded-xl text-sm font-semibold bg-gradient-to-r from-blue-600 to-indigo-600 text-white shadow-sm"
-          : "px-4 py-2 rounded-xl text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
-      });
-      setAuthMessage("", "text-slate-700");
+    function openEditMapsModal() {
+      if (!currentUser) return;
+      document.getElementById("editBisnisInput").value = currentUser.nama_bisnis || "";
+      document.getElementById("editGoogleInput").value = currentUser.nama_akun_google || "";
+      document.getElementById("editLinkInput").value = currentUser.link_review_maps || "";
+      document.getElementById("editMapsMsg").textContent = "";
+      document.getElementById("editMapsModal").classList.remove("hidden");
     }
+    function closeEditMapsModal() { document.getElementById("editMapsModal").classList.add("hidden"); }
 
-    function setAuthMessage(text, cls) {
-      const el = document.getElementById("authMsg");
-      el.className = `text-sm font-medium ${cls || "text-slate-700"}`;
-      el.textContent = text;
-    }
-
-    function setAdminKeyVisible(show) {
-      document.getElementById("btnAdminKey").classList.toggle("hidden", !show);
+    async function saveMapsProfile(btn) {
+      if (!currentUser) return;
+      const bisnis = document.getElementById("editBisnisInput").value.trim();
+      const google = document.getElementById("editGoogleInput").value.trim();
+      const link = document.getElementById("editLinkInput").value.trim();
+      const msg = document.getElementById("editMapsMsg");
+      if (!bisnis || !google || !link) {
+        msg.textContent = "Semua kolom wajib diisi.";
+        return;
+      }
+      return runButtonLoading(btn, async () => {
+        currentUser.nama_bisnis = bisnis;
+        currentUser.nama_akun_google = google;
+        currentUser.link_review_maps = link;
+        saveSession(SESSION_USER_KEY, currentUser);
+        renderProfileCard(currentUser);
+        document.getElementById("userInfo").innerHTML =
+          `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)}`;
+        await postAction({
+          action: "updateProfileMaps",
+          id_user: currentUser.id_user,
+          nama_bisnis: bisnis,
+          nama_akun_google: google,
+          link_review_maps: link
+        });
+        closeEditMapsModal();
+      }, "Menyimpan...");
     }
 
     // -------------------- PROFIL & AVATAR --------------------
@@ -1018,7 +1166,6 @@
       setButtonLoading(btnUpload, true, "Mengganti...");
       try {
         const compressed = await compressImageToDataUrl(file, 300, 400, 0.72);
-        // Otomatis mengganti/menimpa foto lama dengan foto baru
         currentUser.foto_profil = compressed;
         currentUser.avatar_url = compressed;
         userPhotoMap[String(currentUser.id_user).toUpperCase()] = compressed;
@@ -1077,6 +1224,11 @@
         });
 
         const unread = Number(data.total_unread || 0);
+        if (silent && unread > lastUnreadChatCount) {
+          playChatAlert();
+        }
+        lastUnreadChatCount = unread;
+
         const chatBadge = document.getElementById("chatUnreadCount");
         chatBadge.textContent = unread;
         chatBadge.classList.toggle("hidden", unread === 0);
@@ -1361,9 +1513,11 @@
           activeTargets = allTargets.filter(t => ["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
           reviewedTargets = allTargets.filter(t => !["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
         }
+        incomingList = iData.incoming || [];
 
+        updateStatsBar();
         renderTargets();
-        renderInbox(iData.incoming || []);
+        renderInbox(incomingList);
         loadChatThread(true);
       } finally {
         isRefreshingData = false;
@@ -1423,7 +1577,7 @@
             <div class="flex flex-wrap gap-2">
               ${!isReviewed ? `
                 <button ${disabledAttr} onclick="openReview(this,'${escJs(t.id_target)}','${escJs(t.target_bisnis)}','${escJs(t.link_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 ${disabledCls}">Review Maps</button>
-                <button ${disabledAttr} onclick="doneReview(this,'${escJs(t.id_target)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 ${disabledCls}">Selesai</button>
+                <button ${disabledAttr} onclick="doneReview('${escJs(t.id_target)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 ${disabledCls}">Selesai</button>
               ` : `<span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700">✓ Selesai</span>`}
               <button ${disabledAttr} onclick="openChatWith('${escJs(t.id_target)}','${escJs(t.nama_pemilik)}','${escJs(t.target_bisnis)}','${escJs(t.id_review)}','${escJs(partnerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 ${disabledCls}">Chat</button>
               ${t.no_wa ? `<a ${active ? `href="${waUrl}" target="_blank" rel="noopener"` : `href="javascript:void(0)"`} class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-teal-600 text-white hover:bg-teal-700 ${disabledCls}">WA</a>` : ""}
@@ -1484,11 +1638,25 @@
       }, "Membuka...");
     }
 
-    async function doneReview(btn, idTarget) {
+    function doneReview(idTarget) {
       if (!isUserActive()) return;
-      const bukti = prompt("Opsional: tempel link bukti screenshot review:") || "";
+      pendingDoneTargetId = idTarget;
+      document.getElementById("doneProofInput").value = "";
+      document.getElementById("doneReviewModal").classList.remove("hidden");
+    }
+
+    function closeDoneReviewModal() {
+      pendingDoneTargetId = "";
+      document.getElementById("doneReviewModal").classList.add("hidden");
+    }
+
+    async function submitDoneReview(btn) {
+      if (!isUserActive() || !pendingDoneTargetId) return;
+      const bukti = document.getElementById("doneProofInput").value.trim();
+      const idTarget = pendingDoneTargetId;
       return runButtonLoading(btn, async () => {
-        await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti.trim() });
+        await postAction({ action: "confirmDone", id_reviewer: currentUser.id_user, id_target: idTarget, url_bukti: bukti });
+        closeDoneReviewModal();
         await new Promise(r => setTimeout(r, 1000));
         await loadUserData();
       }, "Menyimpan...");
@@ -1554,35 +1722,55 @@
           rstBox.appendChild(row);
         });
 
-        const revBox = document.getElementById("adminReviewsList");
-        revBox.innerHTML = "";
-        (data.reviews || []).forEach(r => {
-          const row = document.createElement("div");
-          row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-          row.innerHTML = `<div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
-            <div class="flex gap-2">
-              <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
-              <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
-            </div>`;
-          revBox.appendChild(row);
-        });
-
-        const usrBox = document.getElementById("adminUsersList");
-        usrBox.innerHTML = "";
-        (data.users || []).forEach(u => {
-          const row = document.createElement("div");
-          row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-          row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div>
-            <div class="flex gap-2">
-              <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
-              <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
-              <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
-            </div>`;
-          usrBox.appendChild(row);
-        });
+        adminReviewsCache = data.reviews || [];
+        adminUsersCache = data.users || [];
+        renderAdminReviews();
+        renderAdminUsers();
       } finally {
         isRefreshingData = false;
       }
+    }
+
+    function renderAdminReviews() {
+      const filter = (document.getElementById("adminReviewFilter")?.value || "ALL").toUpperCase();
+      const revBox = document.getElementById("adminReviewsList");
+      const list = adminReviewsCache.filter(r => filter === "ALL" || String(r.status_review || "").toUpperCase().includes(filter));
+      revBox.innerHTML = list.length ? "" : '<div class="text-sm text-slate-500">Tidak ada log review sesuai filter.</div>';
+      list.forEach(r => {
+        const row = document.createElement("div");
+        row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+        row.innerHTML = `<div><b>${esc(r.id_review)}</b> · ${esc(r.nama_reviewer)} → ${esc(r.target_bisnis)} · <span>${esc(r.status_review)}</span></div>
+          <div class="flex gap-2">
+            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminVerifyReview')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-semibold">Verifikasi</button>
+            <button onclick="adminSetReview(this,'${escJs(r.id_review)}','adminRejectReview')" class="px-3 py-1 rounded-lg bg-rose-600 text-white font-semibold">Tolak</button>
+          </div>`;
+        revBox.appendChild(row);
+      });
+    }
+
+    function renderAdminUsers() {
+      const q = (document.getElementById("adminUserSearch")?.value || "").trim().toLowerCase();
+      const filter = (document.getElementById("adminUserFilter")?.value || "ALL").toUpperCase();
+      const usrBox = document.getElementById("adminUsersList");
+      const list = adminUsersCache.filter(u => {
+        const status = String(u.status_aktif || "NONAKTIF").toUpperCase();
+        const matchStatus = filter === "ALL" || status === filter;
+        const hay = `${u.id_user || ""} ${u.nama || ""} ${u.nama_bisnis || ""}`.toLowerCase();
+        const matchSearch = !q || hay.includes(q);
+        return matchStatus && matchSearch;
+      });
+      usrBox.innerHTML = list.length ? "" : '<div class="text-sm text-slate-500">Tidak ada pengguna sesuai pencarian/filter.</div>';
+      list.forEach(u => {
+        const row = document.createElement("div");
+        row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
+        row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div>
+          <div class="flex gap-2">
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
+          </div>`;
+        usrBox.appendChild(row);
+      });
     }
 
     async function adminApproveReset(btn, idRequest) {
