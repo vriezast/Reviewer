@@ -14,7 +14,8 @@
     }
     html, body {
       max-width: 100%;
-      overflow-x: hidden;
+      min-height: 100%;
+      margin: 0;
     }
     body {
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
@@ -24,6 +25,7 @@
         radial-gradient(circle at 50% 100%, rgba(139, 92, 246, 0.12), transparent 45%),
         #f1f5f9;
       padding-bottom: calc(96px + var(--kb-offset));
+      overflow-x: clip;
     }
     .btn-spinner {
       width: 14px;
@@ -44,16 +46,28 @@
       top: auto !important;
       left: 0 !important;
       right: 0 !important;
-      bottom: 0 !important;
-      width: 100vw !important;
-      max-width: 100% !important;
+      bottom: var(--kb-offset) !important;
+      width: 100% !important;
       margin: 0 !important;
-      transform: translate3d(0, calc(var(--kb-offset) * -1), 0) !important;
-      will-change: transform;
-    }
-    .android-nav {
-      position: relative;
+      z-index: 40;
       padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
+    }
+    /* Fallback otomatis jika WebView/preview menolak position: fixed */
+    body.nav-fallback-sticky {
+      display: flex;
+      flex-direction: column;
+      min-height: 100dvh;
+      padding-bottom: 0 !important;
+    }
+    body.nav-fallback-sticky > .app-shell {
+      flex: 1 0 auto;
+      width: 100%;
+    }
+    body.nav-fallback-sticky #bottomNav {
+      position: sticky !important;
+      bottom: 0 !important;
+      top: auto !important;
+      margin-top: auto !important;
     }
     .android-nav-pill {
       position: absolute;
@@ -126,7 +140,7 @@
     </div>
   </div>
 
-  <div class="max-w-5xl mx-auto p-3.5 sm:p-6">
+  <div class="app-shell max-w-5xl mx-auto p-3.5 sm:p-6">
     <!-- Header (Hanya tampil di Auth, Admin, dan menu HOME) -->
     <header id="mainHeader" class="bg-gradient-to-r from-indigo-700 via-blue-600 to-teal-500 text-white rounded-3xl shadow-lg shadow-blue-900/10 p-4 sm:p-6 mb-5 flex flex-wrap items-center justify-between gap-3">
       <div class="space-y-1 min-w-0">
@@ -529,7 +543,7 @@
   </div>
 
   <!-- Bottom Navigation ala Aplikasi Android (Material 3 Pill Indicator) -->
-  <nav id="bottomNav" class="hidden z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)] android-nav">
+  <nav id="bottomNav" class="hidden z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)]">
     <div id="androidNavTrack" class="relative max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-center gap-1">
       <div id="androidNavPill" class="android-nav-pill" aria-hidden="true"></div>
 
@@ -949,6 +963,22 @@
       window.visualViewport.addEventListener("scroll", update);
     }
 
+    function ensureBottomNavAtBottom() {
+      const nav = document.getElementById("bottomNav");
+      if (!nav) return;
+      if (nav.parentElement !== document.body) {
+        document.body.appendChild(nav);
+      }
+      setTimeout(() => {
+        if (nav.classList.contains("hidden")) return;
+        const rect = nav.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.5) {
+          document.body.classList.add("nav-fallback-sticky");
+          scheduleNavPillUpdate();
+        }
+      }, 250);
+    }
+
     function keepInputVisible(el) {
       setTimeout(() => { el?.scrollIntoView({ behavior: "smooth", block: "center" }); }, 250);
     }
@@ -1124,6 +1154,7 @@
       applyUserActivationState();
       refreshConfirmButtonsState();
       switchBottomTab(activeBottomTab);
+      ensureBottomNavAtBottom();
       scheduleNavPillUpdate();
       startAutoRefresh();
       loadUserData();
