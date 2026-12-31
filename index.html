@@ -861,6 +861,18 @@
     </div>
   </div>
 
+  <!-- Modal Lightbox Foto Postingan -->
+  <div id="photoLightboxModal" onclick="closePhotoLightbox()" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 z-50">
+    <div onclick="event.stopPropagation()" class="relative max-w-4xl w-full flex flex-col items-center gap-3">
+      <button type="button" onclick="closePhotoLightbox()" aria-label="Tutup foto"
+        class="self-end w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 text-white text-xl font-bold flex items-center justify-center transition">
+        &times;
+      </button>
+      <img id="photoLightboxImg" alt="Foto penuh postingan"
+        class="max-h-[82vh] w-auto max-w-full rounded-2xl object-contain shadow-2xl border border-white/15" />
+    </div>
+  </div>
+
   <script>
     const API_URL = "https://script.google.com/macros/s/AKfycbwz3P7Ikue56nzNRK_Zk7EVzX0Jlu8WxrcES9q7SHjx3mXFK2XXX3n8a3auzkPo5SrzGw/exec";
 
@@ -1586,6 +1598,27 @@
     }
 
     // ==================== FITUR KOMUNITAS ====================
+    function openPhotoLightbox(url) {
+      const cleanUrl = String(url || "").trim();
+      if (!cleanUrl) return;
+      const modal = document.getElementById("photoLightboxModal");
+      const img = document.getElementById("photoLightboxImg");
+      if (!modal || !img) return;
+      img.src = cleanUrl;
+      modal.classList.remove("hidden");
+    }
+
+    function closePhotoLightbox() {
+      const modal = document.getElementById("photoLightboxModal");
+      const img = document.getElementById("photoLightboxImg");
+      modal?.classList.add("hidden");
+      img?.removeAttribute("src");
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closePhotoLightbox();
+    });
+    
     function compressPostImage(file, maxWidth = 560, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1800,7 +1833,10 @@
         const isOwner = Boolean(myId && pUid === myId && !String(p.id_post).startsWith("TEMP-"));
         const photo = p.foto_profil || userPhotoMap[pUid] || "";
         const imgHtml = p.gambar_url
-          ? `<img src="${esc(p.gambar_url)}" alt="Foto postingan" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />`
+          ? `<button type="button" onclick="openPhotoLightbox('${escJs(p.gambar_url)}')" class="block w-full text-left group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+               <img src="${esc(p.gambar_url)}" alt="Foto postingan" class="w-full h-40 sm:h-48 object-cover transition duration-200 group-hover:scale-[1.02]" />
+               <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/70 text-white text-[10px] font-semibold backdrop-blur-xs">Lihat Penuh</span>
+             </button>`
           : "";
 
         const commentsHtml = comments.map(c => `
