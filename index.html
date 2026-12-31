@@ -52,7 +52,6 @@
       z-index: 40;
       padding-bottom: calc(0.45rem + env(safe-area-inset-bottom, 0px));
     }
-    /* Fallback otomatis jika WebView/preview menolak position: fixed */
     body.nav-fallback-sticky {
       display: flex;
       flex-direction: column;
@@ -290,7 +289,50 @@
       <!-- HALAMAN 2: INBOX REVIEW -->
       <div id="pageInbox" class="hidden space-y-3"></div>
 
-      <!-- HALAMAN 3: CHAT -->
+      <!-- HALAMAN 3: KOMUNITAS (POSTING, LIKE & KOMENTAR) -->
+      <div id="pageCommunity" class="hidden space-y-4">
+        <div id="communityComposerCard" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 space-y-3">
+          <div class="flex items-start gap-3">
+            <div id="postComposerAvatar" class="shrink-0"></div>
+            <div class="flex-1 space-y-2.5">
+              <textarea id="postContentInput" rows="3" maxlength="800" onfocus="keepInputVisible(this)"
+                placeholder="Bagikan tips, info promo bisnis, atau ajak diskusi sesama anggota..."
+                class="w-full border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/70 resize-none"></textarea>
+
+              <div id="postPhotoPreviewWrap" class="hidden relative inline-block">
+                <img id="postPhotoPreview" alt="Preview postingan" class="max-h-48 rounded-2xl border border-slate-200 object-cover" />
+                <button type="button" onclick="clearPostPhoto()"
+                  class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center hover:bg-rose-600">&times;</button>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <input id="postPhotoInput" type="file" accept="image/*" class="hidden" onchange="handlePostPhotoSelected(event)" />
+                  <button id="btnPickPostPhoto" type="button" onclick="document.getElementById('postPhotoInput').click()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                    </svg>
+                    Foto (Opsional)
+                  </button>
+                </div>
+                <button id="btnSubmitPost" type="button" onclick="submitPost(this)"
+                  class="px-4 py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-indigo-600 to-blue-600 text-white hover:opacity-95 shadow-sm transition">
+                  Posting
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="communityFeedList" class="space-y-3">
+          <div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80 text-center">
+            Memuat postingan komunitas...
+          </div>
+        </div>
+      </div>
+
+      <!-- HALAMAN 4: CHAT -->
       <div id="pageChat" class="hidden bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 sm:p-5 grid md:grid-cols-3 gap-4 min-h-[450px]">
         <div class="border-b md:border-b-0 md:border-r border-slate-100 pb-3 md:pb-0 md:pr-4 space-y-2.5">
           <div class="text-xs font-bold uppercase tracking-wider text-indigo-600">Percakapan</div>
@@ -329,7 +371,7 @@
         </div>
       </div>
 
-      <!-- HALAMAN 4: PROFIL -->
+      <!-- HALAMAN 5: PROFIL -->
       <div id="pageProfile" class="hidden space-y-4">
         <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 overflow-hidden">
           <div class="h-24 bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 relative flex items-start justify-end p-3">
@@ -450,7 +492,7 @@
       </div>
     </section>
 
-    <!-- Admin Dashboard (Navigasi dipindah ke Bottom Nav) -->
+    <!-- Admin Dashboard -->
     <section id="adminDashboard" class="hidden space-y-4">
       <div id="adminPageSistem" class="space-y-4">
         <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 flex flex-wrap items-center justify-between gap-3">
@@ -523,21 +565,23 @@
     </section>
   </div>
 
-  <!-- Bottom Navigation Pengguna Biasa ala Aplikasi Android (Material 3 Pill Indicator) -->
+  <!-- Bottom Navigation Pengguna Biasa (5 Tab: Home & Komunitas ikon lebih besar) -->
   <nav id="bottomNav" class="hidden z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)]">
-    <div id="androidNavTrack" class="relative max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-center gap-1">
+    <div id="androidNavTrack" class="relative max-w-5xl mx-auto px-1.5 pt-1.5 grid grid-cols-5 items-center gap-0.5">
       <div id="androidNavPill" class="android-nav-pill" aria-hidden="true"></div>
 
+      <!-- 1. HOME (Ikon lebih besar: w-7 h-7) -->
       <button id="navHome" type="button" role="tab" aria-selected="true" onclick="switchBottomTab('home')"
         class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 font-bold">
         <div class="relative android-nav-icon">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="currentColor">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 3.172 3 10.672V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-5h2v5a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V10.672l-9-7.5Z" />
           </svg>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Home</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Home</span>
       </button>
 
+      <!-- 2. INBOX -->
       <button id="navInbox" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('inbox')"
         class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
         <div class="relative android-nav-icon">
@@ -546,9 +590,21 @@
           </svg>
           <span id="inboxCount" class="hidden -top-1.5 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Inbox</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Inbox</span>
       </button>
 
+      <!-- 3. KOMUNITAS (Tengah & Ikon lebih besar: w-7 h-7) -->
+      <button id="navCommunity" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('community')"
+        class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
+        <div class="relative android-nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+          </svg>
+        </div>
+        <span class="text-[10px] mt-0.5 leading-tight">Komunitas</span>
+      </button>
+
+      <!-- 4. CHAT -->
       <button id="navChat" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('chat')"
         class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
         <div class="relative android-nav-icon">
@@ -557,9 +613,10 @@
           </svg>
           <span id="chatUnreadCount" class="hidden -top-1.5 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Chat</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Chat</span>
       </button>
 
+      <!-- 5. PROFIL -->
       <button id="navProfile" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('profile')"
         class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
         <div class="relative android-nav-icon">
@@ -568,12 +625,12 @@
           </svg>
           <span id="profileInactiveDot" class="hidden -top-0.5 -right-1 absolute w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-white"></span>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Profil</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Profil</span>
       </button>
     </div>
   </nav>
 
-  <!-- Bottom Navigation khusus Admin (persis seperti Pengguna biasa) -->
+  <!-- Bottom Navigation khusus Admin -->
   <nav id="adminBottomNav" class="hidden z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)]">
     <div id="adminNavTrack" class="relative max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-center gap-1">
       <div id="adminNavPill" class="android-nav-pill" aria-hidden="true"></div>
@@ -703,6 +760,7 @@
         <li><b>Aktivasi Akun:</b> Jika status masih <b>NONAKTIF</b>, selesaikan salah satu syarat di bagian Aktivasi lalu klik <b>Konfirmasi WA</b> (cooldown 10 menit).</li>
         <li><b>Menu Home:</b> Pilih target bisnis yang belum direview, klik <b>Review Maps</b>, beri ulasan asli & positif, lalu klik <b>Selesai</b>.</li>
         <li><b>Menu Inbox:</b> Cek review yang masuk dari anggota lain, balas melalui <b>Balas Maps</b>, lalu tekan <b>Tandai Dibalas</b>.</li>
+        <li><b>Menu Komunitas:</b> Bagikan postingan (bisa tambah foto opsional), berikan <b>Suka</b>, dan berdiskusi melalui kolom <b>Komen</b>.</li>
         <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik dengan notifikasi suara/getar saat ada pesan baru.</li>
         <li><b>Menu Profil:</b> Klik <b>Upload / Edit Foto</b> untuk mengganti foto lama otomatis, <b>Edit Maps</b> untuk koreksi data bisnis, atau <b>Password</b> untuk mengganti PIN.</li>
       </ol>
@@ -822,6 +880,11 @@
     let maintenanceMode = "OFF";
     let maintenanceScheduleObj = null;
     let scheduleCountdownTimer = null;
+
+    // State Komunitas (Postingan, Like & Komentar)
+    let communityPosts = [];
+    let postPhotoDataUrl = "";
+    let openCommentsPostIds = new Set();
 
     function updateAdminNavPill() {
       const track = document.getElementById("adminNavTrack");
@@ -1247,7 +1310,7 @@
       const trackRect = track.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
       if (!trackRect.width || !btnRect.width) return;
-      const pillWidth = Math.min(72, Math.max(56, btnRect.width * 0.68));
+      const pillWidth = Math.min(68, Math.max(48, btnRect.width * 0.72));
       const centerX = btnRect.left - trackRect.left + btnRect.width / 2 - pillWidth / 2;
 
       pill.style.width = `${pillWidth}px`;
@@ -1264,10 +1327,10 @@
       activeBottomTab = tab;
       syncMainHeaderVisibility();
 
-      const map = { home: "pageHome", inbox: "pageInbox", chat: "pageChat", profile: "pageProfile" };
+      const map = { home: "pageHome", inbox: "pageInbox", community: "pageCommunity", chat: "pageChat", profile: "pageProfile" };
       Object.keys(map).forEach(k => document.getElementById(map[k]).classList.toggle("hidden", k !== tab));
 
-      ["home", "inbox", "chat", "profile"].forEach(k => {
+      ["home", "inbox", "community", "chat", "profile"].forEach(k => {
         const el = document.getElementById("nav" + k.charAt(0).toUpperCase() + k.slice(1));
         if (!el) return;
         const isActive = k === tab;
@@ -1282,6 +1345,9 @@
 
       if (tab === "chat") { loadChatThread(); startChatPolling(); }
       else { stopChatPolling(); }
+
+      if (tab === "community") { loadCommunityPosts(); }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1493,6 +1559,240 @@
         if (statusEl) statusEl.textContent = "Foto lama diganti foto baru.";
       } catch (_) { alert("Gagal memproses foto."); } finally { setButtonLoading(btnUpload, false); event.target.value = ""; }
     }
+
+    // ==================== FITUR KOMUNITAS ====================
+    function compressPostImage(file, maxWidth = 720, quality = 0.72) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.width * scale);
+            canvas.height = Math.round(img.height * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            let q = quality, dataUrl = canvas.toDataURL("image/jpeg", q);
+            while (dataUrl.length > 45000 && q > 0.35) { q -= 0.1; dataUrl = canvas.toDataURL("image/jpeg", q); }
+            resolve(dataUrl);
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function handlePostPhotoSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      try {
+        postPhotoDataUrl = await compressPostImage(file, 720, 0.72);
+        document.getElementById("postPhotoPreview").src = postPhotoDataUrl;
+        document.getElementById("postPhotoPreviewWrap").classList.remove("hidden");
+      } catch (_) {
+        alert("Gagal memproses foto.");
+      } finally {
+        event.target.value = "";
+      }
+    }
+
+    function clearPostPhoto() {
+      postPhotoDataUrl = "";
+      document.getElementById("postPhotoPreview")?.removeAttribute("src");
+      document.getElementById("postPhotoPreviewWrap")?.classList.add("hidden");
+    }
+
+    async function loadCommunityPosts(silent = false) {
+      if (!currentUser) return;
+      const av = document.getElementById("postComposerAvatar");
+      if (av) av.innerHTML = renderAvatarHtml(currentUser.foto_profil || currentUser.avatar_url || "", currentUser.nama, "w-9 aspect-[3/4]");
+
+      try {
+        const res = await fetch(`${API_URL}?action=getPosts&id_user=${encodeURIComponent(currentUser.id_user)}`);
+        const data = await res.json();
+        if (data.status === "success") {
+          communityPosts = data.posts || [];
+          renderCommunityPosts();
+        }
+      } catch (_) {
+        if (!silent) renderCommunityPosts();
+      }
+    }
+
+    function renderCommunityPosts() {
+      const box = document.getElementById("communityFeedList");
+      if (!box) return;
+      const active = isUserActive();
+      const lockBtn = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
+      const disabledAttr = !active ? "disabled" : "";
+
+      document.getElementById("btnSubmitPost")?.toggleAttribute("disabled", !active);
+      document.getElementById("postContentInput")?.toggleAttribute("disabled", !active);
+      document.getElementById("btnPickPostPhoto")?.toggleAttribute("disabled", !active);
+
+      const lockBanner = !active
+        ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3 text-xs font-medium">Akun Anda masih <b>NONAKTIF</b>. Aktivasi dulu untuk membuat postingan, like, dan komentar.</div>`
+        : "";
+
+      if (!communityPosts.length) {
+        box.innerHTML = `${lockBanner}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80 text-center">Belum ada postingan. Jadilah yang pertama berbagi!</div>`;
+        return;
+      }
+
+      box.innerHTML = lockBanner + communityPosts.map(p => {
+        const comments = Array.isArray(p.comments) ? p.comments : [];
+        const isOpen = openCommentsPostIds.has(p.id_post);
+        const liked = Boolean(p.liked_by_me);
+        const photo = p.foto_profil || userPhotoMap[String(p.id_user || "").toUpperCase()] || "";
+        const imgHtml = p.gambar_url
+          ? `<img src="${esc(p.gambar_url)}" alt="Foto postingan" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />`
+          : "";
+
+        const commentsHtml = comments.map(c => `
+          <div class="flex items-start gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+            ${renderAvatarHtml(c.foto_profil || "", c.nama || c.id_user, "w-7 aspect-[3/4]")}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-slate-900 truncate">${esc(c.nama || c.id_user)}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${esc(c.created_at || "")}</span>
+              </div>
+              <div class="text-xs text-slate-700 mt-0.5 whitespace-pre-wrap">${esc(c.komentar)}</div>
+            </div>
+          </div>
+        `).join("");
+
+        return `
+          <article class="bg-white/95 rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+            <div class="flex items-center gap-3">
+              ${renderAvatarHtml(photo, p.nama, "w-10 aspect-[3/4]")}
+              <div class="min-w-0 flex-1">
+                <div class="font-bold text-sm text-slate-900 truncate">${esc(p.nama || p.id_user)}</div>
+                <div class="text-[11px] text-slate-500 truncate">${esc(p.nama_bisnis || "")} · ${esc(p.created_at || "")}</div>
+              </div>
+            </div>
+
+            <div class="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${esc(p.konten)}</div>
+            ${imgHtml}
+
+            <div class="flex items-center gap-2 pt-1 border-t border-slate-100">
+              <button type="button" ${disabledAttr} onclick="toggleLikePost('${escJs(p.id_post)}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition ${liked ? "bg-rose-50 text-rose-600 border border-rose-200" : "bg-slate-100 text-slate-700 hover:bg-slate-200"} ${lockBtn}">
+                <span>${liked ? "♥" : "♡"}</span>
+                <span>${Number(p.like_count || 0)} Suka</span>
+              </button>
+              <button type="button" onclick="toggleCommentsBox('${escJs(p.id_post)}')"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+                <span>💬</span>
+                <span>${comments.length} Komen</span>
+              </button>
+            </div>
+
+            <div class="${isOpen ? "" : "hidden"} space-y-2 pt-1">
+              <div class="space-y-1.5 max-h-60 overflow-y-auto">${commentsHtml || '<div class="text-[11px] text-slate-400">Belum ada komentar.</div>'}</div>
+              <form onsubmit="submitComment(event, '${escJs(p.id_post)}')" class="flex gap-2">
+                <input type="text" required maxlength="300" ${disabledAttr} onfocus="keepInputVisible(this)"
+                  placeholder="Tulis komentar..."
+                  class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white" />
+                <button type="submit" ${disabledAttr}
+                  class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 ${lockBtn}">
+                  Kirim
+                </button>
+              </form>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function toggleCommentsBox(postId) {
+      if (openCommentsPostIds.has(postId)) openCommentsPostIds.delete(postId);
+      else openCommentsPostIds.add(postId);
+      renderCommunityPosts();
+    }
+
+    async function submitPost(btn) {
+      if (!isUserActive()) return;
+      const input = document.getElementById("postContentInput");
+      const konten = input.value.trim();
+      if (!konten && !postPhotoDataUrl) { alert("Tulis teks atau pilih foto terlebih dahulu."); return; }
+
+      return runButtonLoading(btn, async () => {
+        const tempPost = {
+          id_post: "TEMP-" + Date.now(),
+          id_user: currentUser.id_user,
+          nama: currentUser.nama,
+          nama_bisnis: currentUser.nama_bisnis,
+          foto_profil: currentUser.foto_profil || currentUser.avatar_url || "",
+          konten,
+          gambar_url: postPhotoDataUrl || "",
+          like_count: 0,
+          liked_by_me: false,
+          comments: [],
+          created_at: "Baru saja"
+        };
+        communityPosts.unshift(tempPost);
+        renderCommunityPosts();
+
+        await postAction({
+          action: "createPost",
+          id_user: currentUser.id_user,
+          nama: currentUser.nama,
+          nama_bisnis: currentUser.nama_bisnis,
+          foto_profil: currentUser.foto_profil || "",
+          konten,
+          gambar_url: postPhotoDataUrl || ""
+        });
+        input.value = "";
+        clearPostPhoto();
+        await new Promise(r => setTimeout(r, 1200));
+        await loadCommunityPosts(true);
+      }, "Memposting...");
+    }
+
+    async function toggleLikePost(postId) {
+      if (!isUserActive()) return;
+      const post = communityPosts.find(p => p.id_post === postId);
+      if (post) {
+        post.liked_by_me = !post.liked_by_me;
+        post.like_count = Math.max(0, Number(post.like_count || 0) + (post.liked_by_me ? 1 : -1));
+        renderCommunityPosts();
+      }
+      await postAction({ action: "toggleLikePost", id_post: postId, id_user: currentUser.id_user });
+    }
+
+    async function submitComment(event, postId) {
+      event.preventDefault();
+      if (!isUserActive()) return;
+      const input = event.target.querySelector("input");
+      const komentar = input.value.trim();
+      if (!komentar) return;
+
+      const post = communityPosts.find(p => p.id_post === postId);
+      if (post) {
+        if (!Array.isArray(post.comments)) post.comments = [];
+        post.comments.push({
+          id_user: currentUser.id_user,
+          nama: currentUser.nama,
+          foto_profil: currentUser.foto_profil || currentUser.avatar_url || "",
+          komentar,
+          created_at: "Baru saja"
+        });
+        openCommentsPostIds.add(postId);
+        renderCommunityPosts();
+      }
+      input.value = "";
+      await postAction({
+        action: "addPostComment",
+        id_post: postId,
+        id_user: currentUser.id_user,
+        nama: currentUser.nama,
+        foto_profil: currentUser.foto_profil || "",
+        komentar
+      });
+    }
+    // =========================================================
 
     function startChatPolling() {
       stopChatPolling();
@@ -1736,6 +2036,7 @@
         }
         incomingList = iData.incoming || [];
         updateStatsBar(); renderTargets(); renderInbox(incomingList); loadChatThread(true);
+        if (activeBottomTab === "community") loadCommunityPosts(true);
       } finally { isRefreshingData = false; }
     }
 
