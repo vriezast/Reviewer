@@ -289,7 +289,7 @@
       <!-- HALAMAN 2: INBOX REVIEW -->
       <div id="pageInbox" class="hidden space-y-3"></div>
 
-      <!-- HALAMAN 3: KOMUNITAS (POSTING, LIKE & KOMENTAR) -->
+      <!-- HALAMAN 3: KOMUNITAS (POSTING, FILTER, LIKE & KOMENTAR) -->
       <div id="pageCommunity" class="hidden space-y-4">
         <div id="communityComposerCard" class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 space-y-3">
           <div class="flex items-start gap-3">
@@ -322,6 +322,30 @@
                 </button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Bar Filter Pengguna Komunitas -->
+        <div class="bg-white/95 backdrop-blur rounded-2xl shadow-xs border border-slate-200/80 p-3 flex flex-wrap items-center justify-between gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="filterAllBtn" type="button" onclick="setCommunityFilter('ALL')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+              Semua
+            </button>
+            <button id="filterMineBtn" type="button" onclick="setCommunityFilter('MINE')"
+              class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition">
+              Milik Saya
+            </button>
+          </div>
+          <div class="flex items-center gap-2 flex-1 sm:flex-initial min-w-[200px]">
+            <select id="communityUserFilter" onchange="onCommunityUserFilterChange(this.value)"
+              class="w-full border border-slate-200 rounded-xl px-3 py-1.5 text-xs font-semibold bg-slate-50 text-slate-800 outline-none focus:border-indigo-500">
+              <option value="ALL">Filter: Semua Pengguna</option>
+            </select>
+            <button id="btnResetCommunityFilter" type="button" onclick="setCommunityFilter('ALL')"
+              class="hidden px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 shrink-0">
+              Reset
+            </button>
           </div>
         </div>
 
@@ -760,7 +784,7 @@
         <li><b>Aktivasi Akun:</b> Jika status masih <b>NONAKTIF</b>, selesaikan salah satu syarat di bagian Aktivasi lalu klik <b>Konfirmasi WA</b> (cooldown 10 menit).</li>
         <li><b>Menu Home:</b> Pilih target bisnis yang belum direview, klik <b>Review Maps</b>, beri ulasan asli & positif, lalu klik <b>Selesai</b>.</li>
         <li><b>Menu Inbox:</b> Cek review yang masuk dari anggota lain, balas melalui <b>Balas Maps</b>, lalu tekan <b>Tandai Dibalas</b>.</li>
-        <li><b>Menu Komunitas:</b> Bagikan postingan (bisa tambah foto opsional), berikan <b>Suka</b>, dan berdiskusi melalui kolom <b>Komen</b>.</li>
+        <li><b>Menu Komunitas:</b> Bagikan postingan (bisa tambah foto opsional), filter berdasarkan pengguna tertentu, hapus postingan sendiri, beri <b>Suka</b>, dan berdiskusi melalui kolom <b>Komen</b>.</li>
         <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik dengan notifikasi suara/getar saat ada pesan baru.</li>
         <li><b>Menu Profil:</b> Klik <b>Upload / Edit Foto</b> untuk mengganti foto lama otomatis, <b>Edit Maps</b> untuk koreksi data bisnis, atau <b>Password</b> untuk mengganti PIN.</li>
       </ol>
@@ -881,8 +905,9 @@
     let maintenanceScheduleObj = null;
     let scheduleCountdownTimer = null;
 
-    // State Komunitas (Postingan, Like & Komentar)
+    // State Komunitas (Postingan, Filter, Hapus, Like & Komentar)
     let communityPosts = [];
+    let communityFilterUser = "ALL"; // "ALL" | "MINE" | "<ID_USER>"
     let postPhotoDataUrl = "";
     let openCommentsPostIds = new Set();
 
@@ -1621,6 +1646,70 @@
       document.getElementById("postPhotoPreviewWrap")?.classList.add("hidden");
     }
 
+    function syncCommunityFilterUI() {
+      const myId = String((currentUser && currentUser.id_user) || "").trim().toUpperCase();
+      const select = document.getElementById("communityUserFilter");
+      const btnAll = document.getElementById("filterAllBtn");
+      const btnMine = document.getElementById("filterMineBtn");
+      const btnReset = document.getElementById("btnResetCommunityFilter");
+
+      if (select) {
+        const authorMap = {};
+        communityPosts.forEach(p => {
+          const uid = String(p.id_user || "").trim();
+          if (!uid) return;
+          const key = uid.toUpperCase();
+          if (!authorMap[key]) authorMap[key] = p.nama || uid;
+        });
+        const sortedKeys = Object.keys(authorMap).sort((a, b) => authorMap[a].localeCompare(authorMap[b]));
+        const currentVal = communityFilterUser;
+        select.innerHTML = `<option value="ALL">Filter: Semua Pengguna (${communityPosts.length})</option>` +
+          sortedKeys.map(key => {
+            const count = communityPosts.filter(p => String(p.id_user || "").trim().toUpperCase() === key).length;
+            const label = key === myId ? `${authorMap[key]} (Saya)` : authorMap[key];
+            return `<option value="${esc(key)}">${esc(label)} (${count})</option>`;
+          }).join("");
+
+        if (currentVal === "MINE" || currentVal === "ALL" || authorMap[currentVal]) {
+          select.value = currentVal === "MINE" ? (myId && authorMap[myId] ? myId : "ALL") : currentVal;
+        } else {
+          select.value = "ALL";
+        }
+      }
+
+      const isAll = communityFilterUser === "ALL";
+      const isMine = communityFilterUser === "MINE" || (myId && communityFilterUser === myId);
+
+      if (btnAll) {
+        btnAll.className = isAll
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      }
+      if (btnMine) {
+        btnMine.className = isMine
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition"
+          : "px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition";
+      }
+      btnReset?.classList.toggle("hidden", isAll);
+    }
+
+    function setCommunityFilter(mode) {
+      if (mode === "MINE") {
+        communityFilterUser = "MINE";
+      } else {
+        communityFilterUser = "ALL";
+      }
+      syncCommunityFilterUI();
+      renderCommunityPosts();
+    }
+
+    function onCommunityUserFilterChange(val) {
+      const v = String(val || "ALL").trim().toUpperCase();
+      communityFilterUser = v || "ALL";
+      syncCommunityFilterUI();
+      renderCommunityPosts();
+    }
+
     async function loadCommunityPosts(silent = false) {
       if (!currentUser) return;
       const av = document.getElementById("postComposerAvatar");
@@ -1631,10 +1720,14 @@
         const data = await res.json();
         if (data.status === "success") {
           communityPosts = data.posts || [];
+          syncCommunityFilterUI();
           renderCommunityPosts();
         }
       } catch (_) {
-        if (!silent) renderCommunityPosts();
+        if (!silent) {
+          syncCommunityFilterUI();
+          renderCommunityPosts();
+        }
       }
     }
 
@@ -1672,6 +1765,7 @@
       const box = document.getElementById("communityFeedList");
       if (!box) return;
       const active = isUserActive();
+      const myId = String((currentUser && currentUser.id_user) || "").trim().toUpperCase();
       const lockBtn = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
       const disabledAttr = !active ? "disabled" : "";
 
@@ -1683,16 +1777,28 @@
         ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3 text-xs font-medium">Akun Anda masih <b>NONAKTIF</b>. Aktivasi dulu untuk membuat postingan, like, dan komentar.</div>`
         : "";
 
-      if (!communityPosts.length) {
-        box.innerHTML = `${lockBanner}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80 text-center">Belum ada postingan. Jadilah yang pertama berbagi!</div>`;
+      const filteredPosts = communityPosts.filter(p => {
+        const pUid = String(p.id_user || "").trim().toUpperCase();
+        if (communityFilterUser === "ALL") return true;
+        if (communityFilterUser === "MINE") return myId && pUid === myId;
+        return pUid === communityFilterUser;
+      });
+
+      if (!filteredPosts.length) {
+        const emptyMsg = communityFilterUser === "ALL"
+          ? "Belum ada postingan. Jadilah yang pertama berbagi!"
+          : "Tidak ada postingan untuk pengguna yang dipilih.";
+        box.innerHTML = `${lockBanner}<div class="bg-white/95 rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80 text-center">${emptyMsg}</div>`;
         return;
       }
 
-      box.innerHTML = lockBanner + communityPosts.map(p => {
+      box.innerHTML = lockBanner + filteredPosts.map(p => {
         const comments = Array.isArray(p.comments) ? p.comments : [];
         const isOpen = openCommentsPostIds.has(p.id_post);
         const liked = Boolean(p.liked_by_me);
-        const photo = p.foto_profil || userPhotoMap[String(p.id_user || "").toUpperCase()] || "";
+        const pUid = String(p.id_user || "").trim().toUpperCase();
+        const isOwner = Boolean(myId && pUid === myId && !String(p.id_post).startsWith("TEMP-"));
+        const photo = p.foto_profil || userPhotoMap[pUid] || "";
         const imgHtml = p.gambar_url
           ? `<img src="${esc(p.gambar_url)}" alt="Foto postingan" class="w-full max-h-80 object-cover rounded-2xl border border-slate-200" />`
           : "";
@@ -1710,14 +1816,24 @@
           </div>
         `).join("");
 
+        const deleteBtnHtml = isOwner
+          ? `<button type="button" ${disabledAttr} onclick="deletePost('${escJs(p.id_post)}', this)"
+              class="px-2.5 py-1 rounded-xl text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200 hover:bg-rose-100 transition ${lockBtn}">
+              Hapus
+            </button>`
+          : "";
+
         return `
           <article class="bg-white/95 rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-            <div class="flex items-center gap-3">
-              ${renderAvatarHtml(photo, p.nama, "w-10 aspect-[3/4]")}
-              <div class="min-w-0 flex-1">
-                <div class="font-bold text-sm text-slate-900 truncate">${esc(p.nama || p.id_user)}</div>
-                <div class="text-[11px] text-slate-500 truncate">${esc(p.nama_bisnis || "")} · ${esc(formatCommunityTime(p.created_at))}</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3 min-w-0">
+                ${renderAvatarHtml(photo, p.nama, "w-10 aspect-[3/4]")}
+                <div class="min-w-0 flex-1">
+                  <div class="font-bold text-sm text-slate-900 truncate">${esc(p.nama || p.id_user)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${esc(p.nama_bisnis || "")} · ${esc(formatCommunityTime(p.created_at))}</div>
+                </div>
               </div>
+              ${deleteBtnHtml}
             </div>
 
             <div class="text-xs sm:text-sm text-slate-800 whitespace-pre-wrap leading-relaxed">${esc(p.konten)}</div>
@@ -1780,6 +1896,7 @@
           created_at: "Baru saja"
         };
         communityPosts.unshift(tempPost);
+        syncCommunityFilterUI();
         renderCommunityPosts();
 
         await postAction({
@@ -1795,6 +1912,30 @@
         await new Promise(r => setTimeout(r, 3000));
         await loadCommunityPosts(true);
       }, "Memposting...");
+    }
+
+    async function deletePost(postId, btn) {
+      if (!isUserActive() || !postId) return;
+      if (!confirm("Hapus postingan ini secara permanen?")) return;
+
+      return runButtonLoading(btn, async () => {
+        const backup = communityPosts.slice();
+        communityPosts = communityPosts.filter(p => p.id_post !== postId);
+        openCommentsPostIds.delete(postId);
+        syncCommunityFilterUI();
+        renderCommunityPosts();
+
+        try {
+          await postAction({ action: "deletePost", id_post: postId, id_user: currentUser.id_user });
+          await new Promise(r => setTimeout(r, 1500));
+          await loadCommunityPosts(true);
+        } catch (_) {
+          communityPosts = backup;
+          syncCommunityFilterUI();
+          renderCommunityPosts();
+          alert("Gagal menghapus postingan.");
+        }
+      }, "Menghapus...");
     }
 
     async function toggleLikePost(postId) {
