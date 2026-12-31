@@ -508,18 +508,18 @@
           </div>
         </div>
 
-        <!-- Poin & Toko Frame Foto Profil / Tema -->
-        <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Reward & Gamifikasi</div>
-              <h3 class="text-base font-extrabold text-slate-900">Saldo Poin: <span id="userPointBalance" class="text-indigo-600">0</span> pts</h3>
-            </div>
-            <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
-              Review terverifikasi: <b class="text-emerald-700">+50</b> · Balas komentar: <b class="text-indigo-700">+1</b>
+        <!-- Tombol Ringkas Reward & Gamifikasi -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Reward & Gamifikasi</div>
+            <div class="text-sm font-extrabold text-slate-900">
+              Saldo: <span id="userPointBalance" class="text-indigo-600">0</span> pts
             </div>
           </div>
-          <div id="rewardCatalogGrid" class="grid sm:grid-cols-2 gap-3"></div>
+          <button type="button" onclick="openRewardModal()"
+            class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-amber-500 to-indigo-600 text-white hover:opacity-95 shadow-sm transition">
+            <span>★</span> Tukar Frame & Tema
+          </button>
         </div>
 
         <div id="activationCard" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200/90 rounded-3xl shadow-md p-5 space-y-4">
@@ -757,6 +757,25 @@
       </button>
     </div>
   </nav>
+
+  <!-- Modal Reward & Gamifikasi -->
+  <div id="rewardModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div>
+          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Reward & Gamifikasi</div>
+          <h2 class="font-extrabold text-base text-slate-900">
+            Saldo Poin: <span id="modalPointBalance" class="text-indigo-600">0</span> pts
+          </h2>
+        </div>
+        <button type="button" onclick="closeRewardModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+        Review terverifikasi: <b class="text-emerald-700">+50</b> · Balas komentar: <b class="text-indigo-700">+1</b>
+      </div>
+      <div id="rewardCatalogGrid" class="space-y-2.5"></div>
+    </div>
+  </div>
 
   <!-- Modal Konfirmasi Selesai Review -->
   <div id="doneReviewModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
@@ -1042,6 +1061,15 @@
       saveLocalRewardState();
     }
 
+    function openRewardModal() {
+      renderRewardCatalog();
+      document.getElementById("rewardModal")?.classList.remove("hidden");
+    }
+
+    function closeRewardModal() {
+      document.getElementById("rewardModal")?.classList.add("hidden");
+    }
+
     function applyRewardCosmetics() {
       document.body.classList.remove("theme-aurora", "theme-midnight");
       if (userPointsState.activeTheme) {
@@ -1056,6 +1084,8 @@
 
       const balEl = document.getElementById("userPointBalance");
       if (balEl) balEl.textContent = Number(userPointsState.balance || 0);
+      const modalBalEl = document.getElementById("modalPointBalance");
+      if (modalBalEl) modalBalEl.textContent = Number(userPointsState.balance || 0);
       const statPts = document.getElementById("statPoints");
       if (statPts) statPts.textContent = Number(userPointsState.balance || 0);
 
@@ -1174,10 +1204,10 @@
     function switchAdminTab(tab) {
       activeAdminTab = tab;
       const pages = { sistem: "adminPageSistem", reset: "adminPageReset", review: "adminPageReview", users: "adminPageUsers" };
-      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminPageReview", users: "adminTabUsers" };
+      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" };
       Object.keys(pages).forEach(k => {
         document.getElementById(pages[k])?.classList.toggle("hidden", k !== tab);
-        const btn = document.getElementById({ sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" }[k]);
+        const btn = document.getElementById(buttons[k]);
         if (!btn) return;
         const isActive = k === tab;
         btn.setAttribute("aria-selected", isActive ? "true" : "false");
