@@ -607,6 +607,25 @@
         </div>
       </div>
 
+      <!-- TAB BARU: TOKO / KATALOG REWARD -->
+      <div id="adminPageToko" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-600">Manajemen Katalog</div>
+              <h2 class="font-extrabold text-base text-slate-900">Toko Frame & Tema (Poin)</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Ubah nama dan harga poin item katalog. Perubahan disimpan ke parameter <code>REWARD_CATALOG_CONFIG</code>.</p>
+            </div>
+            <button type="button" onclick="saveAdminRewardCatalog(this)"
+              class="px-4 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm transition">
+              Simpan Katalog
+            </button>
+          </div>
+
+          <div id="adminTokoCatalogList" class="space-y-3"></div>
+        </div>
+      </div>
+
       <div id="adminPageReset" class="hidden bg-white rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-3">
         <h2 class="font-bold text-base text-slate-900">Permintaan Reset Password / PIN</h2>
         <div id="adminResetList" class="space-y-2"></div>
@@ -709,9 +728,9 @@
     </div>
   </nav>
 
-  <!-- Bottom Navigation khusus Admin -->
+  <!-- Bottom Navigation khusus Admin (5 Tab termasuk TOKO) -->
   <nav id="adminBottomNav" class="hidden z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90 shadow-[0_-8px_28px_rgba(15,23,42,0.08)]">
-    <div id="adminNavTrack" class="relative max-w-5xl mx-auto px-2 pt-1.5 grid grid-cols-4 items-center gap-1">
+    <div id="adminNavTrack" class="relative max-w-5xl mx-auto px-1.5 pt-1.5 grid grid-cols-5 items-center gap-0.5">
       <div id="adminNavPill" class="android-nav-pill" aria-hidden="true"></div>
 
       <button id="adminTabSistem" type="button" role="tab" aria-selected="true" onclick="switchAdminTab('sistem')"
@@ -722,7 +741,17 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
           </svg>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Sistem</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Sistem</span>
+      </button>
+
+      <button id="adminTabToko" type="button" role="tab" aria-selected="false" onclick="switchAdminTab('toko')"
+        class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
+        <div class="relative android-nav-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9l1.5-5h15L21 9M3 9a2 2 0 002 2h14a2 2 0 002-2M3 9v10a1 1 0 001 1h16a1 1 0 001-1V9M9 21V13h6v8" />
+          </svg>
+        </div>
+        <span class="text-[10px] mt-0.5 leading-tight">Toko</span>
       </button>
 
       <button id="adminTabReset" type="button" role="tab" aria-selected="false" onclick="switchAdminTab('reset')"
@@ -733,7 +762,7 @@
           </svg>
           <span id="adminResetBadge" class="hidden -top-1.5 -right-2.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Reset PIN</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Reset PIN</span>
       </button>
 
       <button id="adminTabReview" type="button" role="tab" aria-selected="false" onclick="switchAdminTab('review')"
@@ -743,7 +772,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Review</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Review</span>
       </button>
 
       <button id="adminTabUsers" type="button" role="tab" aria-selected="false" onclick="switchAdminTab('users')"
@@ -753,7 +782,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
         </div>
-        <span class="text-[11px] mt-0.5 leading-tight">Pengguna</span>
+        <span class="text-[10px] mt-0.5 leading-tight">Pengguna</span>
       </button>
     </div>
   </nav>
@@ -955,6 +984,7 @@
     const CONFIRM_CD_KEY = "tukar_review_confirm_cooldown_v1";
     const ACTIVATION_NOTIFIED_KEY = "tukar_review_activation_notified_v1";
     const REWARD_STATE_KEY = "tukar_review_reward_state_v1";
+    const REWARD_CATALOG_CACHE_KEY = "tukar_review_reward_catalog_v1";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CONFIRM_COOLDOWN_MS = 10 * 60 * 1000;
     const AUTO_REFRESH_MS = 15 * 1000;
@@ -1023,6 +1053,102 @@
       txt.textContent = text;
       el.classList.remove("hidden");
       setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function applyRewardPricesConfig(cfg) {
+      if (!cfg) return;
+      let map = cfg;
+      if (typeof cfg === "string") {
+        try { map = JSON.parse(cfg); } catch (_) { return; }
+      }
+      if (!map || typeof map !== "object") return;
+
+      REWARD_CATALOG.forEach(item => {
+        const entry = map[item.id];
+        if (entry === undefined || entry === null) return;
+        if (typeof entry === "number" || typeof entry === "string") {
+          const val = Number(entry);
+          if (Number.isFinite(val) && val >= 0) item.cost = Math.round(val);
+        } else if (typeof entry === "object") {
+          if (entry.cost !== undefined && Number.isFinite(Number(entry.cost)) && Number(entry.cost) >= 0) {
+            item.cost = Math.round(Number(entry.cost));
+          }
+          if (entry.name && String(entry.name).trim()) {
+            item.name = String(entry.name).trim();
+          }
+        }
+      });
+
+      try { localStorage.setItem(REWARD_CATALOG_CACHE_KEY, JSON.stringify(map)); } catch (_) {}
+      renderRewardCatalog();
+      renderAdminTokoCatalog();
+    }
+
+    function loadCachedRewardCatalog() {
+      try {
+        const raw = localStorage.getItem(REWARD_CATALOG_CACHE_KEY);
+        if (raw) applyRewardPricesConfig(raw);
+      } catch (_) {}
+    }
+
+    function renderAdminTokoCatalog() {
+      const box = document.getElementById("adminTokoCatalogList");
+      if (!box) return;
+      box.innerHTML = REWARD_CATALOG.map(item => `
+        <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${item.previewCls}">
+              ${item.type === "FRAME" ? "FR" : "TM"}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${esc(item.type)}</span>
+                <code class="text-[11px] text-slate-400">${esc(item.id)}</code>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">CSS: <code>${esc(item.cssClass)}</code></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 sm:w-[320px]">
+            <label class="space-y-1">
+              <span class="block text-[10px] font-semibold text-slate-500">Nama Item</span>
+              <input id="toko_name_${esc(item.id)}" type="text" value="${esc(item.name)}"
+                class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white font-semibold" />
+            </label>
+            <label class="space-y-1">
+              <span class="block text-[10px] font-semibold text-slate-500">Harga (Poin)</span>
+              <input id="toko_cost_${esc(item.id)}" type="number" min="0" value="${Number(item.cost || 0)}"
+                class="w-full border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white font-bold text-indigo-700" />
+            </label>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    async function saveAdminRewardCatalog(btn) {
+      if (!currentAdmin) return;
+      const payloadMap = {};
+      REWARD_CATALOG.forEach(item => {
+        const nameEl = document.getElementById(`toko_name_${item.id}`);
+        const costEl = document.getElementById(`toko_cost_${item.id}`);
+        const nameVal = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : item.name;
+        const costRaw = Number(costEl ? costEl.value : item.cost);
+        const costVal = Number.isFinite(costRaw) && costRaw >= 0 ? Math.round(costRaw) : item.cost;
+        payloadMap[item.id] = { name: nameVal, cost: costVal };
+      });
+
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminUpdateSetting",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          parameter: "REWARD_CATALOG_CONFIG",
+          nilai: JSON.stringify(payloadMap)
+        });
+        applyRewardPricesConfig(payloadMap);
+        await new Promise(r => setTimeout(r, 900));
+        await loadAdminData();
+        alert("Katalog & harga reward berhasil disimpan.");
+      }, "Menyimpan...");
     }
 
     function getRewardStorageKey() {
@@ -1181,14 +1307,20 @@
     function updateAdminNavPill() {
       const track = document.getElementById("adminNavTrack");
       const pill = document.getElementById("adminNavPill");
-      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" };
+      const buttons = {
+        sistem: "adminTabSistem",
+        toko: "adminTabToko",
+        reset: "adminTabReset",
+        review: "adminTabReview",
+        users: "adminTabUsers"
+      };
       const activeBtn = document.getElementById(buttons[activeAdminTab]);
       if (!track || !pill || !activeBtn) return;
 
       const trackRect = track.getBoundingClientRect();
       const btnRect = activeBtn.getBoundingClientRect();
       if (!trackRect.width || !btnRect.width) return;
-      const pillWidth = Math.min(72, Math.max(56, btnRect.width * 0.68));
+      const pillWidth = Math.min(68, Math.max(48, btnRect.width * 0.72));
       const centerX = btnRect.left - trackRect.left + btnRect.width / 2 - pillWidth / 2;
 
       pill.style.width = `${pillWidth}px`;
@@ -1203,8 +1335,20 @@
 
     function switchAdminTab(tab) {
       activeAdminTab = tab;
-      const pages = { sistem: "adminPageSistem", reset: "adminPageReset", review: "adminPageReview", users: "adminPageUsers" };
-      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" };
+      const pages = {
+        sistem: "adminPageSistem",
+        toko: "adminPageToko",
+        reset: "adminPageReset",
+        review: "adminPageReview",
+        users: "adminPageUsers"
+      };
+      const buttons = {
+        sistem: "adminTabSistem",
+        toko: "adminTabToko",
+        reset: "adminTabReset",
+        review: "adminTabReview",
+        users: "adminTabUsers"
+      };
       Object.keys(pages).forEach(k => {
         document.getElementById(pages[k])?.classList.toggle("hidden", k !== tab);
         const btn = document.getElementById(buttons[k]);
@@ -1215,6 +1359,7 @@
           ? "android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 font-bold"
           : "android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold hover:text-slate-800";
       });
+      if (tab === "toko") renderAdminTokoCatalog();
       scheduleAdminNavPillUpdate();
       try { if (navigator.vibrate) navigator.vibrate(10); } catch (_) {}
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -1589,6 +1734,7 @@
       syncMainHeaderVisibility();
       document.getElementById("userInfo").innerHTML =
         `Admin: <b>${esc(currentAdmin.nama_admin)}</b> (${esc(currentAdmin.role)})`;
+      renderAdminTokoCatalog();
       switchAdminTab(activeAdminTab);
       ensureBottomNavAtBottom("adminBottomNav");
       scheduleAdminNavPillUpdate();
@@ -2268,7 +2414,6 @@
         const prevAuthor = post.comments.length > 0
           ? String(post.comments[post.comments.length - 1].id_user || "").trim().toUpperCase()
           : "";
-        // Anti-runtun: hanya dapat +1 poin jika komentar sebelumnya bukan dari user ini sendiri
         if (prevAuthor !== myId) {
           earnPoint = true;
         }
@@ -2533,6 +2678,7 @@
           currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
           saveSession(SESSION_USER_KEY, currentUser);
         }
+        applyRewardPricesConfig(tData.reward_catalog_config || tData.REWARD_CATALOG_CONFIG);
         applyServerPointsIfPresent(tData.points);
         applyUserActivationState();
         applyRewardCosmetics();
@@ -2680,6 +2826,7 @@
         applyMaintenanceGuard("OFF");
         document.getElementById("maintenanceStatus").textContent = data.mode_maintenance || "OFF";
         renderMaintenanceScheduleBanner(data.maintenance_schedule || "");
+        applyRewardPricesConfig(data.reward_catalog_config || data.REWARD_CATALOG_CONFIG);
         const parsedSched = parseMaintenanceSchedule(data.maintenance_schedule);
         if (parsedSched) {
           document.getElementById("schedStartInput").value = parsedSched.start || "";
@@ -2778,6 +2925,7 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
+      loadCachedRewardCatalog();
       setupViewportKeyboardGuard();
       syncMainHeaderVisibility();
       cooldownTimer = setInterval(refreshConfirmButtonsState, 1000);
