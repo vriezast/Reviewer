@@ -26,7 +26,36 @@
         #f1f5f9;
       padding-bottom: calc(96px + var(--kb-offset));
       overflow-x: clip;
+      transition: background 0.3s ease;
     }
+
+    /* Frame Foto Profil */
+    .frame-none { box-shadow: 0 0 0 0 transparent; }
+    .frame-gold {
+      box-shadow: 0 0 0 3px #fbbf24, 0 0 0 6px rgba(245, 158, 11, 0.35) !important;
+    }
+    .frame-emerald {
+      box-shadow: 0 0 0 3px #10b981, 0 0 0 6px rgba(5, 150, 105, 0.35) !important;
+    }
+    .frame-neon {
+      box-shadow: 0 0 0 3px #38bdf8, 0 0 0 6px rgba(99, 102, 241, 0.45) !important;
+    }
+
+    /* Tema Aplikasi */
+    body.theme-aurora {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(56, 189, 248, 0.25), transparent 42%),
+        radial-gradient(circle at 90% 15%, rgba(168, 85, 247, 0.22), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.18), transparent 45%),
+        #eef2ff;
+    }
+    body.theme-midnight {
+      background:
+        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.38), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(124, 58, 237, 0.28), transparent 45%),
+        #0f172a;
+    }
+
     .btn-spinner {
       width: 14px;
       height: 14px;
@@ -106,6 +135,14 @@
         Akun telah di aktifkan, selamat berbagi Review
       </div>
       <button type="button" onclick="document.getElementById('activationToast').classList.add('hidden')" class="text-white/80 hover:text-white text-lg leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- Toast Notifikasi Poin -->
+  <div id="pointToast" class="hidden fixed top-16 inset-x-4 sm:left-auto sm:right-6 sm:w-80 z-50">
+    <div class="bg-amber-500 text-white rounded-2xl shadow-xl border border-amber-300/60 px-4 py-3 flex items-center gap-3">
+      <div class="w-7 h-7 rounded-xl bg-white/25 flex items-center justify-center shrink-0 font-extrabold text-sm">★</div>
+      <div id="pointToastText" class="text-xs sm:text-sm font-bold leading-snug flex-1">+1 Poin</div>
     </div>
   </div>
 
@@ -268,18 +305,22 @@
       <div id="saranBox" class="hidden bg-gradient-to-r from-sky-50 to-indigo-50 border border-sky-200 text-sky-950 rounded-2xl p-3.5 text-xs sm:text-sm font-medium shadow-xs"></div>
 
       <!-- Ringkasan Statistik (Tampil di Home & Profil) -->
-      <div id="statsBar" class="grid grid-cols-3 gap-2.5 sm:gap-3">
-        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-3 shadow-xs">
-          <div class="text-[11px] font-semibold text-slate-500">Review Diberikan</div>
-          <div id="statGiven" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
+      <div id="statsBar" class="grid grid-cols-4 gap-2 sm:gap-3">
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-2.5 sm:p-3 shadow-xs">
+          <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Diberikan</div>
+          <div id="statGiven" class="text-base sm:text-xl font-extrabold text-emerald-600 mt-0.5">0</div>
         </div>
-        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-3 shadow-xs">
-          <div class="text-[11px] font-semibold text-slate-500">Review Diterima</div>
-          <div id="statReceived" class="text-lg sm:text-xl font-extrabold text-indigo-600 mt-0.5">0</div>
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-2.5 sm:p-3 shadow-xs">
+          <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Diterima</div>
+          <div id="statReceived" class="text-base sm:text-xl font-extrabold text-indigo-600 mt-0.5">0</div>
         </div>
-        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-3 shadow-xs">
-          <div class="text-[11px] font-semibold text-slate-500">Belum Dibalas</div>
-          <div id="statPendingReply" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-0.5">0</div>
+        <div class="bg-white/95 rounded-2xl border border-slate-200/80 p-2.5 sm:p-3 shadow-xs">
+          <div class="text-[10px] sm:text-[11px] font-semibold text-slate-500">Belum Dibalas</div>
+          <div id="statPendingReply" class="text-base sm:text-xl font-extrabold text-amber-600 mt-0.5">0</div>
+        </div>
+        <div class="bg-white/95 rounded-2xl border border-amber-200/80 p-2.5 sm:p-3 shadow-xs">
+          <div class="text-[10px] sm:text-[11px] font-semibold text-amber-700">Poin Saya</div>
+          <div id="statPoints" class="text-base sm:text-xl font-extrabold text-amber-600 mt-0.5">0</div>
         </div>
       </div>
 
@@ -300,7 +341,7 @@
                 class="w-full border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 outline-none rounded-2xl px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50/70 resize-none"></textarea>
 
               <div id="postPhotoPreviewWrap" class="hidden relative inline-block">
-                <img id="postPhotoPreview" alt="Preview postingan" class="max-h-48 rounded-2xl border border-slate-200 object-cover" />
+                <img id="postPhotoPreview" alt="Preview postingan" onclick="openPhotoLightbox(this.src)" class="h-32 w-56 rounded-2xl border border-slate-200 object-cover cursor-pointer" />
                 <button type="button" onclick="clearPostPhoto()"
                   class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-slate-900/75 text-white text-xs font-bold flex items-center justify-center hover:bg-rose-600">&times;</button>
               </div>
@@ -409,7 +450,7 @@
           </div>
           <div class="px-5 pb-5 -mt-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div class="flex items-end gap-4">
-              <div class="w-24 aspect-[3/4] rounded-2xl overflow-hidden border-4 border-white bg-slate-100 relative flex items-center justify-center shadow-lg shrink-0">
+              <div id="userProfilePhotoWrap" class="w-24 aspect-[3/4] rounded-2xl overflow-hidden border-4 border-white bg-slate-100 relative flex items-center justify-center shadow-lg shrink-0">
                 <img id="userProfilePhoto" alt="Foto Profil Pengguna" class="hidden w-full h-full object-cover object-top" />
                 <div id="userProfileFallback" class="w-full h-full flex flex-col items-center justify-center p-2 text-center bg-gradient-to-br from-indigo-700 via-blue-600 to-emerald-500 text-white">
                   <div id="userProfileInitials" class="w-10 h-10 rounded-full bg-white/20 border border-white/40 flex items-center justify-center text-base font-extrabold">U</div>
@@ -465,6 +506,20 @@
               Salin Link
             </button>
           </div>
+        </div>
+
+        <!-- Poin & Toko Frame Foto Profil / Tema -->
+        <div class="bg-white/95 backdrop-blur rounded-3xl shadow-md border border-slate-200/80 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Reward & Gamifikasi</div>
+              <h3 class="text-base font-extrabold text-slate-900">Saldo Poin: <span id="userPointBalance" class="text-indigo-600">0</span> pts</h3>
+            </div>
+            <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+              Review terverifikasi: <b class="text-emerald-700">+50</b> · Balas komentar: <b class="text-indigo-700">+1</b>
+            </div>
+          </div>
+          <div id="rewardCatalogGrid" class="grid sm:grid-cols-2 gap-3"></div>
         </div>
 
         <div id="activationCard" class="bg-gradient-to-br from-amber-50 via-white to-emerald-50 border border-amber-200/90 rounded-3xl shadow-md p-5 space-y-4">
@@ -594,7 +649,7 @@
     <div id="androidNavTrack" class="relative max-w-5xl mx-auto px-1.5 pt-1.5 grid grid-cols-5 items-center gap-0.5">
       <div id="androidNavPill" class="android-nav-pill" aria-hidden="true"></div>
 
-      <!-- 1. HOME (Ikon lebih besar: w-7 h-7) -->
+      <!-- 1. HOME -->
       <button id="navHome" type="button" role="tab" aria-selected="true" onclick="switchBottomTab('home')"
         class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-indigo-700 font-bold">
         <div class="relative android-nav-icon">
@@ -617,7 +672,7 @@
         <span class="text-[10px] mt-0.5 leading-tight">Inbox</span>
       </button>
 
-      <!-- 3. KOMUNITAS (Tengah & Ikon lebih besar: w-7 h-7) -->
+      <!-- 3. KOMUNITAS -->
       <button id="navCommunity" type="button" role="tab" aria-selected="false" onclick="switchBottomTab('community')"
         class="android-nav-btn flex flex-col items-center justify-center py-1.5 rounded-2xl text-slate-500 font-semibold">
         <div class="relative android-nav-icon">
@@ -783,10 +838,10 @@
       <ol class="space-y-2.5 text-xs sm:text-sm text-slate-700 list-decimal list-inside">
         <li><b>Aktivasi Akun:</b> Jika status masih <b>NONAKTIF</b>, selesaikan salah satu syarat di bagian Aktivasi lalu klik <b>Konfirmasi WA</b> (cooldown 10 menit).</li>
         <li><b>Menu Home:</b> Pilih target bisnis yang belum direview, klik <b>Review Maps</b>, beri ulasan asli & positif, lalu klik <b>Selesai</b>.</li>
-        <li><b>Menu Inbox:</b> Cek review yang masuk dari anggota lain, balas melalui <b>Balas Maps</b>, lalu tekan <b>Tandai Dibalas</b>.</li>
-        <li><b>Menu Komunitas:</b> Bagikan postingan (bisa tambah foto opsional), filter berdasarkan pengguna tertentu, hapus postingan sendiri, beri <b>Suka</b>, dan berdiskusi melalui kolom <b>Komen</b>.</li>
-        <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik dengan notifikasi suara/getar saat ada pesan baru.</li>
-        <li><b>Menu Profil:</b> Klik <b>Upload / Edit Foto</b> untuk mengganti foto lama otomatis, <b>Edit Maps</b> untuk koreksi data bisnis, atau <b>Password</b> untuk mengganti PIN.</li>
+        <li><b>Menu Inbox (Verifikasi Timbal Balik):</b> Cek review masuk dari anggota lain. Klik <b>Verifikasi (+50)</b> setelah review memang tampil di Maps Anda agar pemberi review mendapat <b>+50 poin</b>. Selanjutnya balas review melalui <b>Balas Maps</b> lalu tekan <b>Tandai Dibalas</b>.</li>
+        <li><b>Menu Komunitas & Poin Komentar:</b> Bagikan postingan, like, dan berdiskusi. Setiap balasan komentar mendapat <b>+1 poin</b> (komentar runtun dari 1 pengguna dihitung 1x sampai ada balasan dari pemilik atau pengguna lain).</li>
+        <li><b>Menu Profil (Tukar Frame & Tema):</b> Tukarkan poin yang terkumpul dengan <b>Frame Foto Profil</b> atau <b>Tema Aplikasi</b> langsung di bagian Reward & Gamifikasi.</li>
+        <li><b>Menu Chat:</b> Koordinasi langsung dengan partner tukar review. Refresh otomatis berjalan tiap 15 detik.</li>
       </ol>
       <button type="button" onclick="closeGuideModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700">
         Mengerti
@@ -880,6 +935,7 @@
     const SESSION_ADMIN_KEY = "tukar_review_admin_session";
     const CONFIRM_CD_KEY = "tukar_review_confirm_cooldown_v1";
     const ACTIVATION_NOTIFIED_KEY = "tukar_review_activation_notified_v1";
+    const REWARD_STATE_KEY = "tukar_review_reward_state_v1";
     const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
     const CONFIRM_COOLDOWN_MS = 10 * 60 * 1000;
     const AUTO_REFRESH_MS = 15 * 1000;
@@ -889,6 +945,15 @@
       `https://lh3.googleusercontent.com/d/${DONATION_DRIVE_ID}`,
       `https://drive.google.com/thumbnail?id=${DONATION_DRIVE_ID}&sz=w1000`,
       `https://drive.google.com/uc?export=view&id=${DONATION_DRIVE_ID}`
+    ];
+
+    // Katalog Frame Foto Profil & Tema
+    const REWARD_CATALOG = [
+      { id: "frame_gold", type: "FRAME", name: "Frame Emas", cost: 150, cssClass: "frame-gold", previewCls: "ring-2 ring-amber-400 bg-amber-100 text-amber-800" },
+      { id: "frame_emerald", type: "FRAME", name: "Frame Zamrud", cost: 250, cssClass: "frame-emerald", previewCls: "ring-2 ring-emerald-500 bg-emerald-100 text-emerald-800" },
+      { id: "frame_neon", type: "FRAME", name: "Frame Neon", cost: 350, cssClass: "frame-neon", previewCls: "ring-2 ring-sky-400 bg-indigo-100 text-indigo-800" },
+      { id: "theme_aurora", type: "TEMA", name: "Tema Aurora", cost: 300, cssClass: "theme-aurora", previewCls: "bg-gradient-to-br from-sky-300 to-purple-300 text-slate-900" },
+      { id: "theme_midnight", type: "TEMA", name: "Tema Midnight", cost: 450, cssClass: "theme-midnight", previewCls: "bg-gradient-to-br from-slate-800 to-indigo-900 text-white" }
     ];
 
     let currentUser = null;
@@ -917,11 +982,171 @@
     let maintenanceScheduleObj = null;
     let scheduleCountdownTimer = null;
 
-    // State Komunitas (Postingan, Filter, Hapus, Like & Komentar)
+    // State Komunitas
     let communityPosts = [];
-    let communityFilterUser = "ALL"; // "ALL" | "MINE" | "<ID_USER>"
+    let communityFilterUser = "ALL";
     let postPhotoDataUrl = "";
     let openCommentsPostIds = new Set();
+
+    // State Poin, Frame & Tema
+    let userPointsState = {
+      balance: 0,
+      unlocked: [],
+      activeFrame: "frame-none",
+      activeTheme: "",
+      verifiedReviews: []
+    };
+
+    function showPointToast(text) {
+      const el = document.getElementById("pointToast");
+      const txt = document.getElementById("pointToastText");
+      if (!el || !txt) return;
+      txt.textContent = text;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 2600);
+    }
+
+    function getRewardStorageKey() {
+      const uid = String((currentUser && currentUser.id_user) || "GUEST").trim().toUpperCase();
+      return `${REWARD_STATE_KEY}::${uid}`;
+    }
+
+    function loadLocalRewardState() {
+      try {
+        const raw = localStorage.getItem(getRewardStorageKey());
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          userPointsState = {
+            balance: Number(parsed.balance || 0),
+            unlocked: Array.isArray(parsed.unlocked) ? parsed.unlocked : [],
+            activeFrame: parsed.activeFrame || "frame-none",
+            activeTheme: parsed.activeTheme || "",
+            verifiedReviews: Array.isArray(parsed.verifiedReviews) ? parsed.verifiedReviews : []
+          };
+        }
+      } catch (_) {}
+    }
+
+    function saveLocalRewardState() {
+      try {
+        localStorage.setItem(getRewardStorageKey(), JSON.stringify(userPointsState));
+      } catch (_) {}
+    }
+
+    function applyServerPointsIfPresent(pointsObj) {
+      if (!pointsObj || typeof pointsObj !== "object") return;
+      if (pointsObj.saldo_poin !== undefined) userPointsState.balance = Number(pointsObj.saldo_poin || 0);
+      if (Array.isArray(pointsObj.unlocked_items)) userPointsState.unlocked = pointsObj.unlocked_items;
+      if (pointsObj.frame_aktif) userPointsState.activeFrame = pointsObj.frame_aktif;
+      if (pointsObj.tema_aktif !== undefined) userPointsState.activeTheme = pointsObj.tema_aktif;
+      saveLocalRewardState();
+    }
+
+    function applyRewardCosmetics() {
+      document.body.classList.remove("theme-aurora", "theme-midnight");
+      if (userPointsState.activeTheme) {
+        document.body.classList.add(userPointsState.activeTheme);
+      }
+
+      const photoWrap = document.getElementById("userProfilePhotoWrap");
+      if (photoWrap) {
+        photoWrap.classList.remove("frame-none", "frame-gold", "frame-emerald", "frame-neon");
+        photoWrap.classList.add(userPointsState.activeFrame || "frame-none");
+      }
+
+      const balEl = document.getElementById("userPointBalance");
+      if (balEl) balEl.textContent = Number(userPointsState.balance || 0);
+      const statPts = document.getElementById("statPoints");
+      if (statPts) statPts.textContent = Number(userPointsState.balance || 0);
+
+      renderRewardCatalog();
+    }
+
+    function renderRewardCatalog() {
+      const grid = document.getElementById("rewardCatalogGrid");
+      if (!grid) return;
+
+      grid.innerHTML = REWARD_CATALOG.map(item => {
+        const owned = userPointsState.unlocked.includes(item.id);
+        const isEquipped =
+          (item.type === "FRAME" && userPointsState.activeFrame === item.cssClass) ||
+          (item.type === "TEMA" && userPointsState.activeTheme === item.cssClass);
+        const canAfford = Number(userPointsState.balance || 0) >= item.cost;
+
+        let actionBtn = "";
+        if (isEquipped) {
+          actionBtn = `<button type="button" onclick="unequipReward('${item.type}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-200 text-slate-800 hover:bg-slate-300 transition">Lepas</button>`;
+        } else if (owned) {
+          actionBtn = `<button type="button" onclick="equipReward('${item.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition">Pakai</button>`;
+        } else {
+          actionBtn = `<button type="button" ${!canAfford ? "disabled" : ""} onclick="redeemReward('${item.id}', this)"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40 transition">
+            Tukar (${item.cost})
+          </button>`;
+        }
+
+        return `
+          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${item.previewCls}">
+                ${item.type === "FRAME" ? "FR" : "TM"}
+              </div>
+              <div class="min-w-0">
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${item.type}</span>
+                <div class="text-sm font-bold text-slate-900 mt-0.5 truncate">${esc(item.name)}</div>
+                <div class="text-[11px] text-slate-500">${owned ? "Sudah dimiliki" : `Harga: ${item.cost} poin`}</div>
+              </div>
+            </div>
+            ${actionBtn}
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function redeemReward(itemId, btn) {
+      const item = REWARD_CATALOG.find(x => x.id === itemId);
+      if (!item || !currentUser) return;
+      if (Number(userPointsState.balance || 0) < item.cost) {
+        alert("Poin belum mencukupi.");
+        return;
+      }
+      if (!confirm(`Tukar ${item.cost} poin untuk ${item.name}?`)) return;
+      return runButtonLoading(btn, async () => {
+        userPointsState.balance -= item.cost;
+        if (!userPointsState.unlocked.includes(item.id)) userPointsState.unlocked.push(item.id);
+        if (item.type === "FRAME") userPointsState.activeFrame = item.cssClass;
+        if (item.type === "TEMA") userPointsState.activeTheme = item.cssClass;
+        saveLocalRewardState();
+        applyRewardCosmetics();
+        showPointToast(`Berhasil menukar ${item.name}!`);
+
+        await postAction({
+          action: "redeemReward",
+          id_user: currentUser.id_user,
+          item_id: item.id,
+          cost: item.cost
+        });
+      }, "Menukar...");
+    }
+
+    async function equipReward(itemId) {
+      const item = REWARD_CATALOG.find(x => x.id === itemId);
+      if (!item || !currentUser) return;
+      if (item.type === "FRAME") userPointsState.activeFrame = item.cssClass;
+      if (item.type === "TEMA") userPointsState.activeTheme = item.cssClass;
+      saveLocalRewardState();
+      applyRewardCosmetics();
+      await postAction({ action: "equipReward", id_user: currentUser.id_user, item_id: item.id });
+    }
+
+    async function unequipReward(type) {
+      if (!currentUser) return;
+      if (type === "FRAME") userPointsState.activeFrame = "frame-none";
+      if (type === "TEMA") userPointsState.activeTheme = "";
+      saveLocalRewardState();
+      applyRewardCosmetics();
+      await postAction({ action: "unequipReward", id_user: currentUser.id_user, type });
+    }
 
     function updateAdminNavPill() {
       const track = document.getElementById("adminNavTrack");
@@ -949,10 +1174,10 @@
     function switchAdminTab(tab) {
       activeAdminTab = tab;
       const pages = { sistem: "adminPageSistem", reset: "adminPageReset", review: "adminPageReview", users: "adminPageUsers" };
-      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" };
+      const buttons = { sistem: "adminTabSistem", reset: "adminTabReset", review: "adminPageReview", users: "adminTabUsers" };
       Object.keys(pages).forEach(k => {
         document.getElementById(pages[k])?.classList.toggle("hidden", k !== tab);
-        const btn = document.getElementById(buttons[k]);
+        const btn = document.getElementById({ sistem: "adminTabSistem", reset: "adminTabReset", review: "adminTabReview", users: "adminTabUsers" }[k]);
         if (!btn) return;
         const isActive = k === tab;
         btn.setAttribute("aria-selected", isActive ? "true" : "false");
@@ -1064,6 +1289,8 @@
       document.getElementById("statGiven").textContent = reviewedTargets.length;
       document.getElementById("statReceived").textContent = incomingList.length;
       document.getElementById("statPendingReply").textContent = incomingList.filter(x => x.status_balas !== "SUDAH_DIBALAS").length;
+      const statPts = document.getElementById("statPoints");
+      if (statPts) statPts.textContent = Number(userPointsState.balance || 0);
     }
 
     function playChatAlert() {
@@ -1295,6 +1522,8 @@
       if (currentUser.id_user && currentUser.foto_profil) {
         userPhotoMap[String(currentUser.id_user).toUpperCase()] = currentUser.foto_profil;
       }
+      loadLocalRewardState();
+      applyServerPointsIfPresent(currentUser.points);
       setAdminKeyVisible(false);
       document.getElementById("authBox").classList.add("hidden");
       document.getElementById("adminDashboard").classList.add("hidden");
@@ -1308,6 +1537,7 @@
 
       renderProfileCard(currentUser);
       applyUserActivationState();
+      applyRewardCosmetics();
       refreshConfirmButtonsState();
       switchBottomTab(activeBottomTab);
       ensureBottomNavAtBottom("bottomNav");
@@ -1384,6 +1614,7 @@
       else { stopChatPolling(); }
 
       if (tab === "community") { loadCommunityPosts(); }
+      if (tab === "profile") { applyRewardCosmetics(); }
 
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -1488,13 +1719,14 @@
       return parts.length ? parts.slice(0, 2).map(p => p[0].toUpperCase()).join("") : "U";
     }
 
-    function renderAvatarHtml(photoUrl, name, sizeClass = "w-9 aspect-[3/4]") {
+    function renderAvatarHtml(photoUrl, name, sizeClass = "w-9 aspect-[3/4]", frameClass = "") {
       const cleanUrl = String(photoUrl || "").trim();
       const initials = esc(getInitials(name));
+      const fCls = frameClass ? ` ${frameClass}` : "";
       if (cleanUrl) {
-        return `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200\\'>${initials}</div>'" />`;
+        return `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100${fCls}" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}\\'>${initials}</div>'" />`;
       }
-      return `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200">${initials}</div>`;
+      return `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}">${initials}</div>`;
     }
 
     function renderProfileCard(user) {
@@ -1618,7 +1850,7 @@
     window.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closePhotoLightbox();
     });
-    
+
     function compressPostImage(file, maxWidth = 560, quality = 0.68) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -1746,7 +1978,7 @@
     async function loadCommunityPosts(silent = false) {
       if (!currentUser) return;
       const av = document.getElementById("postComposerAvatar");
-      if (av) av.innerHTML = renderAvatarHtml(currentUser.foto_profil || currentUser.avatar_url || "", currentUser.nama, "w-9 aspect-[3/4]");
+      if (av) av.innerHTML = renderAvatarHtml(currentUser.foto_profil || currentUser.avatar_url || "", currentUser.nama, "w-9 aspect-[3/4]", userPointsState.activeFrame);
 
       try {
         const res = await fetch(`${API_URL}?action=getPosts&id_user=${encodeURIComponent(currentUser.id_user)}`);
@@ -1807,7 +2039,7 @@
       document.getElementById("btnPickPostPhoto")?.toggleAttribute("disabled", !active);
 
       const lockBanner = !active
-        ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3 text-xs font-medium">Akun Anda masih <b>NONAKTIF</b>. Aktivasi dulu untuk membuat postingan, like, dan komentar.</div>`
+        ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs font-medium">Akun Anda masih <b>NONAKTIF</b>. Aktivasi dulu untuk membuat postingan, like, dan komentar.</div>`
         : "";
 
       const filteredPosts = communityPosts.filter(p => {
@@ -1832,16 +2064,20 @@
         const pUid = String(p.id_user || "").trim().toUpperCase();
         const isOwner = Boolean(myId && pUid === myId && !String(p.id_post).startsWith("TEMP-"));
         const photo = p.foto_profil || userPhotoMap[pUid] || "";
+        const authorFrame = (myId && pUid === myId) ? userPointsState.activeFrame : (p.frame_aktif || "");
         const imgHtml = p.gambar_url
-          ? `<button type="button" onclick="openPhotoLightbox('${escJs(p.gambar_url)}')" class="block w-full text-left group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+          ? `<button type="button" onclick="openPhotoLightbox(this.querySelector('img').src)" class="block w-full text-left group relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
                <img src="${esc(p.gambar_url)}" alt="Foto postingan" class="w-full h-40 sm:h-48 object-cover transition duration-200 group-hover:scale-[1.02]" />
                <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-slate-950/70 text-white text-[10px] font-semibold backdrop-blur-xs">Lihat Penuh</span>
              </button>`
           : "";
 
-        const commentsHtml = comments.map(c => `
+        const commentsHtml = comments.map(c => {
+          const cUid = String(c.id_user || "").trim().toUpperCase();
+          const cFrame = (myId && cUid === myId) ? userPointsState.activeFrame : (c.frame_aktif || "");
+          return `
           <div class="flex items-start gap-2 bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-            ${renderAvatarHtml(c.foto_profil || "", c.nama || c.id_user, "w-7 aspect-[3/4]")}
+            ${renderAvatarHtml(c.foto_profil || "", c.nama || c.id_user, "w-7 aspect-[3/4]", cFrame)}
             <div class="min-w-0 flex-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-slate-900 truncate">${esc(c.nama || c.id_user)}</span>
@@ -1850,7 +2086,8 @@
               <div class="text-xs text-slate-700 mt-0.5 whitespace-pre-wrap">${esc(c.komentar)}</div>
             </div>
           </div>
-        `).join("");
+        `;
+        }).join("");
 
         const deleteBtnHtml = isOwner
           ? `<button type="button" ${disabledAttr} onclick="deletePost('${escJs(p.id_post)}', this)"
@@ -1863,7 +2100,7 @@
           <article class="bg-white/95 rounded-3xl p-4 shadow-sm border border-slate-200/80 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                ${renderAvatarHtml(photo, p.nama, "w-10 aspect-[3/4]")}
+                ${renderAvatarHtml(photo, p.nama, "w-10 aspect-[3/4]", authorFrame)}
                 <div class="min-w-0 flex-1">
                   <div class="font-bold text-sm text-slate-900 truncate">${esc(p.nama || p.id_user)}</div>
                   <div class="text-[11px] text-slate-500 truncate">${esc(p.nama_bisnis || "")} · ${esc(formatCommunityTime(p.created_at))}</div>
@@ -1892,7 +2129,7 @@
               <div class="space-y-1.5 max-h-60 overflow-y-auto">${commentsHtml || '<div class="text-[11px] text-slate-400">Belum ada komentar.</div>'}</div>
               <form onsubmit="submitComment(event, '${escJs(p.id_post)}')" class="flex gap-2">
                 <input type="text" required maxlength="300" ${disabledAttr} onfocus="keepInputVisible(this)"
-                  placeholder="Tulis komentar..."
+                  placeholder="Tulis komentar (+1 poin jika tidak runtun)..."
                   class="flex-1 border border-slate-200 rounded-xl px-3 py-2 text-xs bg-white" />
                 <button type="submit" ${disabledAttr}
                   class="px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 ${lockBtn}">
@@ -1992,9 +2229,20 @@
       const komentar = input.value.trim();
       if (!komentar) return;
 
+      const myId = String(currentUser.id_user || "").trim().toUpperCase();
       const post = communityPosts.find(p => p.id_post === postId);
+      let earnPoint = false;
+
       if (post) {
         if (!Array.isArray(post.comments)) post.comments = [];
+        const prevAuthor = post.comments.length > 0
+          ? String(post.comments[post.comments.length - 1].id_user || "").trim().toUpperCase()
+          : "";
+        // Anti-runtun: hanya dapat +1 poin jika komentar sebelumnya bukan dari user ini sendiri
+        if (prevAuthor !== myId) {
+          earnPoint = true;
+        }
+
         post.comments.push({
           id_user: currentUser.id_user,
           nama: currentUser.nama,
@@ -2005,6 +2253,14 @@
         openCommentsPostIds.add(postId);
         renderCommunityPosts();
       }
+
+      if (earnPoint) {
+        userPointsState.balance = Number(userPointsState.balance || 0) + 1;
+        saveLocalRewardState();
+        applyRewardCosmetics();
+        showPointToast("+1 Poin dari balas komentar!");
+      }
+
       input.value = "";
       await postAction({
         action: "addPostComment",
@@ -2098,9 +2354,10 @@
         const mine = senderKey === myId;
         const avatarUrl = mine ? myPhoto : (m.foto_profil || m.avatar_url || userPhotoMap[senderKey] || partnerPhoto || "");
         const avatarName = mine ? (currentUser.nama || "Saya") : (partnerName || m.id_pengirim || "Partner");
+        const frameCls = mine ? userPointsState.activeFrame : "";
         const wrap = document.createElement("div");
         wrap.className = `flex items-end gap-2 ${mine ? "justify-end" : "justify-start"}`;
-        wrap.innerHTML = `${!mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}<div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}"><div class="leading-relaxed whitespace-pre-wrap">${esc(m.pesan)}</div><div class="text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}">${esc(m.timestamp)}</div></div>${mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}`;
+        wrap.innerHTML = `${!mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]") : ""}<div class="max-w-[78%] rounded-2xl px-3.5 py-2 text-xs shadow-sm ${mine ? "bg-gradient-to-r from-blue-600 to-indigo-600 text-white" : "bg-white border border-slate-200 text-slate-800"}"><div class="leading-relaxed whitespace-pre-wrap">${esc(m.pesan)}</div><div class="text-[10px] mt-1 ${mine ? "text-blue-100" : "text-slate-400"}">${esc(m.timestamp)}</div></div>${mine ? renderAvatarHtml(avatarUrl, avatarName, "w-7 aspect-[3/4]", frameCls) : ""}`;
         box.appendChild(wrap);
       });
       if (!silent || wasNearBottom) box.scrollTop = box.scrollHeight;
@@ -2246,7 +2503,9 @@
           currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
           saveSession(SESSION_USER_KEY, currentUser);
         }
+        applyServerPointsIfPresent(tData.points);
         applyUserActivationState();
+        applyRewardCosmetics();
         templateWa = tData.template_wa || "";
         const saranBox = document.getElementById("saranBox");
         if (tData.template_saran) { saranBox.textContent = "Panduan: " + tData.template_saran; saranBox.classList.remove("hidden"); }
@@ -2289,18 +2548,47 @@
       const inboxBadge = document.getElementById("inboxCount");
       inboxBadge.textContent = pending; inboxBadge.classList.toggle("hidden", pending === 0);
       const box = document.getElementById("pageInbox");
-      const lockNotice = !active ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium">Akun Anda masih <b>NONAKTIF</b>. Tombol balas review dikunci.</div>` : "";
+      const lockNotice = !active ? `<div class="bg-amber-50 border border-amber-300 text-amber-900 rounded-2xl p-3.5 text-xs sm:text-sm font-medium">Akun Anda masih <b>NONAKTIF</b>. Tombol verifikasi & balas review dikunci.</div>` : "";
       box.innerHTML = lockNotice + (list.length ? "" : '<div class="bg-white rounded-2xl p-5 text-sm text-slate-500 border border-slate-200/80">Belum ada review masuk.</div>');
       list.forEach(item => {
         const sudah = item.status_balas === "SUDAH_DIBALAS";
+        const sudahVerif = String(item.status_verifikasi || "").toUpperCase() === "TERVERIFIKASI" ||
+          userPointsState.verifiedReviews.includes(String(item.id_review));
         const reviewerPhoto = item.foto_profil || item.avatar_url || "";
         const disabledAttr = !active ? "disabled" : "";
         const disabledCls = !active ? "opacity-50 cursor-not-allowed pointer-events-none" : "";
         const card = document.createElement("div");
         card.className = "bg-white/95 rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3";
-        card.innerHTML = `<div class="flex items-center gap-3">${renderAvatarHtml(reviewerPhoto, item.nama_reviewer, "w-11 aspect-[3/4]")}<div><div class="font-bold text-slate-900">${esc(item.nama_reviewer)}</div><div class="text-xs text-slate-600">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Balas: <b>${esc(item.status_balas)}</b></div></div></div><div class="flex flex-wrap gap-2"><button ${disabledAttr} onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white ${disabledCls}">Balas Maps</button><button ${disabledAttr} onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}','${escJs(reviewerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white ${disabledCls}">Chat</button>${!sudah ? `<button ${disabledAttr} onclick="confirmReply(this,'${escJs(item.id_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 ${disabledCls}">Tandai Dibalas</button>` : ""}</div>`;
+        card.innerHTML = `<div class="flex items-center gap-3">${renderAvatarHtml(reviewerPhoto, item.nama_reviewer, "w-11 aspect-[3/4]")}<div><div class="font-bold text-slate-900">${esc(item.nama_reviewer)}</div><div class="text-xs text-slate-600">Bisnis: <b>${esc(item.bisnis_reviewer || "-")}</b> · Balas: <b>${esc(item.status_balas)}</b></div></div></div><div class="flex flex-wrap gap-2">${!sudahVerif ? `<button ${disabledAttr} onclick="verifyIncomingReview(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-500 text-white hover:bg-amber-600 ${disabledCls}">Verifikasi (+50)</button>` : `<span class="px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">✓ Terverifikasi</span>`}<button ${disabledAttr} onclick="replyMaps(this,'${escJs(item.id_review)}','${escJs(item.id_reviewer)}','${escJs(item.link_review_reviewer)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white ${disabledCls}">Balas Maps</button><button ${disabledAttr} onclick="openChatWith('${escJs(item.id_reviewer)}','${escJs(item.nama_reviewer)}','${escJs(item.bisnis_reviewer || '')}','${escJs(item.id_review)}','${escJs(reviewerPhoto)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white ${disabledCls}">Chat</button>${!sudah ? `<button ${disabledAttr} onclick="confirmReply(this,'${escJs(item.id_review)}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-100 text-emerald-800 ${disabledCls}">Tandai Dibalas</button>` : ""}</div>`;
         box.appendChild(card);
       });
+    }
+
+    async function verifyIncomingReview(btn, idReview, idReviewer) {
+      if (!isUserActive() || !idReview || !idReviewer) return;
+      if (String(idReviewer).toUpperCase() === String(currentUser.id_user).toUpperCase()) {
+        alert("Tidak bisa memverifikasi review milik sendiri.");
+        return;
+      }
+      if (!confirm("Pastikan review dari pengguna ini memang sudah masuk di Google Maps Anda. Verifikasi sekarang? (+50 poin untuk pemberi review)")) return;
+
+      return runButtonLoading(btn, async () => {
+        if (!userPointsState.verifiedReviews.includes(String(idReview))) {
+          userPointsState.verifiedReviews.push(String(idReview));
+          saveLocalRewardState();
+        }
+        renderInbox(incomingList);
+
+        await postAction({
+          action: "verifyIncomingReview",
+          id_owner: currentUser.id_user,
+          id_review: idReview,
+          id_reviewer: idReviewer
+        });
+        showPointToast("Review diverifikasi! Pemberi review mendapat +50 poin.");
+        await new Promise(r => setTimeout(r, 1200));
+        await loadUserData();
+      }, "Memverifikasi...");
     }
 
     async function openReview(btn, idTarget, targetBisnis, link) {
