@@ -1561,41 +1561,55 @@
     }
 
     // ==================== FITUR KOMUNITAS ====================
-    function compressPostImage(file, maxWidth = 600, quality = 0.65) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-        let q = quality, dataUrl = canvas.toDataURL("image/jpeg", q);
-        while (dataUrl.length > 35000 && q > 0.3) {
-          q -= 0.08;
-          dataUrl = canvas.toDataURL("image/jpeg", q);
-        }
-        resolve(dataUrl);
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
+    function compressPostImage(file, maxWidth = 560, quality = 0.68) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round(h * (maxWidth / w));
+              w = maxWidth;
+            }
+            const canvas = document.createElement("canvas");
+            const ctx = canvas.getContext("2d");
+
+            let dataUrl = "";
+            for (let attempt = 0; attempt < 3; attempt++) {
+              canvas.width = w;
+              canvas.height = h;
+              ctx.drawImage(img, 0, 0, w, h);
+              let q = quality;
+              dataUrl = canvas.toDataURL("image/jpeg", q);
+              while (dataUrl.length > 40000 && q > 0.25) {
+                q -= 0.1;
+                dataUrl = canvas.toDataURL("image/jpeg", q);
+              }
+              if (dataUrl.length <= 40000) break;
+              w = Math.round(w * 0.75);
+              h = Math.round(h * 0.75);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error("Format gambar tidak didukung browser (coba JPG/PNG)."));
+          img.src = e.target.result;
+        };
+        reader.onerror = () => reject(new Error("Gagal membaca file."));
+        reader.readAsDataURL(file);
+      });
+    }
 
     async function handlePostPhotoSelected(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       try {
-        postPhotoDataUrl = await compressPostImage(file, 720, 0.72);
+        postPhotoDataUrl = await compressPostImage(file, 560, 0.68);
         document.getElementById("postPhotoPreview").src = postPhotoDataUrl;
         document.getElementById("postPhotoPreviewWrap").classList.remove("hidden");
-      } catch (_) {
-        alert("Gagal memproses foto.");
+      } catch (err) {
+        alert(err.message || "Gagal memproses foto.");
       } finally {
         event.target.value = "";
       }
@@ -1625,35 +1639,34 @@
     }
 
     function formatCommunityTime(raw) {
-  const s = String(raw || "").trim();
-  if (!s) return "";
-  if (s.toLowerCase() === "baru saja") return "baru saja";
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      if (s.toLowerCase() === "baru saja") return "baru saja";
 
-  // Ubah "YYYY-MM-DD HH:mm:ss" ke format yang aman dibaca semua browser/iOS/Android
-  const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
-  const d = m
-    ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))
-    : new Date(s);
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/);
+      const d = m
+        ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +(m[6] || 0))
+        : new Date(s);
 
-  if (isNaN(d.getTime())) return s;
+      if (isNaN(d.getTime())) return s;
 
-  const diffMs = Date.now() - d.getTime();
-  if (diffMs < 0) return "baru saja";
+      const diffMs = Date.now() - d.getTime();
+      if (diffMs < 0) return "baru saja";
 
-  const diffMin = Math.floor(diffMs / 60000);
-  if (diffMin < 1) return "baru saja";
-  if (diffMin < 60) return `${diffMin}m lalu`;
+      const diffMin = Math.floor(diffMs / 60000);
+      if (diffMin < 1) return "baru saja";
+      if (diffMin < 60) return `${diffMin}m lalu`;
 
-  const diffHour = Math.floor(diffMin / 60);
-  if (diffHour < 24) return `${diffHour} j lalu`;
+      const diffHour = Math.floor(diffMin / 60);
+      if (diffHour < 24) return `${diffHour} j lalu`;
 
-  const dd = String(d.getDate()).padStart(2, "0");
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const yyyy = d.getFullYear();
-  const hh = String(d.getHours()).padStart(2, "0");
-  const mi = String(d.getMinutes()).padStart(2, "0");
-  return `${dd} ${mm} ${yyyy} | ${hh}:${mi}`;
-}
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yyyy = d.getFullYear();
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mi = String(d.getMinutes()).padStart(2, "0");
+      return `${dd} ${mm} ${yyyy} | ${hh}:${mi}`;
+    }
 
     function renderCommunityPosts() {
       const box = document.getElementById("communityFeedList");
@@ -1774,7 +1787,6 @@
           id_user: currentUser.id_user,
           nama: currentUser.nama,
           nama_bisnis: currentUser.nama_bisnis,
-          foto_profil: currentUser.foto_profil || "",
           konten,
           gambar_url: postPhotoDataUrl || ""
         });
@@ -1822,7 +1834,6 @@
         id_post: postId,
         id_user: currentUser.id_user,
         nama: currentUser.nama,
-        foto_profil: currentUser.foto_profil || "",
         komentar
       });
     }
@@ -1934,7 +1945,7 @@
     }
 
     async function postAction(payload) {
-      await fetch(API_URL, { method: "POST", mode: "no-cors", keepalive: true, headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+      await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     }
 
     function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
