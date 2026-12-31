@@ -1279,9 +1279,10 @@
         await postAction({
           action: "redeemReward",
           id_user: currentUser.id_user,
-          item_id: item.id,
-          cost: item.cost
+          item_id: item.id
         });
+        await new Promise(r => setTimeout(r, 1200));
+        await loadUserData(true);
       }, "Menukar...");
     }
 
@@ -2567,7 +2568,7 @@
       return btn ? runButtonLoading(btn, exec, "Memuat...") : exec();
     }
 
-    async function loginUser(btn) {
+   async function loginUser(btn) {
       return runButtonLoading(btn, async () => {
         const rawIdOrWa = document.getElementById("loginIdOrWa").value.trim();
         const pin = document.getElementById("loginPin").value.trim();
@@ -2577,6 +2578,7 @@
         const data = await res.json();
         if (data.status === "maintenance" || data.mode_maintenance === "ON") { renderMaintenanceScheduleBanner(data.maintenance_schedule || ""); applyMaintenanceGuard("ON", data.message); return; }
         if (data.status !== "success") { setAuthMessage(data.message || "Login gagal", "text-rose-600"); return; }
+        applyRewardPricesConfig(data.reward_catalog_config);
         const userObj = { status_aktif: "NONAKTIF", ...(data.user || {}) };
         saveSession(SESSION_USER_KEY, userObj);
         enterUserDashboard(userObj);
