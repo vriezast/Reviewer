@@ -3338,6 +3338,18 @@ body.theme-silver-black textarea::placeholder {
       document.getElementById("btnRefresh").classList.toggle("hidden", !loggedIn);
     }
 
+    function bindEnterSubmit(inputIds, onSubmit) {
+      inputIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" || e.isComposing) return;
+          e.preventDefault();
+          if (!el.disabled) onSubmit();
+        });
+      });
+    }
+
     function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
     function escJs(s) { return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'"); }
 
@@ -3366,6 +3378,24 @@ body.theme-silver-black textarea::placeholder {
       if (adminTrack && typeof ResizeObserver !== "undefined") {
         new ResizeObserver(scheduleAdminNavPillUpdate).observe(adminTrack);
       }
+
+      bindEnterSubmit(["loginIdOrWa", "loginPin"], () => {
+        document.querySelector('#panelAuthLogin button[onclick^="loginUser"]')?.click();
+      });
+      bindEnterSubmit(["adminIdInput", "adminPinInput"], () => {
+        document.querySelector('#adminModal button[onclick^="loginAdmin"]')?.click();
+      });
+      bindEnterSubmit(["oldPinInput", "newPinInput", "confirmPinInput"], () => {
+        document.querySelector('#passwordModal button[onclick^="changePin"]')?.click();
+      });
+      bindEnterSubmit(["fpUsername", "fpWa", "fpNote"], () => {
+        const btnSend = document.getElementById("btnSendResetToAdmin");
+        if (btnSend && !btnSend.disabled) {
+          btnSend.click();
+        } else {
+          document.querySelector('#forgotModal button[onclick^="checkForgotEligibility"]')?.click();
+        }
+      });
 
       const savedAdmin = loadSession(SESSION_ADMIN_KEY);
       if (savedAdmin && savedAdmin.id_admin && savedAdmin.pin_admin) { enterAdminDashboard(savedAdmin); return; }
