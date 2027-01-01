@@ -199,6 +199,127 @@
       color: #047857 !important;
     }
 
+    /* 2 Tema Baru: Indonesia Merah Putih & Silver Black */
+    body.theme-merah-putih {
+      background:
+        radial-gradient(circle at 15% 0%, rgba(220, 38, 38, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(239, 68, 68, 0.16), transparent 45%),
+        #fff5f5;
+      color: #450a0a;
+    }
+    body.theme-merah-putih #mainHeader {
+      background: linear-gradient(135deg, #b91c1c, #dc2626, #991b1b) !important;
+    }
+    body.theme-merah-putih .bg-white,
+    body.theme-merah-putih .bg-white\/95,
+    body.theme-merah-putih .bg-white\/90 {
+      background-color: rgba(255, 255, 255, 0.94) !important;
+      border-color: rgba(239, 68, 68, 0.35) !important;
+    }
+    body.theme-merah-putih #bottomNav {
+      background-color: rgba(255, 241, 242, 0.97) !important;
+      border-top-color: rgba(220, 38, 38, 0.35) !important;
+    }
+    body.theme-merah-putih .android-nav-pill {
+      background: rgba(220, 38, 38, 0.16) !important;
+    }
+    body.theme-merah-putih .android-nav-btn[aria-selected="true"] {
+      color: #b91c1c !important;
+    }
+
+    body.theme-silver-black {
+      background:
+        radial-gradient(circle at 20% 0%, rgba(203, 213, 225, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 100%, rgba(148, 163, 184, 0.18), transparent 45%),
+        #090d16;
+      color: #e2e8f0 !important;
+    }
+    body.theme-silver-black #mainHeader {
+      background: linear-gradient(135deg, #111827, #334155, #0f172a) !important;
+    }
+    body.theme-silver-black .bg-white,
+    body.theme-silver-black .bg-white\/95,
+    body.theme-silver-black .bg-white\/90 {
+      background-color: rgba(17, 24, 39, 0.92) !important;
+      border-color: rgba(203, 213, 225, 0.32) !important;
+      color: #f1f5f9 !important;
+    }
+    body.theme-silver-black .text-slate-900,
+    body.theme-silver-black .text-slate-800 {
+      color: #f8fafc !important;
+    }
+    body.theme-silver-black .text-slate-600,
+    body.theme-silver-black .text-slate-500 {
+      color: #cbd5e1 !important;
+    }
+    body.theme-silver-black #bottomNav {
+      background-color: rgba(15, 23, 42, 0.97) !important;
+      border-top-color: rgba(203, 213, 225, 0.35) !important;
+    }
+    body.theme-silver-black .android-nav-pill {
+      background: rgba(226, 232, 240, 0.18) !important;
+    }
+    body.theme-silver-black .android-nav-btn[aria-selected="true"] {
+      color: #e2e8f0 !important;
+    }
+
+    /* 10 Frame Foto Profil dengan Gaya Mencolok */
+    .frame-none { box-shadow: none; }
+    .frame-gold {
+      box-shadow: 0 0 0 3px #fbbf24, 0 0 0 6px rgba(245, 158, 11, 0.35), 0 0 16px rgba(251, 191, 36, 0.7) !important;
+    }
+    .frame-emerald {
+      box-shadow: 0 0 0 3px #10b981, 0 0 0 6px rgba(5, 150, 105, 0.35), 0 0 16px rgba(16, 185, 129, 0.65) !important;
+    }
+    .frame-neon {
+      box-shadow: 0 0 0 3px #38bdf8, 0 0 0 6px rgba(99, 102, 241, 0.45), 0 0 18px rgba(56, 189, 248, 0.8) !important;
+    }
+    .frame-garuda {
+      box-shadow: 0 0 0 3px #ef4444, 0 0 0 6px #ffffff, 0 0 0 8px #b91c1c !important;
+    }
+    .frame-royal-purple {
+      box-shadow: 0 0 0 3px #c084fc, 0 0 0 6px rgba(147, 51, 234, 0.45), 0 0 18px rgba(192, 132, 252, 0.75) !important;
+    }
+    .frame-fire {
+      box-shadow: 0 0 0 3px #f97316, 0 0 0 6px rgba(239, 68, 68, 0.5), 0 0 20px rgba(251, 146, 60, 0.85) !important;
+    }
+    .frame-cyber {
+      box-shadow: 0 0 0 3px #22d3ee, 0 0 0 6px rgba(236, 72, 153, 0.5), 0 0 18px rgba(34, 211, 238, 0.8) !important;
+    }
+    .frame-sakura {
+      box-shadow: 0 0 0 3px #f472b6, 0 0 0 6px rgba(251, 207, 232, 0.8), 0 0 14px rgba(244, 114, 182, 0.65) !important;
+    }
+    .frame-silver-chrome {
+      box-shadow: 0 0 0 3px #e2e8f0, 0 0 0 6px rgba(100, 116, 139, 0.65), 0 0 16px rgba(248, 250, 252, 0.65) !important;
+    }
+    .frame-pulse-vip {
+      box-shadow: 0 0 0 3px #facc15, 0 0 0 6px rgba(234, 179, 8, 0.45) !important;
+      animation: vipFramePulse 1.8s ease-in-out infinite;
+    }
+    @keyframes vipFramePulse {
+      0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 0 6px rgba(234, 179, 8, 0.35), 0 0 8px rgba(250, 204, 21, 0.5); }
+      50% { box-shadow: 0 0 0 3px #fef08a, 0 0 0 8px rgba(245, 158, 11, 0.55), 0 0 22px rgba(250, 204, 21, 0.95); }
+    }
+
+    /* Badge emotikon di pojok frame profil */
+    .frame-badge-emoji {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      z-index: 15;
+      width: 26px;
+      height: 26px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
+      pointer-events: none;
+    }
+
     .btn-spinner {
       width: 14px;
       height: 14px;
@@ -942,6 +1063,19 @@
         </div>
         <button type="button" onclick="closeRewardModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
       </div>
+
+      <!-- 2 Tab Bersebelahan -->
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+        <button id="rewardTabFrame" type="button" onclick="switchRewardTab('FRAME')"
+          class="py-2 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition">
+          🖼️ Frame (10)
+        </button>
+        <button id="rewardTabTheme" type="button" onclick="switchRewardTab('TEMA')"
+          class="py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+          🎨 Tema (5)
+        </button>
+      </div>
+
       <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
         Review terverifikasi: <b class="text-emerald-700">+50</b> · Balas komentar: <b class="text-indigo-700">+1</b>
       </div>
@@ -1139,14 +1273,28 @@
       `https://drive.google.com/uc?export=view&id=${DONATION_DRIVE_ID}`
     ];
 
-    // Katalog Frame Foto Profil & Tema
+    // Katalog Frame Foto Profil (10) & Tema (5)
+    let activeRewardTab = "FRAME";
+
     const REWARD_CATALOG = [
-      { id: "frame_gold", type: "FRAME", name: "Frame Emas", cost: 150, cssClass: "frame-gold", previewCls: "ring-2 ring-amber-400 bg-amber-100 text-amber-800" },
-      { id: "frame_emerald", type: "FRAME", name: "Frame Zamrud", cost: 250, cssClass: "frame-emerald", previewCls: "ring-2 ring-emerald-500 bg-emerald-100 text-emerald-800" },
-      { id: "frame_neon", type: "FRAME", name: "Frame Neon", cost: 350, cssClass: "frame-neon", previewCls: "ring-2 ring-sky-400 bg-indigo-100 text-indigo-800" },
-      { id: "theme_aurora", type: "TEMA", name: "Tema Aurora", cost: 300, cssClass: "theme-aurora", previewCls: "bg-gradient-to-br from-sky-300 to-purple-300 text-slate-900" },
-      { id: "theme_midnight", type: "TEMA", name: "Tema Midnight", cost: 450, cssClass: "theme-midnight", previewCls: "bg-gradient-to-br from-slate-800 to-indigo-900 text-white" },
-      { id: "theme_emerald_gold", type: "TEMA", name: "Tema Emerald Gold", cost: 400, cssClass: "theme-emerald-gold", previewCls: "bg-gradient-to-br from-emerald-700 via-emerald-500 to-amber-400 text-white ring-2 ring-amber-300" }
+      // 10 Frame Foto Profil
+      { id: "frame_gold", type: "FRAME", emoji: "👑", name: "Frame Emas Mahkota", cost: 150, cssClass: "frame-gold", previewCls: "ring-2 ring-amber-400 bg-amber-100 text-amber-900" },
+      { id: "frame_emerald", type: "FRAME", emoji: "🌿", name: "Frame Zamrud Alam", cost: 220, cssClass: "frame-emerald", previewCls: "ring-2 ring-emerald-500 bg-emerald-100 text-emerald-900" },
+      { id: "frame_neon", type: "FRAME", emoji: "⚡", name: "Frame Neon Petir", cost: 280, cssClass: "frame-neon", previewCls: "ring-2 ring-sky-400 bg-indigo-100 text-indigo-900" },
+      { id: "frame_garuda", type: "FRAME", emoji: "🇮🇩", name: "Frame Garuda Merah Putih", cost: 300, cssClass: "frame-garuda", previewCls: "ring-2 ring-red-500 bg-red-50 text-red-800" },
+      { id: "frame_royal_purple", type: "FRAME", emoji: "💎", name: "Frame Royal Violet", cost: 340, cssClass: "frame-royal-purple", previewCls: "ring-2 ring-purple-500 bg-purple-100 text-purple-900" },
+      { id: "frame_fire", type: "FRAME", emoji: "🔥", name: "Frame Api Semangat", cost: 380, cssClass: "frame-fire", previewCls: "ring-2 ring-orange-500 bg-orange-100 text-orange-900" },
+      { id: "frame_cyber", type: "FRAME", emoji: "🛸", name: "Frame Cyber Glow", cost: 420, cssClass: "frame-cyber", previewCls: "ring-2 ring-cyan-400 bg-slate-900 text-cyan-300" },
+      { id: "frame_sakura", type: "FRAME", emoji: "🌸", name: "Frame Sakura Pastel", cost: 450, cssClass: "frame-sakura", previewCls: "ring-2 ring-pink-400 bg-pink-100 text-pink-900" },
+      { id: "frame_silver_chrome", type: "FRAME", emoji: "🪙", name: "Frame Silver Chrome", cost: 500, cssClass: "frame-silver-chrome", previewCls: "ring-2 ring-slate-300 bg-slate-800 text-slate-100" },
+      { id: "frame_pulse_vip", type: "FRAME", emoji: "🌟", name: "Frame VIP Berdenyut", cost: 650, cssClass: "frame-pulse-vip", previewCls: "ring-2 ring-yellow-400 bg-amber-950 text-amber-300" },
+
+      // 5 Tema Aplikasi
+      { id: "theme_aurora", type: "TEMA", emoji: "🌌", name: "Tema Aurora", cost: 300, cssClass: "theme-aurora", previewCls: "bg-gradient-to-br from-sky-300 to-purple-300 text-slate-900" },
+      { id: "theme_midnight", type: "TEMA", emoji: "🌙", name: "Tema Midnight", cost: 450, cssClass: "theme-midnight", previewCls: "bg-gradient-to-br from-slate-800 to-indigo-900 text-white" },
+      { id: "theme_emerald_gold", type: "TEMA", emoji: "🏆", name: "Tema Emerald Gold", cost: 400, cssClass: "theme-emerald-gold", previewCls: "bg-gradient-to-br from-emerald-700 via-emerald-500 to-amber-400 text-white" },
+      { id: "theme_merah_putih", type: "TEMA", emoji: "🇮🇩", name: "Tema Indonesia Merah Putih", cost: 350, cssClass: "theme-merah-putih", previewCls: "bg-gradient-to-b from-red-600 via-red-600 to-white text-white" },
+      { id: "theme_silver_black", type: "TEMA", emoji: "🖤", name: "Tema Silver Black", cost: 500, cssClass: "theme-silver-black", previewCls: "bg-gradient-to-br from-zinc-900 via-slate-600 to-slate-200 text-white" }
     ];
 
     let currentUser = null;
@@ -1241,8 +1389,8 @@
       box.innerHTML = REWARD_CATALOG.map(item => `
         <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${item.previewCls}">
-              ${item.type === "FRAME" ? "FR" : "TM"}
+            <div class="w-12 h-12 rounded-xl flex items-center justify-center text-lg font-extrabold shrink-0 ${item.previewCls}">
+              ${esc(item.emoji || (item.type === "FRAME" ? "🖼️" : "🎨"))}
             </div>
             <div class="min-w-0">
               <div class="flex items-center gap-2">
@@ -1331,8 +1479,25 @@
       saveLocalRewardState();
     }
 
-    function openRewardModal() {
+    function switchRewardTab(tab) {
+      activeRewardTab = tab === "TEMA" ? "TEMA" : "FRAME";
+      const btnFrame = document.getElementById("rewardTabFrame");
+      const btnTheme = document.getElementById("rewardTabTheme");
+      if (btnFrame) {
+        btnFrame.className = activeRewardTab === "FRAME"
+          ? "py-2 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition"
+          : "py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+      }
+      if (btnTheme) {
+        btnTheme.className = activeRewardTab === "TEMA"
+          ? "py-2 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition"
+          : "py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition";
+      }
       renderRewardCatalog();
+    }
+
+    function openRewardModal() {
+      switchRewardTab(activeRewardTab);
       document.getElementById("rewardModal")?.classList.remove("hidden");
     }
 
@@ -1341,15 +1506,41 @@
     }
 
     function applyRewardCosmetics() {
-      document.body.classList.remove("theme-aurora", "theme-midnight", "theme-emerald-gold");
+      document.body.classList.remove(
+        "theme-aurora",
+        "theme-midnight",
+        "theme-emerald-gold",
+        "theme-merah-putih",
+        "theme-silver-black"
+      );
       if (userPointsState.activeTheme) {
         document.body.classList.add(userPointsState.activeTheme);
       }
 
+      const frameClasses = [
+        "frame-none", "frame-gold", "frame-emerald", "frame-neon",
+        "frame-garuda", "frame-royal-purple", "frame-fire", "frame-cyber",
+        "frame-sakura", "frame-silver-chrome", "frame-pulse-vip"
+      ];
       const photoWrap = document.getElementById("userProfilePhotoWrap");
       if (photoWrap) {
-        photoWrap.classList.remove("frame-none", "frame-gold", "frame-emerald", "frame-neon");
+        photoWrap.classList.remove(...frameClasses);
         photoWrap.classList.add(userPointsState.activeFrame || "frame-none");
+
+        const activeFrameObj = REWARD_CATALOG.find(x => x.type === "FRAME" && x.cssClass === userPointsState.activeFrame);
+        let badge = document.getElementById("userFrameEmojiBadge");
+        if (activeFrameObj && activeFrameObj.emoji) {
+          if (!badge) {
+            badge = document.createElement("div");
+            badge.id = "userFrameEmojiBadge";
+            badge.className = "frame-badge-emoji";
+            photoWrap.parentElement?.classList.add("relative");
+            photoWrap.parentElement?.appendChild(badge);
+          }
+          badge.textContent = activeFrameObj.emoji;
+        } else if (badge) {
+          badge.remove();
+        }
       }
 
       const balEl = document.getElementById("userPointBalance");
@@ -1366,7 +1557,8 @@
       const grid = document.getElementById("rewardCatalogGrid");
       if (!grid) return;
 
-      grid.innerHTML = REWARD_CATALOG.map(item => {
+      const items = REWARD_CATALOG.filter(x => x.type === activeRewardTab);
+      grid.innerHTML = items.map(item => {
         const owned = userPointsState.unlocked.includes(item.id);
         const isEquipped =
           (item.type === "FRAME" && userPointsState.activeFrame === item.cssClass) ||
@@ -1386,13 +1578,16 @@
         }
 
         return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/80 p-3.5 flex items-center justify-between gap-3">
+          <div class="rounded-2xl border ${isEquipped ? "border-indigo-400 bg-indigo-50/50" : "border-slate-200 bg-slate-50/80"} p-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-xs font-extrabold shrink-0 ${item.previewCls}">
-                ${item.type === "FRAME" ? "FR" : "TM"}
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-lg shrink-0 ${item.previewCls}">
+                ${esc(item.emoji || (item.type === "FRAME" ? "🖼️" : "🎨"))}
               </div>
               <div class="min-w-0">
-                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${item.type}</span>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${item.type}</span>
+                  ${isEquipped ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Dipakai</span>` : ""}
+                </div>
                 <div class="text-sm font-bold text-slate-900 mt-0.5 truncate">${esc(item.name)}</div>
                 <div class="text-[11px] text-slate-500">${owned ? "Sudah dimiliki" : `Harga: ${item.cost} poin`}</div>
               </div>
@@ -1448,7 +1643,7 @@
       applyRewardCosmetics();
       await postAction({ action: "unequipReward", id_user: currentUser.id_user, type });
     }
-
+    
     function updateAdminNavPill() {
       const track = document.getElementById("adminNavTrack");
       const pill = document.getElementById("adminNavPill");
