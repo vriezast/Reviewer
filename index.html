@@ -297,6 +297,23 @@ body.theme-silver-black textarea::placeholder {
   color: #64748b !important;
 }
 
+body.theme-silver-black #bottomNav,
+body.theme-silver-black #adminBottomNav {
+  background-color: rgba(15, 23, 42, 0.96) !important;
+  border-top-color: rgba(148, 163, 184, 0.45) !important;
+}
+
+body.theme-silver-black .bg-emerald-100,
+body.theme-silver-black .bg-emerald-100 *,
+body.theme-silver-black .bg-amber-100,
+body.theme-silver-black .bg-amber-100 *,
+body.theme-silver-black .bg-indigo-100,
+body.theme-silver-black .bg-indigo-100 *,
+body.theme-silver-black .bg-rose-50,
+body.theme-silver-black .bg-rose-50 * {
+  color: inherit !important;
+}
+
 /* 10 Frame Foto Profil (Satu Definisi Tunggal) */
 .frame-none { box-shadow: none; }
 .frame-gold {
@@ -445,9 +462,9 @@ body.theme-silver-black textarea::placeholder {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes tickerScroll {
+    @keyframes tickerScrollOnce {
       0% { transform: translateX(100%); }
-      100% { transform: translateX(-100%); }
+      100% { transform: translateX(-115%); }
     }
     .ticker-wrap {
       overflow: hidden;
@@ -457,11 +474,15 @@ body.theme-silver-black textarea::placeholder {
     }
     .ticker-track {
       display: inline-block;
-      padding-left: 100%;
-      animation: tickerScroll 22s linear infinite;
+      will-change: transform;
+      animation: tickerScrollOnce 14s linear 1 forwards;
     }
     .ticker-wrap:hover .ticker-track {
       animation-play-state: paused;
+    }
+    .saran-static {
+      white-space: normal;
+      line-height: 1.45;
     }
    
   </style>
@@ -1699,47 +1720,83 @@ body.theme-silver-black textarea::placeholder {
       }
       if (!confirm(`Tukar ${item.cost} poin untuk ${item.name}?`)) return;
       return runButtonLoading(btn, async () => {
+        const backupState = {
+          balance: Number(userPointsState.balance || 0),
+          unlocked: [...userPointsState.unlocked],
+          activeFrame: userPointsState.activeFrame,
+          activeTheme: userPointsState.activeTheme
+        };
+
         userPointsState.balance -= item.cost;
         if (!userPointsState.unlocked.includes(item.id)) userPointsState.unlocked.push(item.id);
         if (item.type === "FRAME") userPointsState.activeFrame = item.cssClass;
         if (item.type === "TEMA") userPointsState.activeTheme = item.cssClass;
         saveLocalRewardState();
         applyRewardCosmetics();
-        showPointToast(`Berhasil menukar ${item.name}!`);
 
         const res = await postAction({
           action: "redeemReward",
           id_user: currentUser.id_user,
           item_id: item.id
         });
-        if (res && res.status === "error") {
-          alert(res.message || "Gagal menukar reward.");
+        if (!res || res.status === "error") {
+          userPointsState.balance = backupState.balance;
+          userPointsState.unlocked = backupState.unlocked;
+          userPointsState.activeFrame = backupState.activeFrame;
+          userPointsState.activeTheme = backupState.activeTheme;
+          saveLocalRewardState();
+          applyRewardCosmetics();
+          alert((res && res.message) || "Gagal menukar reward.");
           await loadUserData(true);
           return;
         }
+
+        showPointToast(`Berhasil menukar ${item.name}!`);
         await new Promise(r => setTimeout(r, 1200));
         await loadUserData(true);
       }, "Menukar...");
     }
 
     async function equipReward(itemId) {
-      const item = REWARD_CATALOG.find(x => x.id === itemId);
-      if (!item || !currentUser) return;
-      if (item.type === "FRAME") userPointsState.activeFrame = item.cssClass;
-      if (item.type === "TEMA") userPointsState.activeTheme = item.cssClass;
-      saveLocalRewardState();
-      applyRewardCosmetics();
-      await postAction({ action: "equipReward", id_user: currentUser.id_user, item_id: item.id });
-    }
+  const item = REWARD_CATALOG.find(x => x.id === itemId);
+  if (!item || !currentUser) return;
+  const prevFrame = userPointsState.activeFrame;
+  const prevTheme = userPointsState.activeTheme;
+
+  if (item.type === "FRAME") userPointsState.activeFrame = item.cssClass;
+  if (item.type === "TEMA") userPointsState.activeTheme = item.cssClass;
+  saveLocalRewardState();
+  applyRewardCosmetics();
+
+  const res = await postAction({ action: "equipReward", id_user: currentUser.id_user, item_id: item.id });
+  if (!res || res.status === "error") {
+    userPointsState.activeFrame = prevFrame;
+    userPointsState.activeTheme = prevTheme;
+    saveLocalRewardState();
+    applyRewardCosmetics();
+    alert((res && res.message) || "Gagal memakai item.");
+  }
+}
 
     async function unequipReward(type) {
-      if (!currentUser) return;
-      if (type === "FRAME") userPointsState.activeFrame = "frame-none";
-      if (type === "TEMA") userPointsState.activeTheme = "";
-      saveLocalRewardState();
-      applyRewardCosmetics();
-      await postAction({ action: "unequipReward", id_user: currentUser.id_user, type });
-    }
+  if (!currentUser) return;
+  const prevFrame = userPointsState.activeFrame;
+  const prevTheme = userPointsState.activeTheme;
+
+  if (type === "FRAME") userPointsState.activeFrame = "frame-none";
+  if (type === "TEMA") userPointsState.activeTheme = "";
+  saveLocalRewardState();
+  applyRewardCosmetics();
+
+  const res = await postAction({ action: "unequipReward", id_user: currentUser.id_user, type });
+  if (!res || res.status === "error") {
+    userPointsState.activeFrame = prevFrame;
+    userPointsState.activeTheme = prevTheme;
+    saveLocalRewardState();
+    applyRewardCosmetics();
+    alert((res && res.message) || "Gagal melepas item.");
+  }
+}
     
     function updateAdminNavPill() {
       const track = document.getElementById("adminNavTrack");
@@ -2322,8 +2379,24 @@ body.theme-silver-black textarea::placeholder {
         saveSession(SESSION_USER_KEY, currentUser);
         renderProfileCard(currentUser);
         document.getElementById("userInfo").innerHTML = `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)}`;
-        await postAction({ action: "updateProfileMaps", id_user: currentUser.id_user, nama_bisnis: bisnis, nama_akun_google: google, link_review_maps: link });
-        closeEditMapsModal();
+        const res = await postAction({
+  action: "updateProfileMaps",
+  id_user: currentUser.id_user,
+  nama_bisnis: bisnis,
+  nama_akun_google: google,
+  link_review_maps: link
+});
+if (res && res.status === "error") {
+  msg.textContent = res.message || "Gagal menyimpan perubahan.";
+  return;
+}
+currentUser.nama_bisnis = bisnis;
+currentUser.nama_akun_google = google;
+currentUser.link_review_maps = link;
+saveSession(SESSION_USER_KEY, currentUser);
+renderProfileCard(currentUser);
+document.getElementById("userInfo").innerHTML = `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)}`;
+closeEditMapsModal();
       }, "Menyimpan...");
     }
 
@@ -2832,15 +2905,24 @@ body.theme-silver-black textarea::placeholder {
     }
 
     async function toggleLikePost(postId) {
-      if (!isUserActive()) return;
-      const post = communityPosts.find(p => p.id_post === postId);
-      if (post) {
-        post.liked_by_me = !post.liked_by_me;
-        post.like_count = Math.max(0, Number(post.like_count || 0) + (post.liked_by_me ? 1 : -1));
-        renderCommunityPosts();
-      }
-      await postAction({ action: "toggleLikePost", id_post: postId, id_user: currentUser.id_user });
-    }
+  if (!isUserActive()) return;
+  const post = communityPosts.find(p => p.id_post === postId);
+  if (!post) return;
+  const prevLiked = Boolean(post.liked_by_me);
+  const prevCount = Number(post.like_count || 0);
+
+  post.liked_by_me = !prevLiked;
+  post.like_count = Math.max(0, prevCount + (post.liked_by_me ? 1 : -1));
+  renderCommunityPosts();
+
+  const res = await postAction({ action: "toggleLikePost", id_post: postId, id_user: currentUser.id_user });
+  if (!res || res.status === "error") {
+    post.liked_by_me = prevLiked;
+    post.like_count = prevCount;
+    renderCommunityPosts();
+    alert((res && res.message) || "Gagal memperbarui suka.");
+  }
+}
 
     async function submitComment(event, postId) {
       event.preventDefault();
@@ -2852,6 +2934,10 @@ body.theme-silver-black textarea::placeholder {
       const myId = String(currentUser.id_user || "").trim().toUpperCase();
       const post = communityPosts.find(p => p.id_post === postId);
       let earnPoint = false;
+
+      const backupBalance = Number(userPointsState.balance || 0);
+      const backupComments = post && Array.isArray(post.comments) ? [...post.comments] : null;
+      const backupOpen = openCommentsPostIds.has(postId);
 
       if (post) {
         if (!Array.isArray(post.comments)) post.comments = [];
@@ -2874,20 +2960,31 @@ body.theme-silver-black textarea::placeholder {
       }
 
       if (earnPoint) {
-        userPointsState.balance = Number(userPointsState.balance || 0) + 1;
+        userPointsState.balance = backupBalance + 1;
         saveLocalRewardState();
         applyRewardCosmetics();
         showPointToast("+1 Poin dari balas komentar!");
       }
 
       input.value = "";
-      await postAction({
+      const res = await postAction({
         action: "addPostComment",
         id_post: postId,
         id_user: currentUser.id_user,
         nama: currentUser.nama,
         komentar
       });
+      if (!res || res.status === "error") {
+        if (post && backupComments) {
+          post.comments = backupComments;
+          if (!backupOpen) openCommentsPostIds.delete(postId);
+        }
+        userPointsState.balance = backupBalance;
+        saveLocalRewardState();
+        applyRewardCosmetics();
+        alert((res && res.message) || "Gagal mengirim komentar.");
+        renderCommunityPosts();
+      }
     }
     // =========================================================
 
@@ -2998,18 +3095,25 @@ body.theme-silver-black textarea::placeholder {
     }
 
   async function postAction(payload) {
-  const res = await fetch(API_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
-  const text = await res.text();
-  try {
-    return JSON.parse(text);
-  } catch (_) {
-    return { status: "ok", raw: text };
-  }
-}
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await res.text();
+        if (!res.ok) {
+          return { status: "error", message: `HTTP ${res.status}`, raw: text };
+        }
+        try {
+          return JSON.parse(text);
+        } catch (_) {
+          return { status: "error", message: "Respons server tidak valid.", raw: text };
+        }
+      } catch (err) {
+        return { status: "error", message: err?.message || "Gagal terhubung ke server." };
+      }
+    }
 
     function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
       const text = String(templateWa || "").replaceAll("{nama_maps_tujuan}", targetMaps || "").replaceAll("{nama_pemberi_review}", namaPemberi || "").replaceAll("{nama_pengguna_maps}", namaMapsPengguna || "");
@@ -3109,26 +3213,132 @@ body.theme-silver-black textarea::placeholder {
     }
 
     async function changePin(btn) {
-      return runButtonLoading(btn, async () => {
-        const msg = document.getElementById("changePinMsg");
-        const oldPin = document.getElementById("oldPinInput").value.trim();
-        const newPin = document.getElementById("newPinInput").value.trim();
-        const confirmPin = document.getElementById("confirmPinInput").value.trim();
-        if (!oldPin || !newPin || !confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Semua kolom wajib diisi."; return; }
-        if (newPin !== confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Konfirmasi PIN tidak sama."; return; }
-        const res = await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
-        if (res && res.status === "error") {
-          msg.className = "text-sm text-rose-600";
-          msg.textContent = res.message || "Gagal mengganti PIN.";
-          return;
-        }
-        document.getElementById("oldPinInput").value = ""; document.getElementById("newPinInput").value = ""; document.getElementById("confirmPinInput").value = "";
-        msg.className = "text-sm text-emerald-700 font-medium"; msg.textContent = "PIN diperbarui.";
-        setTimeout(() => closePasswordModal(), 900);
-      }, "Menyimpan...");
+  return runButtonLoading(btn, async () => {
+    const msg = document.getElementById("changePinMsg");
+    const oldPin = document.getElementById("oldPinInput").value.trim();
+    const newPin = document.getElementById("newPinInput").value.trim();
+    const confirmPin = document.getElementById("confirmPinInput").value.trim();
+
+    const setError = (text) => {
+      msg.className = "text-sm text-rose-600";
+      msg.textContent = text;
+    };
+
+    if (!currentUser || !currentUser.id_user) {
+      setError("Sesi pengguna tidak ditemukan. Silakan login ulang.");
+      return;
+    }
+    if (!oldPin || !newPin || !confirmPin) {
+      setError("Semua kolom wajib diisi.");
+      return;
+    }
+    if (newPin.length < 4) {
+      setError("PIN baru minimal 4 karakter.");
+      return;
+    }
+    if (newPin !== confirmPin) {
+      setError("Konfirmasi PIN tidak sama.");
+      return;
+    }
+    if (newPin === oldPin) {
+      setError("PIN baru harus berbeda dari PIN lama.");
+      return;
     }
 
+    try {
+      const res = await postAction({
+        action: "changePin",
+        id_user: currentUser.id_user,
+        old_pin: oldPin,
+        new_pin: newPin
+      });
+
+      if (res && res.status === "error") {
+        setError(res.message || "Gagal mengganti PIN.");
+        return;
+      }
+
+      document.getElementById("oldPinInput").value = "";
+      document.getElementById("newPinInput").value = "";
+      document.getElementById("confirmPinInput").value = "";
+
+      msg.className = "text-sm text-emerald-700 font-medium";
+      msg.textContent = "PIN diperbarui.";
+      setTimeout(() => {
+        closePasswordModal();
+        msg.textContent = "";
+      }, 900);
+    } catch (err) {
+      setError("Terjadi gangguan jaringan saat mengganti PIN.");
+    }
+  }, "Menyimpan...");
+}
+
+let lastTickerSignature = "";
+let tickerFallbackTimer = null;
+
+
+
+    function renderStaticGuideText(guideText) {
+      const saranBox = document.getElementById("saranBox");
+      if (!saranBox) return;
+      const text = guideText || "Pilih target di Home untuk mulai berbagi review, lalu verifikasi review masuk di Inbox.";
+      saranBox.innerHTML = `<div class="saran-static font-semibold">Panduan: ${esc(text)}</div>`;
+      saranBox.classList.remove("hidden");
+    }
+
+    function renderSaranBanner(tData) {
+      const saranBox = document.getElementById("saranBox");
+      if (!saranBox) return;
+
+      const guideText = String((tData && tData.template_saran) || "").trim();
+      const updates = [];
+
+      if (Array.isArray(tData && tData.recent_reviews) && tData.recent_reviews.length) {
+        tData.recent_reviews.forEach(r => {
+          const reviewer = r.nama_reviewer || r.id_reviewer || "Pengguna";
+          const target = r.target_bisnis || r.nama_pemilik || r.id_target || "Pengguna";
+          updates.push(`★ ${reviewer} berhasil melakukan review ${target}`);
+        });
+      }
+
+      if (!updates.length) {
+        lastTickerSignature = "";
+        if (tickerFallbackTimer) { clearTimeout(tickerFallbackTimer); tickerFallbackTimer = null; }
+        renderStaticGuideText(guideText);
+        return;
+      }
+
+      const joined = updates.join("  •  ");
+      const signature = `${joined}__${guideText}`;
+
+      // Jika update sama persis dan sedang berjalan, biarkan sampai selesai ke kiri
+      if (signature === lastTickerSignature && !saranBox.classList.contains("hidden") && saranBox.querySelector(".ticker-track")) {
+        return;
+      }
+      lastTickerSignature = signature;
+
+      if (tickerFallbackTimer) { clearTimeout(tickerFallbackTimer); tickerFallbackTimer = null; }
+
+      const durationSec = Math.max(12, Math.min(28, Math.ceil(joined.length * 0.22)));
+      saranBox.innerHTML = `
+        <div class="ticker-wrap" aria-live="polite">
+          <div class="ticker-track font-semibold" style="animation-duration:${durationSec}s;">${esc(joined)}</div>
+        </div>
+      `;
+      saranBox.classList.remove("hidden");
+
+      const track = saranBox.querySelector(".ticker-track");
+      const finishToGuide = () => {
+        if (tickerFallbackTimer) { clearTimeout(tickerFallbackTimer); tickerFallbackTimer = null; }
+        renderStaticGuideText(guideText);
+      };
+
+      track?.addEventListener("animationend", finishToGuide, { once: true });
+      tickerFallbackTimer = setTimeout(finishToGuide, (durationSec + 1) * 1000);
+    }
     async function loadUserData(silent = false) {
+      
       if (!currentUser || isRefreshingData) return;
       isRefreshingData = true;
       try {
@@ -3141,7 +3351,10 @@ body.theme-silver-black textarea::placeholder {
         renderMaintenanceScheduleBanner(tData.maintenance_schedule || "");
         if (tData.status === "maintenance" || tData.mode_maintenance === "ON") { applyMaintenanceGuard("ON", tData.message); return; }
         applyMaintenanceGuard(tData.mode_maintenance || "OFF");
-        if (tData.status !== "success") { if (!silent) logout(); return; }
+        if (tData.status !== "success") {
+         if (!silent) alert(tData.message || "Gagal memuat data. Silakan coba lagi.");
+          return;
+          }
         if (tData.status_aktif || (tData.user && tData.user.status_aktif)) {
           currentUser.status_aktif = String(tData.status_aktif || tData.user.status_aktif).trim().toUpperCase();
           saveSession(SESSION_USER_KEY, currentUser);
@@ -3158,36 +3371,7 @@ body.theme-silver-black textarea::placeholder {
         }
 
         templateWa = tData.template_wa || "";
-        const saranBox = document.getElementById("saranBox");
-        const tickerItems = [];
-
-        if (Array.isArray(tData.recent_reviews) && tData.recent_reviews.length) {
-          tData.recent_reviews.forEach(r => {
-            const reviewer = r.nama_reviewer || r.id_reviewer || "Pengguna";
-            const target = r.target_bisnis || r.nama_pemilik || r.id_target || "Pengguna";
-            tickerItems.push(`★ ${reviewer} berhasil melakukan review ${target}`);
-          });
-        }
-
-        if (!tickerItems.length && Array.isArray(reviewedTargets) && reviewedTargets.length) {
-          reviewedTargets.slice(0, 5).forEach(t => {
-            tickerItems.push(`★ ${currentUser.nama || currentUser.id_user} berhasil melakukan review ${t.target_bisnis || t.id_target}`);
-          });
-        }
-
-        if (tData.template_saran) {
-          tickerItems.push(`Panduan: ${tData.template_saran}`);
-        }
-
-        if (tickerItems.length && saranBox) {
-          const joined = tickerItems.map(txt => esc(txt)).join("  •  ");
-          saranBox.innerHTML = `
-            <div class="ticker-wrap" aria-live="polite">
-              <div class="ticker-track font-semibold">${joined}</div>
-            </div>
-          `;
-          saranBox.classList.remove("hidden");
-        }
+        renderSaranBanner(tData);
         incomingList = iData.incoming || [];
         updateStatsBar(); renderTargets(); renderInbox(incomingList); loadChatThread(true);
         if (activeBottomTab === "community") loadCommunityPosts(true);
@@ -3295,12 +3479,17 @@ body.theme-silver-black textarea::placeholder {
     }
 
     async function confirmReply(btn, idReviewAsal) {
-      if (!isUserActive()) return;
-      return runButtonLoading(btn, async () => {
-        await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
-        await new Promise(r => setTimeout(r, 1000)); await loadUserData();
-      }, "Menandai...");
+  if (!isUserActive()) return;
+  return runButtonLoading(btn, async () => {
+    const res = await postAction({ action: "confirmReply", id_review_asal: idReviewAsal });
+    if (!res || res.status === "error") {
+      alert((res && res.message) || "Gagal menandai balasan.");
+      return;
     }
+    await new Promise(r => setTimeout(r, 1000));
+    await loadUserData();
+  }, "Menandai...");
+}
 
     async function loginAdmin(btn) {
       return runButtonLoading(btn, async () => {
@@ -3443,7 +3632,9 @@ body.theme-silver-black textarea::placeholder {
           catatan: alasan.trim()
         });
         if (res && res.status === "error") {
-          alert(res.message || "Gagal mengubah poin.");
+          const msg = res.message || "Gagal mengubah poin.";
+          alert(`${msg}\n\nTips: pastikan user sudah memiliki record/aktivitas poin awal di server.`);
+          await loadAdminData(true);
           return;
         }
 
