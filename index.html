@@ -2373,12 +2373,6 @@ body.theme-silver-black .bg-rose-50 * {
       const msg = document.getElementById("editMapsMsg");
       if (!bisnis || !google || !link) { msg.textContent = "Semua kolom wajib diisi."; return; }
       return runButtonLoading(btn, async () => {
-        currentUser.nama_bisnis = bisnis;
-        currentUser.nama_akun_google = google;
-        currentUser.link_review_maps = link;
-        saveSession(SESSION_USER_KEY, currentUser);
-        renderProfileCard(currentUser);
-        document.getElementById("userInfo").innerHTML = `<b>${esc(currentUser.nama)}</b> (${esc(currentUser.id_user)}) · ${esc(currentUser.nama_bisnis)}`;
         const res = await postAction({
   action: "updateProfileMaps",
   id_user: currentUser.id_user,
