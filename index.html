@@ -256,22 +256,31 @@ body.theme-silver-black .text-slate-600 {
   color: #334155 !important;
 }
 
-/* Pertahankan kontras terang pada elemen berwarna/gelap */
+/* Pertahankan kontras terang pada elemen berwarna/gelap beserta isinya */
 body.theme-silver-black #mainHeader,
-body.theme-silver-black #mainHeader h1,
-body.theme-silver-black #mainHeader p,
+body.theme-silver-black #mainHeader *,
 body.theme-silver-black .bg-slate-900,
+body.theme-silver-black .bg-slate-900 *,
 body.theme-silver-black .bg-slate-950,
+body.theme-silver-black .bg-slate-950 *,
 body.theme-silver-black .bg-black,
+body.theme-silver-black .bg-black *,
 body.theme-silver-black .btn-dark,
 body.theme-silver-black [data-dark-badge="true"],
 body.theme-silver-black [class*="bg-indigo-600"],
+body.theme-silver-black [class*="bg-indigo-600"] *,
 body.theme-silver-black [class*="bg-emerald-600"],
+body.theme-silver-black [class*="bg-emerald-600"] *,
 body.theme-silver-black [class*="bg-rose-600"],
+body.theme-silver-black [class*="bg-rose-600"] *,
 body.theme-silver-black [class*="bg-blue-600"],
+body.theme-silver-black [class*="bg-blue-600"] *,
 body.theme-silver-black [class*="bg-teal-600"],
+body.theme-silver-black [class*="bg-teal-600"] *,
 body.theme-silver-black [class*="bg-amber-500"],
-body.theme-silver-black [class*="bg-amber-600"] {
+body.theme-silver-black [class*="bg-amber-500"] *,
+body.theme-silver-black [class*="bg-amber-600"],
+body.theme-silver-black [class*="bg-amber-600"] * {
   color: #ffffff !important;
 }
 
@@ -2293,11 +2302,19 @@ body.theme-silver-black textarea::placeholder {
     function renderAvatarHtml(photoUrl, name, sizeClass = "w-9 aspect-[3/4]", frameClass = "") {
       const cleanUrl = String(photoUrl || "").trim();
       const initials = esc(getInitials(name));
-      const fCls = frameClass ? ` ${frameClass}` : "";
-      if (cleanUrl) {
-        return `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100${fCls}" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}\\'>${initials}</div>'" />`;
-      }
-      return `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}">${initials}</div>`;
+      const fCls = frameClass && frameClass !== "frame-none" ? ` ${frameClass}` : "";
+      const frameObj = fCls ? REWARD_CATALOG.find(x => x.type === "FRAME" && x.cssClass === frameClass) : null;
+      const badgeHtml = (frameObj && frameObj.emoji)
+        ? `<span class="frame-badge-emoji" style="width:16px;height:16px;font-size:9px;right:-3px;bottom:-3px;" title="${esc(frameObj.name)}">${esc(frameObj.emoji)}</span>`
+        : "";
+
+      const innerHtml = cleanUrl
+        ? `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100${fCls}" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}\\'>${initials}</div>'" />`
+        : `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}">${initials}</div>`;
+
+      return badgeHtml
+        ? `<div class="avatar-frame-wrap shrink-0">${innerHtml}${badgeHtml}</div>`
+        : innerHtml;
     }
 
     function renderProfileCard(user) {
@@ -3276,9 +3293,24 @@ body.theme-silver-black textarea::placeholder {
     }
 
     async function adminApproveReset(btn, idRequest) {
-      const newPin = prompt("Masukkan PIN baru:");
-      if (!newPin || !newPin.trim()) return;
-      return runButtonLoading(btn, async () => { await postAction({ action: "adminApproveResetPin", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_request: idRequest, new_pin: newPin.trim() }); await new Promise(r => setTimeout(r, 1000)); await loadAdminData(); }, "Menyimpan...");
+      const newPin = prompt("Masukkan PIN baru (min. 4 digit):");
+      if (newPin === null) return;
+      const trimmedPin = newPin.trim();
+      if (trimmedPin.length < 4) {
+        alert("PIN baru minimal 4 digit/karakter.");
+        return;
+      }
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminApproveResetPin",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          id_request: idRequest,
+          new_pin: trimmedPin
+        });
+        await new Promise(r => setTimeout(r, 1000));
+        await loadAdminData();
+      }, "Menyimpan...");
     }
 
     async function adminRejectReset(btn, idRequest) {
