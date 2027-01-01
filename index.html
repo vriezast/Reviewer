@@ -50,7 +50,14 @@
         #eef2ff;
     }
     body.theme-midnight {
-      /* Tema Aurora: nuansa pastel sky-mint-ungu di seluruh UI */
+      background:
+        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.38), transparent 45%),
+        radial-gradient(circle at 80% 100%, rgba(124, 58, 237, 0.28), transparent 45%),
+        #0f172a;
+      color: #e2e8f0 !important;
+    }
+
+    /* Tema Aurora: nuansa pastel sky-mint-ungu di seluruh UI */
     body.theme-aurora #mainHeader {
       background: linear-gradient(135deg, #0284c7, #4f46e5, #0d9488) !important;
     }
@@ -66,9 +73,6 @@
     }
 
     /* Tema Midnight: dark mode menyeluruh (kartu, teks, form, modal, nav) */
-    body.theme-midnight {
-      color: #e2e8f0 !important;
-    }
     body.theme-midnight .bg-white,
     body.theme-midnight .bg-white\/95,
     body.theme-midnight .bg-white\/90 {
@@ -126,7 +130,7 @@
       color: #94a3b8 !important;
     }
 
-      /* Tema Emerald Gold: hijau zamrud elegan + aksen emas */
+    /* Tema Emerald Gold: hijau zamrud elegan + aksen emas */
     body.theme-emerald-gold {
       background:
         radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.24), transparent 42%),
@@ -193,12 +197,6 @@
     }
     body.theme-emerald-gold .android-nav-btn[aria-selected="false"] {
       color: #047857 !important;
-    }
-      
-      background:
-        radial-gradient(circle at 20% 0%, rgba(37, 99, 235, 0.38), transparent 45%),
-        radial-gradient(circle at 80% 100%, rgba(124, 58, 237, 0.28), transparent 45%),
-        #0f172a;
     }
 
     .btn-spinner {
@@ -1147,7 +1145,7 @@
       { id: "frame_emerald", type: "FRAME", name: "Frame Zamrud", cost: 250, cssClass: "frame-emerald", previewCls: "ring-2 ring-emerald-500 bg-emerald-100 text-emerald-800" },
       { id: "frame_neon", type: "FRAME", name: "Frame Neon", cost: 350, cssClass: "frame-neon", previewCls: "ring-2 ring-sky-400 bg-indigo-100 text-indigo-800" },
       { id: "theme_aurora", type: "TEMA", name: "Tema Aurora", cost: 300, cssClass: "theme-aurora", previewCls: "bg-gradient-to-br from-sky-300 to-purple-300 text-slate-900" },
-      { id: "theme_midnight", type: "TEMA", name: "Tema Midnight", cost: 450, cssClass: "theme-midnight", previewCls: "bg-gradient-to-br from-slate-800 to-indigo-900 text-white" }
+      { id: "theme_midnight", type: "TEMA", name: "Tema Midnight", cost: 450, cssClass: "theme-midnight", previewCls: "bg-gradient-to-br from-slate-800 to-indigo-900 text-white" },
       { id: "theme_emerald_gold", type: "TEMA", name: "Tema Emerald Gold", cost: 400, cssClass: "theme-emerald-gold", previewCls: "bg-gradient-to-br from-emerald-700 via-emerald-500 to-amber-400 text-white ring-2 ring-amber-300" }
     ];
 
