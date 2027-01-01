@@ -29,17 +29,7 @@
       transition: background 0.3s ease;
     }
 
-    /* Frame Foto Profil */
-    .frame-none { box-shadow: 0 0 0 0 transparent; }
-    .frame-gold {
-      box-shadow: 0 0 0 3px #fbbf24, 0 0 0 6px rgba(245, 158, 11, 0.35) !important;
-    }
-    .frame-emerald {
-      box-shadow: 0 0 0 3px #10b981, 0 0 0 6px rgba(5, 150, 105, 0.35) !important;
-    }
-    .frame-neon {
-      box-shadow: 0 0 0 3px #38bdf8, 0 0 0 6px rgba(99, 102, 241, 0.45) !important;
-    }
+    
 
     /* Tema Aplikasi */
     body.theme-aurora {
@@ -227,98 +217,155 @@
       color: #b91c1c !important;
     }
 
-    body.theme-silver-black {
-      background:
-        radial-gradient(circle at 20% 0%, rgba(203, 213, 225, 0.22), transparent 45%),
-        radial-gradient(circle at 85% 100%, rgba(148, 163, 184, 0.18), transparent 45%),
-        #090d16;
-      color: #e2e8f0 !important;
-    }
-    body.theme-silver-black #mainHeader {
-      background: linear-gradient(135deg, #111827, #334155, #0f172a) !important;
-    }
-    body.theme-silver-black .bg-white,
-    body.theme-silver-black .bg-white\/95,
-    body.theme-silver-black .bg-white\/90 {
-      background-color: rgba(17, 24, 39, 0.92) !important;
-      border-color: rgba(203, 213, 225, 0.32) !important;
-      color: #f1f5f9 !important;
-    }
-    body.theme-silver-black .text-slate-900,
-    body.theme-silver-black .text-slate-800 {
-      color: #f8fafc !important;
-    }
-    body.theme-silver-black .text-slate-600,
-    body.theme-silver-black .text-slate-500 {
-      color: #cbd5e1 !important;
-    }
-    body.theme-silver-black #bottomNav {
-      background-color: rgba(15, 23, 42, 0.97) !important;
-      border-top-color: rgba(203, 213, 225, 0.35) !important;
-    }
-    body.theme-silver-black .android-nav-pill {
-      background: rgba(226, 232, 240, 0.18) !important;
-    }
-    body.theme-silver-black .android-nav-btn[aria-selected="true"] {
-      color: #e2e8f0 !important;
-    }
+    /* Tema Silver Black — Kontras Teks Aman (Anti Teks Putih Hilang) */
+body.theme-silver-black {
+  background: linear-gradient(135deg, #cbd5e1 0%, #475569 52%, #0f172a 100%) !important;
+  color: #0f172a !important;
+}
 
-    /* 10 Frame Foto Profil dengan Gaya Mencolok */
-    .frame-none { box-shadow: none; }
-    .frame-gold {
-      box-shadow: 0 0 0 3px #fbbf24, 0 0 0 6px rgba(245, 158, 11, 0.35), 0 0 16px rgba(251, 191, 36, 0.7) !important;
-    }
-    .frame-emerald {
-      box-shadow: 0 0 0 3px #10b981, 0 0 0 6px rgba(5, 150, 105, 0.35), 0 0 16px rgba(16, 185, 129, 0.65) !important;
-    }
-    .frame-neon {
-      box-shadow: 0 0 0 3px #38bdf8, 0 0 0 6px rgba(99, 102, 241, 0.45), 0 0 18px rgba(56, 189, 248, 0.8) !important;
-    }
-    .frame-garuda {
-      box-shadow: 0 0 0 3px #ef4444, 0 0 0 6px #ffffff, 0 0 0 8px #b91c1c !important;
-    }
-    .frame-royal-purple {
-      box-shadow: 0 0 0 3px #c084fc, 0 0 0 6px rgba(147, 51, 234, 0.45), 0 0 18px rgba(192, 132, 252, 0.75) !important;
-    }
-    .frame-fire {
-      box-shadow: 0 0 0 3px #f97316, 0 0 0 6px rgba(239, 68, 68, 0.5), 0 0 20px rgba(251, 146, 60, 0.85) !important;
-    }
-    .frame-cyber {
-      box-shadow: 0 0 0 3px #22d3ee, 0 0 0 6px rgba(236, 72, 153, 0.5), 0 0 18px rgba(34, 211, 238, 0.8) !important;
-    }
-    .frame-sakura {
-      box-shadow: 0 0 0 3px #f472b6, 0 0 0 6px rgba(251, 207, 232, 0.8), 0 0 14px rgba(244, 114, 182, 0.65) !important;
-    }
-    .frame-silver-chrome {
-      box-shadow: 0 0 0 3px #e2e8f0, 0 0 0 6px rgba(100, 116, 139, 0.65), 0 0 16px rgba(248, 250, 252, 0.65) !important;
-    }
-    .frame-pulse-vip {
-      box-shadow: 0 0 0 3px #facc15, 0 0 0 6px rgba(234, 179, 8, 0.45) !important;
-      animation: vipFramePulse 1.8s ease-in-out infinite;
-    }
-    @keyframes vipFramePulse {
-      0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 0 6px rgba(234, 179, 8, 0.35), 0 0 8px rgba(250, 204, 21, 0.5); }
-      50% { box-shadow: 0 0 0 3px #fef08a, 0 0 0 8px rgba(245, 158, 11, 0.55), 0 0 22px rgba(250, 204, 21, 0.95); }
-    }
+body.theme-silver-black .glass-card,
+body.theme-silver-black .bg-white,
+body.theme-silver-black [class*="bg-white/"] {
+  background-color: rgba(248, 250, 252, 0.94) !important;
+  color: #0f172a !important;
+  border-color: rgba(100, 116, 139, 0.35) !important;
+}
 
-    /* Badge emotikon di pojok frame profil */
-    .frame-badge-emoji {
-      position: absolute;
-      top: -8px;
-      right: -8px;
-      z-index: 15;
-      width: 26px;
-      height: 26px;
-      border-radius: 9999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      background: #ffffff;
-      border: 2px solid #e2e8f0;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.22);
-      pointer-events: none;
-    }
+body.theme-silver-black .bg-white h1,
+body.theme-silver-black .bg-white h2,
+body.theme-silver-black .bg-white h3,
+body.theme-silver-black .bg-white h4,
+body.theme-silver-black .bg-white p,
+body.theme-silver-black .bg-white label,
+body.theme-silver-black .bg-white td,
+body.theme-silver-black .bg-white th,
+body.theme-silver-black [class*="bg-white/"] h1,
+body.theme-silver-black [class*="bg-white/"] h2,
+body.theme-silver-black [class*="bg-white/"] h3,
+body.theme-silver-black [class*="bg-white/"] h4,
+body.theme-silver-black [class*="bg-white/"] p,
+body.theme-silver-black [class*="bg-white/"] label,
+body.theme-silver-black [class*="bg-white/"] td,
+body.theme-silver-black [class*="bg-white/"] th {
+  color: #0f172a !important;
+}
+
+body.theme-silver-black .text-slate-400,
+body.theme-silver-black .text-slate-500,
+body.theme-silver-black .text-slate-600 {
+  color: #334155 !important;
+}
+
+/* Pertahankan kontras terang pada elemen berwarna/gelap */
+body.theme-silver-black #mainHeader,
+body.theme-silver-black #mainHeader h1,
+body.theme-silver-black #mainHeader p,
+body.theme-silver-black .bg-slate-900,
+body.theme-silver-black .bg-slate-950,
+body.theme-silver-black .bg-black,
+body.theme-silver-black .btn-dark,
+body.theme-silver-black [data-dark-badge="true"],
+body.theme-silver-black [class*="bg-indigo-600"],
+body.theme-silver-black [class*="bg-emerald-600"],
+body.theme-silver-black [class*="bg-rose-600"],
+body.theme-silver-black [class*="bg-blue-600"],
+body.theme-silver-black [class*="bg-teal-600"],
+body.theme-silver-black [class*="bg-amber-500"],
+body.theme-silver-black [class*="bg-amber-600"] {
+  color: #ffffff !important;
+}
+
+body.theme-silver-black input,
+body.theme-silver-black select,
+body.theme-silver-black textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #64748b !important;
+}
+
+body.theme-silver-black input::placeholder,
+body.theme-silver-black textarea::placeholder {
+  color: #64748b !important;
+}
+
+/* 10 Frame Foto Profil (Satu Definisi Tunggal) */
+.frame-none { box-shadow: none; }
+.frame-gold {
+  box-shadow: 0 0 0 3px #fbbf24, 0 0 0 6px rgba(245, 158, 11, 0.35), 0 0 16px rgba(251, 191, 36, 0.7) !important;
+}
+.frame-emerald {
+  box-shadow: 0 0 0 3px #10b981, 0 0 0 6px rgba(5, 150, 105, 0.35), 0 0 16px rgba(16, 185, 129, 0.65) !important;
+}
+.frame-neon {
+  box-shadow: 0 0 0 3px #38bdf8, 0 0 0 6px rgba(99, 102, 241, 0.45), 0 0 18px rgba(56, 189, 248, 0.8) !important;
+}
+.frame-garuda {
+  box-shadow: 0 0 0 3px #ef4444, 0 0 0 6px #ffffff, 0 0 0 8px #b91c1c !important;
+}
+.frame-royal-purple {
+  box-shadow: 0 0 0 3px #c084fc, 0 0 0 6px rgba(147, 51, 234, 0.45), 0 0 18px rgba(192, 132, 252, 0.75) !important;
+}
+.frame-fire {
+  box-shadow: 0 0 0 3px #f97316, 0 0 0 6px rgba(239, 68, 68, 0.5), 0 0 20px rgba(251, 146, 60, 0.85) !important;
+}
+.frame-cyber {
+  box-shadow: 0 0 0 3px #22d3ee, 0 0 0 6px rgba(236, 72, 153, 0.5), 0 0 18px rgba(34, 211, 238, 0.8) !important;
+}
+.frame-sakura {
+  box-shadow: 0 0 0 3px #f472b6, 0 0 0 6px rgba(251, 207, 232, 0.8), 0 0 14px rgba(244, 114, 182, 0.65) !important;
+}
+.frame-silver-chrome {
+  box-shadow: 0 0 0 3px #e2e8f0, 0 0 0 6px rgba(100, 116, 139, 0.65), 0 0 16px rgba(248, 250, 252, 0.65) !important;
+}
+.frame-pulse-vip {
+  box-shadow: 0 0 0 3px #facc15, 0 0 0 6px rgba(234, 179, 8, 0.45) !important;
+  animation: vipFramePulse 1.8s ease-in-out infinite;
+}
+@keyframes vipFramePulse {
+  0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 0 6px rgba(234, 179, 8, 0.35), 0 0 8px rgba(250, 204, 21, 0.5); }
+  50% { box-shadow: 0 0 0 3px #fef08a, 0 0 0 8px rgba(245, 158, 11, 0.55), 0 0 22px rgba(250, 204, 21, 0.95); }
+}
+
+/* Wadah foto profil wajib relative agar badge nempel di sudut */
+#userProfilePhotoWrap,
+.profile-avatar-wrap,
+.avatar-frame-wrap {
+  position: relative !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: visible !important;
+}
+
+#userProfilePhotoWrap img,
+.profile-avatar-wrap img,
+.avatar-frame-wrap img {
+  border-radius: inherit;
+  display: block;
+}
+
+/* Badge emotikon di pojok kanan bawah */
+.frame-badge-emoji {
+  position: absolute !important;
+  right: -3px !important;
+  bottom: -3px !important;
+  left: auto !important;
+  top: auto !important;
+  z-index: 25;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  background: #0f172a;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
 
     .btn-spinner {
       width: 14px;
@@ -388,6 +435,8 @@
     .android-nav-icon {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
+   
   </style>
 </head>
 <body class="text-slate-800 min-h-screen">
@@ -1506,52 +1555,58 @@
     }
 
     function applyRewardCosmetics() {
-      document.body.classList.remove(
-        "theme-aurora",
-        "theme-midnight",
-        "theme-emerald-gold",
-        "theme-merah-putih",
-        "theme-silver-black"
-      );
-      if (userPointsState.activeTheme) {
-        document.body.classList.add(userPointsState.activeTheme);
+  document.body.classList.remove(
+    "theme-aurora",
+    "theme-midnight",
+    "theme-emerald-gold",
+    "theme-merah-putih",
+    "theme-silver-black"
+  );
+  if (userPointsState.activeTheme) {
+    document.body.classList.add(userPointsState.activeTheme);
+  }
+
+  const frameClasses = [
+    "frame-none", "frame-gold", "frame-emerald", "frame-neon",
+    "frame-garuda", "frame-royal-purple", "frame-fire", "frame-cyber",
+    "frame-sakura", "frame-silver-chrome", "frame-pulse-vip"
+  ];
+  const photoWrap = document.getElementById("userProfilePhotoWrap");
+  if (photoWrap) {
+    photoWrap.classList.remove(...frameClasses);
+    photoWrap.classList.add(userPointsState.activeFrame || "frame-none");
+    photoWrap.classList.add("relative");
+
+    const activeFrameObj = REWARD_CATALOG.find(
+      x => x.type === "FRAME" && x.cssClass === userPointsState.activeFrame
+    );
+    let badge = document.getElementById("userFrameEmojiBadge");
+
+    if (activeFrameObj && activeFrameObj.emoji) {
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "userFrameEmojiBadge";
+        badge.className = "frame-badge-emoji";
+        photoWrap.appendChild(badge);
+      } else if (badge.parentElement !== photoWrap) {
+        photoWrap.appendChild(badge);
       }
-
-      const frameClasses = [
-        "frame-none", "frame-gold", "frame-emerald", "frame-neon",
-        "frame-garuda", "frame-royal-purple", "frame-fire", "frame-cyber",
-        "frame-sakura", "frame-silver-chrome", "frame-pulse-vip"
-      ];
-      const photoWrap = document.getElementById("userProfilePhotoWrap");
-      if (photoWrap) {
-        photoWrap.classList.remove(...frameClasses);
-        photoWrap.classList.add(userPointsState.activeFrame || "frame-none");
-
-        const activeFrameObj = REWARD_CATALOG.find(x => x.type === "FRAME" && x.cssClass === userPointsState.activeFrame);
-        let badge = document.getElementById("userFrameEmojiBadge");
-        if (activeFrameObj && activeFrameObj.emoji) {
-          if (!badge) {
-            badge = document.createElement("div");
-            badge.id = "userFrameEmojiBadge";
-            badge.className = "frame-badge-emoji";
-            photoWrap.parentElement?.classList.add("relative");
-            photoWrap.parentElement?.appendChild(badge);
-          }
-          badge.textContent = activeFrameObj.emoji;
-        } else if (badge) {
-          badge.remove();
-        }
-      }
-
-      const balEl = document.getElementById("userPointBalance");
-      if (balEl) balEl.textContent = Number(userPointsState.balance || 0);
-      const modalBalEl = document.getElementById("modalPointBalance");
-      if (modalBalEl) modalBalEl.textContent = Number(userPointsState.balance || 0);
-      const statPts = document.getElementById("statPoints");
-      if (statPts) statPts.textContent = Number(userPointsState.balance || 0);
-
-      renderRewardCatalog();
+      badge.textContent = activeFrameObj.emoji;
+      badge.title = activeFrameObj.name || "Frame";
+    } else if (badge) {
+      badge.remove();
     }
+  }
+
+  const balEl = document.getElementById("userPointBalance");
+  if (balEl) balEl.textContent = Number(userPointsState.balance || 0);
+  const modalBalEl = document.getElementById("modalPointBalance");
+  if (modalBalEl) modalBalEl.textContent = Number(userPointsState.balance || 0);
+  const statPts = document.getElementById("statPoints");
+  if (statPts) statPts.textContent = Number(userPointsState.balance || 0);
+
+  renderRewardCatalog();
+}
 
     function renderRewardCatalog() {
       const grid = document.getElementById("rewardCatalogGrid");
