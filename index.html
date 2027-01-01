@@ -3123,6 +3123,13 @@ body.theme-silver-black textarea::placeholder {
         applyServerPointsIfPresent(tData.points);
         applyUserActivationState();
         applyRewardCosmetics();
+        const allTargets = tData.targets || [];
+        if (Array.isArray(tData.reviewed_targets)) { activeTargets = allTargets; reviewedTargets = tData.reviewed_targets; }
+        else {
+          activeTargets = allTargets.filter(t => ["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
+          reviewedTargets = allTargets.filter(t => !["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
+        }
+
         templateWa = tData.template_wa || "";
         const saranBox = document.getElementById("saranBox");
         const tickerItems = [];
@@ -3135,7 +3142,6 @@ body.theme-silver-black textarea::placeholder {
           });
         }
 
-        // Fallback dari data yang sudah ada di klien jika backend belum mengirim recent_reviews
         if (!tickerItems.length && Array.isArray(reviewedTargets) && reviewedTargets.length) {
           reviewedTargets.slice(0, 5).forEach(t => {
             tickerItems.push(`★ ${currentUser.nama || currentUser.id_user} berhasil melakukan review ${t.target_bisnis || t.id_target}`);
@@ -3154,12 +3160,6 @@ body.theme-silver-black textarea::placeholder {
             </div>
           `;
           saranBox.classList.remove("hidden");
-        }
-        const allTargets = tData.targets || [];
-        if (Array.isArray(tData.reviewed_targets)) { activeTargets = allTargets; reviewedTargets = tData.reviewed_targets; }
-        else {
-          activeTargets = allTargets.filter(t => ["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
-          reviewedTargets = allTargets.filter(t => !["BELUM", ""].includes(String(t.status_review || "").trim().toUpperCase()));
         }
         incomingList = iData.incoming || [];
         updateStatsBar(); renderTargets(); renderInbox(incomingList); loadChatThread(true);
