@@ -1707,11 +1707,16 @@ body.theme-silver-black textarea::placeholder {
         applyRewardCosmetics();
         showPointToast(`Berhasil menukar ${item.name}!`);
 
-        await postAction({
+        const res = await postAction({
           action: "redeemReward",
           id_user: currentUser.id_user,
           item_id: item.id
         });
+        if (res && res.status === "error") {
+          alert(res.message || "Gagal menukar reward.");
+          await loadUserData(true);
+          return;
+        }
         await new Promise(r => setTimeout(r, 1200));
         await loadUserData(true);
       }, "Menukar...");
@@ -2337,9 +2342,8 @@ body.theme-silver-black textarea::placeholder {
         : "";
 
       const innerHtml = cleanUrl
-        ? `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100${fCls}" onerror="this.outerHTML='<div class=\\'${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}\\'>${initials}</div>'" />`
-        : `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}">${initials}</div>`;
-
+  ? `<img src="${esc(cleanUrl)}" alt="${esc(name || "Foto")}" class="${sizeClass} rounded-xl object-cover object-top border border-slate-200 shrink-0 bg-slate-100${fCls}" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" /><div style="display:none" class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs items-center justify-center shrink-0 border border-indigo-200${fCls}">${initials}</div>`
+  : `<div class="${sizeClass} rounded-xl bg-indigo-100 text-indigo-700 font-extrabold text-xs flex items-center justify-center shrink-0 border border-indigo-200${fCls}">${initials}</div>`;
       return badgeHtml
         ? `<div class="avatar-frame-wrap shrink-0">${innerHtml}${badgeHtml}</div>`
         : innerHtml;
@@ -2993,9 +2997,19 @@ body.theme-silver-black textarea::placeholder {
       }, "Mengirim...");
     }
 
-    async function postAction(payload) {
-      await fetch(API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
-    }
+  async function postAction(payload) {
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch (_) {
+    return { status: "ok", raw: text };
+  }
+}
 
     function buildWaUrl(noWa, targetMaps, namaPemberi, namaMapsPengguna) {
       const text = String(templateWa || "").replaceAll("{nama_maps_tujuan}", targetMaps || "").replaceAll("{nama_pemberi_review}", namaPemberi || "").replaceAll("{nama_pengguna_maps}", namaMapsPengguna || "");
@@ -3040,7 +3054,15 @@ body.theme-silver-black textarea::placeholder {
         if (!payload.username || !payload.nama || !payload.no_wa || !payload.nama_akun_google || !payload.nama_bisnis || !payload.link_review_maps || !payload.pin) {
           setAuthMessage("Semua kolom wajib diisi kecuali foto profil.", "text-rose-600"); return;
         }
-        await postAction(payload);
+        if (payload.pin.length < 4) {
+  setAuthMessage("Password / PIN minimal 4 karakter.", "text-rose-600");
+  return;
+}
+        const res = await postAction(payload);
+        if (res && res.status === "error") {
+          setAuthMessage(res.message || "Pendaftaran gagal.", "text-rose-600");
+          return;
+        }
         await new Promise(r => setTimeout(r, 1500));
         clearRegPhoto();
         switchAuthTab("login");
@@ -3094,7 +3116,12 @@ body.theme-silver-black textarea::placeholder {
         const confirmPin = document.getElementById("confirmPinInput").value.trim();
         if (!oldPin || !newPin || !confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Semua kolom wajib diisi."; return; }
         if (newPin !== confirmPin) { msg.className = "text-sm text-rose-600"; msg.textContent = "Konfirmasi PIN tidak sama."; return; }
-        await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
+        const res = await postAction({ action: "changePin", id_user: currentUser.id_user, old_pin: oldPin, new_pin: newPin });
+        if (res && res.status === "error") {
+          msg.className = "text-sm text-rose-600";
+          msg.textContent = res.message || "Gagal mengganti PIN.";
+          return;
+        }
         document.getElementById("oldPinInput").value = ""; document.getElementById("newPinInput").value = ""; document.getElementById("confirmPinInput").value = "";
         msg.className = "text-sm text-emerald-700 font-medium"; msg.textContent = "PIN diperbarui.";
         setTimeout(() => closePasswordModal(), 900);
@@ -3407,14 +3434,18 @@ body.theme-silver-black textarea::placeholder {
       const alasan = prompt("Catatan/alasan (opsional):", "Bonus admin") || "Bonus admin";
 
       return runButtonLoading(btn, async () => {
-        await postAction({
+        const res = await postAction({
           action: "adminAdjustPoints",
           id_admin: currentAdmin.id_admin,
           pin_admin: currentAdmin.pin_admin,
           id_user: idUser,
-          delta_poin: Math.round(delta),
+          delta: Math.round(delta),
           catatan: alasan.trim()
         });
+        if (res && res.status === "error") {
+          alert(res.message || "Gagal mengubah poin.");
+          return;
+        }
 
         // Update cache lokal agar langsung terlihat sebelum re-fetch
         const target = adminUsersCache.find(x => String(x.id_user).toUpperCase() === String(idUser).toUpperCase());
