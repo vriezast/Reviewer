@@ -445,6 +445,24 @@ body.theme-silver-black textarea::placeholder {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
+    @keyframes tickerScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .ticker-wrap {
+      overflow: hidden;
+      white-space: nowrap;
+      position: relative;
+      width: 100%;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: tickerScroll 22s linear infinite;
+    }
+    .ticker-wrap:hover .ticker-track {
+      animation-play-state: paused;
+    }
    
   </style>
 </head>
@@ -3107,7 +3125,36 @@ body.theme-silver-black textarea::placeholder {
         applyRewardCosmetics();
         templateWa = tData.template_wa || "";
         const saranBox = document.getElementById("saranBox");
-        if (tData.template_saran) { saranBox.textContent = "Panduan: " + tData.template_saran; saranBox.classList.remove("hidden"); }
+        const tickerItems = [];
+
+        if (Array.isArray(tData.recent_reviews) && tData.recent_reviews.length) {
+          tData.recent_reviews.forEach(r => {
+            const reviewer = r.nama_reviewer || r.id_reviewer || "Pengguna";
+            const target = r.target_bisnis || r.nama_pemilik || r.id_target || "Pengguna";
+            tickerItems.push(`★ ${reviewer} berhasil melakukan review ${target}`);
+          });
+        }
+
+        // Fallback dari data yang sudah ada di klien jika backend belum mengirim recent_reviews
+        if (!tickerItems.length && Array.isArray(reviewedTargets) && reviewedTargets.length) {
+          reviewedTargets.slice(0, 5).forEach(t => {
+            tickerItems.push(`★ ${currentUser.nama || currentUser.id_user} berhasil melakukan review ${t.target_bisnis || t.id_target}`);
+          });
+        }
+
+        if (tData.template_saran) {
+          tickerItems.push(`Panduan: ${tData.template_saran}`);
+        }
+
+        if (tickerItems.length && saranBox) {
+          const joined = tickerItems.map(txt => esc(txt)).join("  •  ");
+          saranBox.innerHTML = `
+            <div class="ticker-wrap" aria-live="polite">
+              <div class="ticker-track font-semibold">${joined}</div>
+            </div>
+          `;
+          saranBox.classList.remove("hidden");
+        }
         const allTargets = tData.targets || [];
         if (Array.isArray(tData.reviewed_targets)) { activeTargets = allTargets; reviewedTargets = tData.reviewed_targets; }
         else {
@@ -3295,9 +3342,24 @@ body.theme-silver-black textarea::placeholder {
       });
       usrBox.innerHTML = list.length ? "" : '<div class="text-sm text-slate-500">Tidak ada pengguna sesuai pencarian/filter.</div>';
       list.forEach(u => {
+        const pts = Number(u.saldo_poin ?? (u.points && u.points.saldo_poin) ?? 0);
         const row = document.createElement("div");
         row.className = "border border-slate-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-sm";
-        row.innerHTML = `<div class="flex items-center gap-2.5">${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}<div><b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b></div></div><div class="flex gap-2"><button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button><button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button><button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button></div>`;
+        row.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            ${renderAvatarHtml(u.foto_profil || u.avatar_url || "", u.nama, "w-9 aspect-[3/4]")}
+            <div>
+              <b>${esc(u.id_user)}</b> · ${esc(u.nama)} · <b>${esc(u.status_aktif || "NONAKTIF")}</b>
+              <div class="text-xs text-indigo-700 font-bold">Poin: <span id="admPts_${esc(u.id_user)}">${pts}</span></div>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="adminAddPoints(this,'${escJs(u.id_user)}','${escJs(u.nama)}')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-semibold">+ Poin</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','AKTIF')" class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-semibold">Aktifkan</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','NONAKTIF')" class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-800 font-semibold">Nonaktifkan</button>
+            <button onclick="adminToggleUser(this,'${escJs(u.id_user)}','BLOKIR')" class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800 font-semibold">Blokir</button>
+          </div>
+        `;
         usrBox.appendChild(row);
       });
     }
@@ -3333,6 +3395,38 @@ body.theme-silver-black textarea::placeholder {
 
     async function adminToggleUser(btn, idUser, statusAktif) {
       return runButtonLoading(btn, async () => { await postAction({ action: "adminToggleUser", id_admin: currentAdmin.id_admin, pin_admin: currentAdmin.pin_admin, id_user: idUser, status_aktif: statusAktif }); await new Promise(r => setTimeout(r, 1000)); await loadAdminData(); }, "Mengubah...");
+    }
+    async function adminAddPoints(btn, idUser, namaUser) {
+      const raw = prompt(`Tambah/kurangi poin untuk ${namaUser || idUser} (contoh: 50 atau -20):`, "50");
+      if (raw === null) return;
+      const delta = Number(String(raw).trim());
+      if (!Number.isFinite(delta) || delta === 0) {
+        alert("Masukkan angka poin yang valid (bukan 0).");
+        return;
+      }
+      const alasan = prompt("Catatan/alasan (opsional):", "Bonus admin") || "Bonus admin";
+
+      return runButtonLoading(btn, async () => {
+        await postAction({
+          action: "adminAdjustPoints",
+          id_admin: currentAdmin.id_admin,
+          pin_admin: currentAdmin.pin_admin,
+          id_user: idUser,
+          delta_poin: Math.round(delta),
+          catatan: alasan.trim()
+        });
+
+        // Update cache lokal agar langsung terlihat sebelum re-fetch
+        const target = adminUsersCache.find(x => String(x.id_user).toUpperCase() === String(idUser).toUpperCase());
+        if (target) {
+          const prev = Number(target.saldo_poin ?? (target.points && target.points.saldo_poin) ?? 0);
+          target.saldo_poin = Math.max(0, prev + Math.round(delta));
+        }
+        renderAdminUsers();
+
+        await new Promise(r => setTimeout(r, 1200));
+        await loadAdminData(true);
+      }, "Memproses...");
     }
 
     async function toggleMaintenance(btn) {
