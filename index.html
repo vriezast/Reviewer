@@ -1111,33 +1111,43 @@ body.theme-silver-black textarea::placeholder {
 
   <!-- Modal Reward & Gamifikasi -->
   <div id="rewardModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg p-5 sm:p-6 space-y-4 max-h-[85vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div>
-          <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Reward & Gamifikasi</div>
-          <h2 class="font-extrabold text-base text-slate-900">
-            Saldo Poin: <span id="modalPointBalance" class="text-indigo-600">0</span> pts
-          </h2>
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden">
+      <!-- Bagian atas tetap (tidak ikut scroll) -->
+      <div class="p-5 sm:p-6 pb-3 space-y-3 border-b border-slate-100 shrink-0 bg-white z-10">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold uppercase tracking-wider text-amber-600">Reward & Gamifikasi</div>
+            <h2 class="font-extrabold text-base text-slate-900">
+              Saldo Poin: <span id="modalPointBalance" class="text-indigo-600">0</span> pts
+            </h2>
+          </div>
+          <button type="button" onclick="closeRewardModal()" aria-label="Tutup modal reward"
+            class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 text-xl leading-none flex items-center justify-center shrink-0">
+            &times;
+          </button>
         </div>
-        <button type="button" onclick="closeRewardModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+
+        <!-- 2 Tab Bersebelahan -->
+        <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
+          <button id="rewardTabFrame" type="button" onclick="switchRewardTab('FRAME')"
+            class="py-2 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition">
+            🖼️ Frame (10)
+          </button>
+          <button id="rewardTabTheme" type="button" onclick="switchRewardTab('TEMA')"
+            class="py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+            🎨 Tema (5)
+          </button>
+        </div>
+
+        <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+          Review terverifikasi: <b class="text-emerald-700">+50</b> · Balas komentar: <b class="text-indigo-700">+1</b>
+        </div>
       </div>
 
-      <!-- 2 Tab Bersebelahan -->
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1.5 rounded-2xl">
-        <button id="rewardTabFrame" type="button" onclick="switchRewardTab('FRAME')"
-          class="py-2 rounded-xl text-xs font-extrabold bg-white text-indigo-700 shadow-xs transition">
-          🖼️ Frame (10)
-        </button>
-        <button id="rewardTabTheme" type="button" onclick="switchRewardTab('TEMA')"
-          class="py-2 rounded-xl text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
-          🎨 Tema (5)
-        </button>
+      <!-- Area katalog yang di-scroll -->
+      <div class="p-5 sm:p-6 pt-3 overflow-y-auto flex-1 min-h-0">
+        <div id="rewardCatalogGrid" class="space-y-2.5"></div>
       </div>
-
-      <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
-        Review terverifikasi: <b class="text-emerald-700">+50</b> · Balas komentar: <b class="text-indigo-700">+1</b>
-      </div>
-      <div id="rewardCatalogGrid" class="space-y-2.5"></div>
     </div>
   </div>
 
